@@ -1946,6 +1946,28 @@
             </div>
           </div>
 
+          <!-- Work Categories Management -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">Work Categories (${s.categories.length})</h3>
+                <p class="text-xs text-slate-500">Used in Letters Correspondence &amp; Category Breakdown</p>
+              </div>
+              <button type="button" onclick="openCategoryModal()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">+ Add Category</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              ${s.categories.map((cat, idx) => `
+                <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+                  <span class="font-semibold text-slate-800 truncate">${esc(cat)}</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openCategoryModal(${idx})" class="text-sky-600 hover:underline font-semibold">Edit</button>
+                    ${s.categories.length > 1 ? `<button type="button" onclick="removeCategory(${idx})" class="text-rose-600 hover:underline">Remove</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
           <!-- Site Engineers & Recipients Management -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
@@ -3265,6 +3287,57 @@ function doPost(e) {
       state.projects = state.projects.filter(p => p.lc !== lc);
       if (session.globalLc === lc) session.globalLc = 'ALL';
       saveState(); showToast(`Removed ${lc}.`, 'info'); renderApp();
+    }
+
+    function openCategoryModal(idx = null) {
+      if (!isHO()) return;
+      const isEdit = idx !== null && idx !== undefined;
+      const cur = isEdit ? (state.settings.categories[idx] || '') : '';
+      openModal(isEdit ? 'Edit Work Category' : 'Add Work Category', `
+        <form onsubmit="saveCategoryForm(event, ${isEdit ? idx : 'null'})" class="space-y-3 text-xs">
+          <div>
+            <label class="font-semibold text-slate-700">Work Category Name</label>
+            <input id="cat-name-input" value="${esc(cur)}" required placeholder="e.g. Track & OHE Shifting" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">${isEdit ? 'Update Category' : 'Add Category'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCategoryForm(e, idx) {
+      e.preventDefault();
+      if (!isHO()) return;
+      const name = document.getElementById('cat-name-input').value.trim();
+      if (!name) return;
+      if (idx !== null && idx !== undefined) {
+        const oldName = state.settings.categories[idx];
+        state.settings.categories[idx] = name;
+        if (oldName && oldName !== name) {
+          state.letters.forEach(l => { if (l.category === oldName) l.category = name; });
+        }
+        showToast(`Updated category to "${name}".`, 'success');
+      } else {
+        if (state.settings.categories.includes(name)) {
+          showToast('Category already exists.', 'warning');
+          return;
+        }
+        state.settings.categories.push(name);
+        showToast(`Added category "${name}".`, 'success');
+      }
+      saveState();
+      closeModal();
+      renderApp();
+    }
+
+    function removeCategory(idx) {
+      if (!isHO() || state.settings.categories.length <= 1) return;
+      state.settings.categories.splice(idx, 1);
+      saveState();
+      showToast('Work category removed.', 'info');
+      renderApp();
     }
 
     function openAddEngineerModal() {
