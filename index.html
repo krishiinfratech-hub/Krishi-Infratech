@@ -634,8 +634,8 @@
           defaultCc: 'contracts@krishiinfratech.in, billing.kur@krishiinfratech.in',
           emailSignature: 'Thanks & Regards,\nProject Control Cell (HO)\nM/s. Krishi Infratech\nBhubaneswar | Khurdha Road ROB Division',
           hoPin: '1234',
-          appsScriptUrl: '',
-          driveFolderId: '',
+          appsScriptUrl: 'https://script.google.com/macros/s/AKfycbyr1bWIC0JHFQbPaje5EePetPXxxvjNVRqmZp515fnS9iW314EBp3d6H2pM7uxWtnagIQ/exec',
+          driveFolderId: '1dk3arBUjrEiAv0YQCus9OI0D1IrTvoOg',
           lastSyncAt: '',
           syncMode: 'local',
           categories,
@@ -680,7 +680,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.projects && parsed.projects.length) return parsed;
+          if (parsed && parsed.projects && parsed.projects.length) {
+            if (!parsed.settings.appsScriptUrl) parsed.settings.appsScriptUrl = 'https://script.google.com/macros/s/AKfycbyr1bWIC0JHFQbPaje5EePetPXxxvjNVRqmZp515fnS9iW314EBp3d6H2pM7uxWtnagIQ/exec';
+            if (!parsed.settings.driveFolderId) parsed.settings.driveFolderId = '1dk3arBUjrEiAv0YQCus9OI0D1IrTvoOg';
+            return parsed;
+          }
         }
       } catch (e) { /* ignore storage errors */ }
       return buildSeedData();
@@ -730,7 +734,7 @@
           saveState(true);
           updateSyncBadge('cloud', 'Cloud Synced');
           if (!silent) showToast('Pulled latest snapshot from Google Sheets.', 'success');
-          renderApp();
+          if (session.loggedIn) renderApp(); else initLoginScreen();
         } else {
           updateSyncBadge('cloud', 'Cloud Ready');
         }
@@ -3722,6 +3726,7 @@ function doPost(e) {
     // Boot
     window.addEventListener('DOMContentLoaded', () => {
       initLoginScreen();
+      if (state.settings.appsScriptUrl) pullFromCloud(true);
     });
   </script>
 </body>
