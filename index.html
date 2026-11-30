@@ -772,6 +772,8 @@
           body: JSON.stringify({ action: 'push', snapshot: state })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
+        const resJson = await res.json().catch(() => ({ ok: true }));
+        if (resJson && resJson.ok === false) throw new Error(resJson.error || 'Sheet write failed');
         state.settings.lastSyncAt = new Date().toISOString();
         updateSyncBadge('cloud', 'Cloud Synced');
         if (!silent) showToast('Pushed snapshot to Google Sheets.', 'success');
@@ -2105,7 +2107,14 @@
       const tpl = `function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('PMIS_Backup') || ss.insertSheet('PMIS_Backup');
-  var raw = sheet.getRange('A1').getValue();
+  var lastRow = sheet.getLastRow();
+  var raw = '';
+  if (lastRow >= 1) {
+    var vals = sheet.getRange(1, 1, lastRow, 1).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (vals[i][0]) raw += vals[i][0];
+    }
+  }
   var out = raw ? JSON.parse(raw) : null;
   return ContentService.createTextOutput(JSON.stringify({ ok: true, snapshot: out }))
     .setMimeType(ContentService.MimeType.JSON);
@@ -2116,9 +2125,16 @@ function doPost(e) {
   if (body.action === 'push') {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName('PMIS_Backup') || ss.insertSheet('PMIS_Backup');
-    sheet.getRange('A1').setValue(JSON.stringify(body.snapshot));
+    var jsonStr = JSON.stringify(body.snapshot);
+    var chunkSize = 40000;
+    var rows = [];
+    for (var i = 0; i < jsonStr.length; i += chunkSize) {
+      rows.push([jsonStr.slice(i, i + chunkSize)]);
+    }
+    sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).clearContent();
+    sheet.getRange(1, 1, rows.length, 1).setValues(rows);
     sheet.getRange('B1').setValue(new Date().toISOString());
-    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, chunks: rows.length }))
       .setMimeType(ContentService.MimeType.JSON);
   }
   if (body.action === 'uploadFile') {
@@ -2127,8 +2143,15 @@ function doPost(e) {
       var subIter = folder.getFoldersByName(body.lc);
       folder = subIter.hasNext() ? subIter.next() : folder.createFolder(body.lc);
     }
+    var fileName = body.fileName || 'document.pdf';
+    var existing = folder.getFilesByName(fileName);
+    if (existing.hasNext()) {
+      var oldFile = existing.next();
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, url: oldFile.getUrl(), id: oldFile.getId(), duplicate: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
     var bytes = Utilities.base64Decode(body.base64 || '');
-    var blob = Utilities.newBlob(bytes, body.mimeType || 'application/pdf', body.fileName || 'document.pdf');
+    var blob = Utilities.newBlob(bytes, body.mimeType || 'application/pdf', fileName);
     var file = folder.createFile(blob);
     file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     return ContentService.createTextOutput(JSON.stringify({ ok: true, url: file.getUrl(), id: file.getId() }))
