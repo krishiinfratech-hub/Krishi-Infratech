@@ -653,7 +653,8 @@
           submittedMprs: submittedMprs.filter(x => x.lc === 'LC-352')
         },
         bills: bills.filter(x => x.lc === 'LC-352'),
-        hindrances: hindrances.filter(x => x.lc === 'LC-352')
+        hindrances: hindrances.filter(x => x.lc === 'LC-352'),
+        auditLog: []
       };
     }
 
@@ -671,6 +672,7 @@
       globalLc: 'ALL',
       searchQuery: '',
       hoSettingsUnlocked: false,
+      cloudConfigUnlocked: false,
       letterDirFilter: 'ALL',
       letterCatFilter: 'ALL'
     };
@@ -688,6 +690,21 @@
         }
       } catch (e) { /* ignore storage errors */ }
       return buildSeedData();
+    }
+
+    function logAudit(action, module, target, details = '') {
+      if (!Array.isArray(state.auditLog)) state.auditLog = [];
+      state.auditLog.unshift({
+        id: uid('aud'),
+        timestamp: new Date().toLocaleString('en-IN'),
+        user: session.userName || 'System',
+        role: session.role || 'SYSTEM',
+        action,
+        module,
+        target,
+        details
+      });
+      if (state.auditLog.length > 500) state.auditLog.length = 500;
     }
 
     function saveState(skipCloud = false) {
@@ -772,7 +789,7 @@
       pullFromCloud(false);
     }
 
-    async function uploadBinaryFile(file) {
+    async function uploadBinaryFile(file, lc = '') {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = async () => {
@@ -787,6 +804,7 @@
                 body: JSON.stringify({
                   action: 'uploadFile',
                   folderId: state.settings.driveFolderId,
+                  lc: lc || '',
                   fileName: file.name,
                   mimeType: file.type || 'application/pdf',
                   base64
@@ -1242,9 +1260,20 @@
                 <h2 class="font-bold text-slate-900 text-sm">Portfolio Health Matrix</h2>
                 <p class="text-[11px] text-slate-500">Click any LC row to inspect/update Contract, 8-Stage Milestones &amp; BG/CAR details</p>
               </div>
-              <button type="button" onclick="printExecutivePack()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
-                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Export Executive Pack PDF
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="copyMonthlyAlertsSummary()" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Alerts Summary
+                </button>
+                <button type="button" onclick="emailMonthlyAlertsSummary()" class="px-3 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email Alerts
+                </button>
+                <button type="button" onclick="openAuditLogModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="history" class="w-3.5 h-3.5 text-pink-600"></i> Audit Log (${(state.auditLog || []).length})
+                </button>
+                <button type="button" onclick="printExecutivePack()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Export Executive Pack PDF
+                </button>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -1444,6 +1473,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      ${(l.replyToId || state.letters.some(x => x.replyToId === l.id)) ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i> View Thread</button>` : ''}
                       ${l.direction !== 'IN' ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> A4 PDF</button>` : ''}
                       ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Approve &amp; Dispatch</button>` : ''}
                       ${l.direction === 'OUT' && isHO() ? `<button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Ref No.</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3.5 h-3.5"></i> Dispatch / Gmail</button>` : ''}
@@ -1879,19 +1909,30 @@
               <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Save Organization Settings</button>
             </form>
 
-            <!-- Google Apps Script + Shared Drive -->
+            <!-- Google Apps Script + Shared Drive (Hidden/Locked by default to prevent accidental edits) -->
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-              <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">Google Apps Script &amp; Shared Drive Auto-Sync</h3>
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-slate-900 text-sm">Google Apps Script &amp; Shared Drive Auto-Sync</h3>
+                <button type="button" onclick="session.cloudConfigUnlocked=!session.cloudConfigUnlocked; renderApp();" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                  ${session.cloudConfigUnlocked ? 'Hide / Lock Config' : 'Show / Edit Config'}
+                </button>
+              </div>
               <div class="space-y-3 text-xs">
-                <div><label class="font-semibold text-slate-600">Apps Script Web App URL</label><input id="set-appsScriptUrl" value="${esc(s.appsScriptUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-                <div><label class="font-semibold text-slate-600">Shared Google Drive Folder ID</label><input id="set-driveFolderId" value="${esc(s.driveFolderId)}" placeholder="1AbCDefGhIjkLmNoPqRs..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="saveCloudSettings()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold">Save Cloud Config</button>
-                  <button type="button" onclick="pushToCloud(false)" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Push Snapshot Now</button>
-                  <button type="button" onclick="pullFromCloud(false)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold">Pull Snapshot Now</button>
-                  <button type="button" onclick="copyAppsScriptTemplate()" class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold">Copy Apps Script Template</button>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+                  <span class="font-semibold text-emerald-800">${s.appsScriptUrl ? 'Cloud Sync &amp; Shared Drive Connected (Protected)' : 'Cloud Sync Not Configured'}</span>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="pushToCloud(false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Push Now</button>
+                    <button type="button" onclick="pullFromCloud(false)" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-emerald-800 font-semibold">Pull Now</button>
+                  </div>
                 </div>
-                <p class="text-[11px] text-slate-500">Auto-Pull runs automatically on login when an Apps Script URL is configured. Uploaded PDFs/images go straight to Shared Drive via <code>action === 'uploadFile'</code>.</p>
+                ${session.cloudConfigUnlocked ? `
+                  <div><label class="font-semibold text-slate-600">Apps Script Web App URL</label><input id="set-appsScriptUrl" value="${esc(s.appsScriptUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+                  <div><label class="font-semibold text-slate-600">Shared Google Drive Folder ID</label><input id="set-driveFolderId" value="${esc(s.driveFolderId)}" placeholder="1AbCDefGhIjkLmNoPqRs..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="saveCloudSettings()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-semibold">Save Cloud Config</button>
+                    <button type="button" onclick="copyAppsScriptTemplate()" class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-semibold">Copy Apps Script Template</button>
+                  </div>
+                ` : `<p class="text-[11px] text-slate-500">URL and Drive Folder ID are hidden to prevent accidental edits. Click <b>Show / Edit Config</b> only if you need to change them.</p>`}
               </div>
             </div>
           </div>
@@ -1963,6 +2004,25 @@
                     <button type="button" onclick="openCategoryModal(${idx})" class="text-sky-600 hover:underline font-semibold">Edit</button>
                     ${s.categories.length > 1 ? `<button type="button" onclick="removeCategory(${idx})" class="text-rose-600 hover:underline">Remove</button>` : ''}
                   </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- HO Activity / Audit Log -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">HO Activity / Audit Log (${(state.auditLog || []).length})</h3>
+                <p class="text-xs text-slate-500">Tracks who created, edited, approved, or deleted records with date/time</p>
+              </div>
+              <button type="button" onclick="openAuditLogModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold">Open Full Log</button>
+            </div>
+            <div class="divide-y divide-slate-100 text-xs max-h-48 overflow-y-auto">
+              ${(state.auditLog || []).length === 0 ? '<div class="py-3 text-slate-400">No activity recorded yet.</div>' : (state.auditLog || []).slice(0, 8).map(a => `
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <div><b>${esc(a.user)}</b> &middot; <span class="text-sky-700 font-semibold">${esc(a.action)}</span> [${esc(a.module)}] <b>${esc(a.target)}</b> <span class="text-slate-500">${esc(a.details)}</span></div>
+                  <span class="text-[11px] text-slate-400 whitespace-nowrap">${esc(a.timestamp)}</span>
                 </div>
               `).join('')}
             </div>
@@ -2053,6 +2113,10 @@ function doPost(e) {
   }
   if (body.action === 'uploadFile') {
     var folder = body.folderId ? DriveApp.getFolderById(body.folderId) : DriveApp.getRootFolder();
+    if (body.lc) {
+      var subIter = folder.getFoldersByName(body.lc);
+      folder = subIter.hasNext() ? subIter.next() : folder.createFolder(body.lc);
+    }
     var bytes = Utilities.base64Decode(body.base64 || '');
     var blob = Utilities.newBlob(bytes, body.mimeType || 'application/pdf', body.fileName || 'document.pdf');
     var file = folder.createFile(blob);
@@ -2153,6 +2217,7 @@ function doPost(e) {
       const l = state.letters.find(x => x.id === letterId);
       if (!l) return;
       l.refNo = document.getElementById('edit-refno-input').value.trim();
+      logAudit('Edited Ref No.', 'Letters', l.refNo, l.subject);
       saveState();
       closeModal();
       showToast(`Updated Ref No. to ${l.refNo}.`, 'success');
@@ -2225,6 +2290,14 @@ function doPost(e) {
           </div>
 
           <div>
+            <label class="font-semibold text-slate-700">In Reply To (Link Previous IN / OUT Letter — Optional)</label>
+            <select id="cmp-reply-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="">None (New Standalone Letter)</option>
+              ${state.letters.filter(x => x.direction === 'IN' || x.direction === 'OUT').map(x => `<option value="${esc(x.id)}">[${esc(x.direction)}] ${esc(x.lc)} &middot; ${esc(x.refNo || formatDateIn(x.date))} — ${esc(x.subject.slice(0, 60))}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
             <label class="font-semibold text-slate-700">Ref: (One reference per line — auto-numbered 1, 2, 3...)</label>
             <textarea id="cmp-ref-line" rows="2" placeholder="1. LOA Ltr No. ... dated ...&#10;2. Contract Agreement No. ... dated ..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
           </div>
@@ -2294,7 +2367,7 @@ function doPost(e) {
     async function handleComposerEnclosures(e) {
       const files = Array.from(e.target.files || []);
       for (const f of files) {
-        const uploaded = await uploadBinaryFile(f);
+        const uploaded = await uploadBinaryFile(f, document.getElementById('cmp-lc')?.value || '');
         tempComposerEnclosures.push(uploaded);
       }
       document.getElementById('cmp-enclosures-list').innerHTML = tempComposerEnclosures.map((en, i) =>
@@ -2331,7 +2404,7 @@ function doPost(e) {
 
       const pdfInput = document.getElementById('cmp-main-pdf');
       if (pdfInput && pdfInput.files && pdfInput.files[0]) {
-        const up = await uploadBinaryFile(pdfInput.files[0]);
+        const up = await uploadBinaryFile(pdfInput.files[0], lc);
         mainPdfName = up.name;
         mainPdfUrl = up.dataUrl;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
@@ -2366,9 +2439,11 @@ function doPost(e) {
         trackingNo: '',
         dispatchDate: '',
         signedChecked: false,
+        replyToId: document.getElementById('cmp-reply-to')?.value || '',
         linkedMprId: ''
       };
       state.letters.unshift(newLetter);
+      logAudit('Created ' + dir, 'Letters', refNo || lc, subject);
       saveState();
       closeModal();
       showToast(dir === 'OUT' ? `OUT Letter ${refNo} created.` : 'DRAFT letter submitted for HO review.', 'success');
@@ -2388,6 +2463,13 @@ function doPost(e) {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label class="font-semibold">Existing Letter Ref No.</label><input id="old-out-ref" required placeholder="e.g. LC-352/00836100155695/2026/001" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold" /></div>
             <div><label class="font-semibold">To (Recipient)</label><select id="old-out-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.recipients.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></div>
+          </div>
+          <div>
+            <label class="font-semibold">In Reply To (Previous IN / OUT Letter — Optional)</label>
+            <select id="old-out-reply-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+              <option value="">None</option>
+              ${state.letters.filter(x => x.direction === 'IN' || x.direction === 'OUT').map(x => `<option value="${esc(x.id)}">[${esc(x.direction)}] ${esc(x.lc)} &middot; ${esc(x.refNo || formatDateIn(x.date))} — ${esc(x.subject.slice(0, 60))}</option>`).join('')}
+            </select>
           </div>
           <div><label class="font-semibold">Subject</label><input id="old-out-subj" required placeholder="Subject of the submitted letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           <div><label class="font-semibold">Summary / Body (Optional)</label><textarea id="old-out-body" rows="2" placeholder="Optional brief note or letter body..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea></div>
@@ -2417,7 +2499,7 @@ function doPost(e) {
       let mainPdfUrl = '', mainPdfName = '';
       const f = document.getElementById('old-out-pdf').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f);
+        const up = await uploadBinaryFile(f, document.getElementById('old-out-lc').value);
         mainPdfUrl = up.dataUrl; mainPdfName = up.name;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
@@ -2448,8 +2530,10 @@ function doPost(e) {
         trackingNo: document.getElementById('old-out-track').value.trim(),
         dispatchDate: document.getElementById('old-out-ddate').value || document.getElementById('old-out-date').value,
         signedChecked: true,
+        replyToId: document.getElementById('old-out-reply-to')?.value || '',
         linkedMprId: ''
       });
+      logAudit('Logged Past OUT', 'Letters', refNo, document.getElementById('old-out-subj').value.trim());
       saveState();
       closeModal();
       showToast(`Past OUT Letter ${refNo} logged.`, 'success');
@@ -2488,7 +2572,7 @@ function doPost(e) {
       let mainPdfUrl = '', mainPdfName = '';
       const f = document.getElementById('in-pdf').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f);
+        const up = await uploadBinaryFile(f, document.getElementById('in-lc').value);
         mainPdfUrl = up.dataUrl;
         mainPdfName = up.name;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
@@ -2513,6 +2597,7 @@ function doPost(e) {
         submittedBy: session.userName,
         hoStatus: 'Approved'
       });
+      logAudit('Logged IN', 'Letters', document.getElementById('in-ref').value.trim(), document.getElementById('in-subj').value.trim());
       saveState();
       closeModal();
       showToast('IN Letter logged.', 'success');
@@ -2526,6 +2611,7 @@ function doPost(e) {
       l.direction = 'OUT';
       if (!l.refNo) l.refNo = generateOutRefNo(l.lc, l.category);
       l.hoStatus = 'Approved';
+      logAudit('Approved DRAFT -> OUT', 'Letters', l.refNo, l.subject);
       saveState();
       renderApp();
       showToast(`Approved & assigned OUT No: ${l.refNo}`, 'success');
@@ -2599,7 +2685,7 @@ function doPost(e) {
       if (!f) return;
       const l = state.letters.find(x => x.id === id);
       if (!l) return;
-      const up = await uploadBinaryFile(f);
+      const up = await uploadBinaryFile(f, l.lc);
       l.mainPdfName = up.name;
       l.mainPdfUrl = up.dataUrl;
       if (up.driveUrl) l.driveUrl = up.driveUrl;
@@ -2645,7 +2731,7 @@ function doPost(e) {
       e.preventDefault();
       const f = document.getElementById('dmpr-file').files[0];
       if (!f) return;
-      const up = await uploadBinaryFile(f);
+      const up = await uploadBinaryFile(f, document.getElementById('dmpr-lc').value);
       state.mprs.draftMprs.unshift({
         id: uid('dmpr'),
         lc: document.getElementById('dmpr-lc').value,
@@ -2947,7 +3033,7 @@ function doPost(e) {
       p.agreementDriveUrl = drv;
       const pdfInput = document.getElementById('ag-pdf');
       if (pdfInput && pdfInput.files && pdfInput.files[0]) {
-        const up = await uploadBinaryFile(pdfInput.files[0]);
+        const up = await uploadBinaryFile(pdfInput.files[0], p.lc);
         p.agreementPdfUrl = up.dataUrl;
         p.agreementPdfName = up.name;
         if (up.driveUrl && !p.agreementDriveUrl) p.agreementDriveUrl = up.driveUrl;
@@ -3026,7 +3112,7 @@ function doPost(e) {
       let driveUrl = document.getElementById('dw-drive').value.trim();
       const f = document.getElementById('dw-file').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f);
+        const up = await uploadBinaryFile(f, document.getElementById('dw-lc').value);
         fileUrl = up.dataUrl; fileName = up.name;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
@@ -3044,9 +3130,11 @@ function doPost(e) {
       };
       if (existing) {
         Object.assign(existing, payload);
+        logAudit('Edited', 'Design & Drawings', payload.drawingNo, payload.title);
         showToast('Drawing updated.', 'success');
       } else {
         state.drawings.unshift(payload);
+        logAudit('Uploaded', 'Design & Drawings', payload.drawingNo, payload.title);
         showToast('Drawing uploaded.', 'success');
       }
       saveState(); closeModal(); renderApp();
@@ -3094,7 +3182,7 @@ function doPost(e) {
       c.driveUrl = document.getElementById('clm-drive').value.trim();
       const f = document.getElementById('clm-pdf').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f);
+        const up = await uploadBinaryFile(f, c.lc);
         c.pdfUrl = up.dataUrl; c.pdfName = up.name;
         if (up.driveUrl) c.driveUrl = up.driveUrl;
       }
@@ -3169,6 +3257,7 @@ function doPost(e) {
       const receivedDate = document.getElementById('bl-recdate').value;
       const turnaroundDays = receivedDate ? Math.max(0, daysBetween(billDate, receivedDate)) : 0;
 
+      logAudit('Created', 'Bill Copies', document.getElementById('bl-no').value.trim(), document.getElementById('bl-lc').value);
       state.bills.unshift({
         id: uid('bil'),
         lc: document.getElementById('bl-lc').value,
@@ -3402,6 +3491,8 @@ function doPost(e) {
 
     function deleteRecord(collection, id) {
       if (!isHO()) return;
+      const targetObj = (state[collection] || []).find(x => x.id === id);
+      logAudit('Deleted', collection, targetObj ? (targetObj.refNo || targetObj.drawingNo || targetObj.billNo || targetObj.lc || id) : id, targetObj ? (targetObj.subject || targetObj.title || targetObj.description || '') : '');
       state[collection] = state[collection].filter(x => x.id !== id);
       saveState();
       showToast('Record deleted.', 'info');
@@ -3455,10 +3546,21 @@ function doPost(e) {
 
       const headerBlock = includeLetterhead ? `
         <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px;">
-          <img src="data:image/png;base64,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" style="height:56px; width:56px; object-fit:contain;" alt="K" />
-          <div style="text-align:right; min-width:260px;">
-            <div style="font-size:22px; font-weight:800; letter-spacing:1.2px; color:#D93878; line-height:1.1;">KRISHI INFRATECH</div>
-            <div style="height:3px; background:#008FD5; margin-top:4px; width:100%;"></div>
+          <div style="flex-shrink:0;"><svg width="58" height="58" viewBox="0 0 139 139" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1199_2)">
+<path d="M78.0787 0H2.76287C1.22948 0 0 1.24329 0 2.76287V93.0396C0.842675 92.3489 1.67154 91.6444 2.5004 90.9261C33.4584 64.3196 58.1584 35.5305 78.0787 0Z" fill="#F5008F"/>
+<path d="M136.236 0H126.621C120.418 7.39068 112.033 16.1075 105.319 23.0009C95 33.5965 84.5011 43.6533 73.6016 53.13C76.8203 54.1384 79.9838 55.3403 83.0782 56.7908C107.17 68.1186 123.306 92.0726 132.409 116.275C135.02 123.183 137.134 130.269 138.709 137.48C138.902 137.107 138.999 136.693 138.999 136.237V2.76287C138.999 1.24329 137.755 0 136.236 0Z" fill="#0094DA"/>
+<path d="M9.55953 98.2061C6.07831 99.9605 2.97009 101.494 0 102.889V136.237C0 137.77 1.22948 139 2.76287 139H73.7963C73.1608 113.623 69.7625 88.6604 58.3242 65.7976C43.1146 77.7885 27.0485 88.6604 9.55953 98.2061Z" fill="#0094DA"/>
+</g>
+<defs>
+<clipPath id="clip0_1199_2">
+<rect width="58" height="58" fill="white"/>
+</clipPath>
+</defs>
+</svg></div>
+          <div style="text-align:right; min-width:270px; padding-top:4px;">
+            <div style="font-size:22px; font-weight:800; letter-spacing:1.2px; color:#F5008F; line-height:1.1;">KRISHI INFRATECH</div>
+            <div style="height:3px; background:#0094DA; margin-top:5px; width:100%;"></div>
           </div>
         </div>` : `<div style="height:26mm;"></div>`;
 
@@ -3469,13 +3571,25 @@ function doPost(e) {
             Phone : ${esc(phoneStr)}, E-mail : ${esc(state.settings.hoGmail)}
           </div>
           <div style="display:flex; height:6px; width:100%;">
-            <div style="width:28%; background:#D93878;"></div>
-            <div style="width:72%; background:#008FD5;"></div>
+            <div style="width:28%; background:#F5008F;"></div>
+            <div style="width:72%; background:#0094DA;"></div>
           </div>
         </div>` : `<div style="height:18mm;"></div>`;
 
       return `
-        <div style="font-family: Inter, Arial, sans-serif; color:#111; padding:8px 14px; min-height:265mm; display:flex; flex-direction:column; justify-content:space-between; background:#fff;">
+        <div style="position:relative; font-family: Inter, Arial, sans-serif; color:#111; padding:8px 14px; min-height:265mm; display:flex; flex-direction:column; justify-content:space-between; background:#fff; overflow:hidden;">
+          ${includeLetterhead ? `<div style="position:absolute; right:18px; bottom:52px; opacity:0.05; pointer-events:none; z-index:0;"><svg width="190" height="190" viewBox="0 0 139 139" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_1199_wm)">
+<path d="M78.0787 0H2.76287C1.22948 0 0 1.24329 0 2.76287V93.0396C0.842675 92.3489 1.67154 91.6444 2.5004 90.9261C33.4584 64.3196 58.1584 35.5305 78.0787 0Z" fill="#F5008F"/>
+<path d="M136.236 0H126.621C120.418 7.39068 112.033 16.1075 105.319 23.0009C95 33.5965 84.5011 43.6533 73.6016 53.13C76.8203 54.1384 79.9838 55.3403 83.0782 56.7908C107.17 68.1186 123.306 92.0726 132.409 116.275C135.02 123.183 137.134 130.269 138.709 137.48C138.902 137.107 138.999 136.693 138.999 136.237V2.76287C138.999 1.24329 137.755 0 136.236 0Z" fill="#0094DA"/>
+<path d="M9.55953 98.2061C6.07831 99.9605 2.97009 101.494 0 102.889V136.237C0 137.77 1.22948 139 2.76287 139H73.7963C73.1608 113.623 69.7625 88.6604 58.3242 65.7976C43.1146 77.7885 27.0485 88.6604 9.55953 98.2061Z" fill="#0094DA"/>
+</g>
+<defs>
+<clipPath id="clip0_1199_wm">
+<rect width="190" height="190" fill="white"/>
+</clipPath>
+</defs>
+</svg></div>` : ''}
           <div>
             ${headerBlock}
 
@@ -3878,6 +3992,126 @@ function doPost(e) {
       };
       reader.readAsText(f);
       e.target.value = '';
+    }
+
+    // --- Audit Log, Thread View & Monthly Alert Summary ---
+    function openAuditLogModal() {
+      if (!isHO()) return;
+      const logs = state.auditLog || [];
+      openModal(`HO Activity / Audit Log (${logs.length})`, `
+        <div class="space-y-3 text-xs">
+          ${logs.length === 0 ? '<p class="text-slate-500">No activity recorded yet.</p>' : `
+            <div class="overflow-x-auto max-h-[60vh]">
+              <table class="w-full text-left border-collapse">
+                <thead><tr class="bg-slate-100 border-b border-slate-200"><th class="py-2 px-2">Date &amp; Time</th><th class="py-2 px-2">User</th><th class="py-2 px-2">Action</th><th class="py-2 px-2">Module</th><th class="py-2 px-2">Target &amp; Details</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${logs.map(a => `<tr><td class="py-1.5 px-2 whitespace-nowrap text-slate-500">${esc(a.timestamp)}</td><td class="py-1.5 px-2 font-semibold">${esc(a.user)}</td><td class="py-1.5 px-2 font-bold text-sky-700">${esc(a.action)}</td><td class="py-1.5 px-2">${esc(a.module)}</td><td class="py-1.5 px-2"><b>${esc(a.target)}</b> ${esc(a.details)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `);
+    }
+
+    function openLetterThreadModal(letterId) {
+      const start = state.letters.find(x => x.id === letterId);
+      if (!start) return;
+      let root = start;
+      const seen = new Set([root.id]);
+      while (root.replyToId) {
+        const parent = state.letters.find(x => x.id === root.replyToId);
+        if (!parent || seen.has(parent.id)) break;
+        seen.add(parent.id);
+        root = parent;
+      }
+      const chain = [];
+      const queue = [root];
+      const visited = new Set();
+      while (queue.length) {
+        const cur = queue.shift();
+        if (visited.has(cur.id)) continue;
+        visited.add(cur.id);
+        chain.push(cur);
+        state.letters.filter(x => x.replyToId === cur.id).forEach(child => queue.push(child));
+      }
+      chain.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      openModal(`Correspondence Thread (${chain.length} Letter${chain.length > 1 ? 's' : ''})`, `
+        <div class="space-y-3 text-xs">
+          ${chain.map((item, idx) => `
+            <div class="p-3 rounded-xl border ${item.id === letterId ? 'border-sky-400 bg-sky-50/50' : 'border-slate-200 bg-white'} space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-400">#${idx + 1}</span>
+                  <span class="px-2 py-0.5 rounded font-bold ${item.direction === 'IN' ? 'bg-sky-100 text-sky-800' : (item.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800')}">${esc(item.direction)}</span>
+                  <span class="font-bold text-slate-900">${item.direction === 'DRAFT' ? 'UNNUMBERED DRAFT' : esc(item.refNo)}</span>
+                </div>
+                <span class="text-slate-500">${formatDateIn(item.date)}</span>
+              </div>
+              <p class="font-bold text-slate-900">${esc(item.subject)}</p>
+              <p class="text-slate-600">${esc(item.fromText)} &rarr; ${esc(item.toText)}</p>
+              <div class="flex gap-2 pt-1">
+                ${item.direction !== 'IN' ? `<button type="button" onclick="printLetterA4('${esc(item.id)}')" class="px-2 py-1 rounded border border-slate-300 bg-white text-[11px] font-semibold">Preview A4</button>` : ''}
+                ${item.driveUrl ? `<a href="${esc(item.driveUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-[11px] font-semibold">Drive PDF</a>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function buildMonthlyAlertsText() {
+      const visProjects = getVisibleProjects();
+      const visLcSet = new Set(visProjects.map(p => p.lc));
+      const claimsAlerts = state.claims.filter(c => visLcSet.has(c.lc) && !c.actualDate).filter(c => daysBetween(TODAY_ISO, c.targetDate) <= 15);
+      const pendingDraftLetters = state.letters.filter(l => visLcSet.has(l.lc) && l.direction === 'DRAFT');
+      const pendingDraftMprs = state.mprs.draftMprs.filter(d => visLcSet.has(d.lc) && d.status !== 'Approved');
+      const bgAlerts = [];
+      visProjects.forEach(p => {
+        [
+          { type: 'Performance BG', ref: p.perfBgNo, expiry: p.perfBgExpiry },
+          { type: 'EMD / Mob BG', ref: p.emdBgNo, expiry: p.emdBgExpiry },
+          { type: 'CAR Insurance', ref: p.carPolicyNo, expiry: p.carExpiry }
+        ].forEach(c => {
+          if (!c.expiry) return;
+          const rem = daysBetween(TODAY_ISO, c.expiry);
+          if (rem <= 30) bgAlerts.push({ lc: p.lc, ...c, rem });
+        });
+      });
+
+      const lines = [
+        `*${state.settings.orgName} — Monthly PMIS Alerts Summary (${formatDateIn(TODAY_ISO)})*`,
+        '',
+        `*1. Claims 31(1) Overdue / Due <=15 Days (${claimsAlerts.length}):*`
+      ];
+      if (!claimsAlerts.length) lines.push('  - None');
+      else claimsAlerts.forEach(c => {
+        const rem = daysBetween(TODAY_ISO, c.targetDate);
+        lines.push(`  - ${c.lc} ${c.quarter}: Target ${formatDateIn(c.targetDate)} (${rem < 0 ? 'OVERDUE ' + Math.abs(rem) + 'd' : 'Due in ' + rem + 'd'})`);
+      });
+
+      lines.push('', `*2. Pending Site Drafts (${pendingDraftLetters.length} Letters, ${pendingDraftMprs.length} MPRs):*`);
+      if (!pendingDraftLetters.length && !pendingDraftMprs.length) lines.push('  - None');
+      pendingDraftLetters.forEach(l => lines.push(`  - [Draft Letter] ${l.lc}: ${l.subject} (By ${l.submittedBy})`));
+      pendingDraftMprs.forEach(m => lines.push(`  - [Draft MPR] ${m.lc} (${m.month}): ${m.fileName}`));
+
+      lines.push('', `*3. BGs & CAR Policies Expiring <=30 Days / Expired (${bgAlerts.length}):*`);
+      if (!bgAlerts.length) lines.push('  - None');
+      else bgAlerts.forEach(a => lines.push(`  - ${a.lc} ${a.type} (${a.ref}): ${a.rem < 0 ? 'EXPIRED ' + Math.abs(a.rem) + 'd ago' : 'Expires in ' + a.rem + 'd'} (${formatDateIn(a.expiry)})`));
+
+      return lines.join('\n');
+    }
+
+    function copyMonthlyAlertsSummary() {
+      safeCopy(buildMonthlyAlertsText());
+    }
+
+    function emailMonthlyAlertsSummary() {
+      const subject = `${state.settings.orgName} — Monthly PMIS Alerts Summary (${formatDateIn(TODAY_ISO)})`;
+      const body = buildMonthlyAlertsText() + '\n\n' + (state.settings.emailSignature || '');
+      const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(state.settings.defaultCc || '')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.open(url, '_blank', 'noopener');
     }
 
     // Boot
