@@ -1674,9 +1674,16 @@
               <label class="text-xs font-bold text-slate-700 uppercase">MPR Month:</label>
               <input type="month" value="${esc(mMonth)}" onchange="state.mprs.selectedMonth=this.value; saveState(); renderApp();" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none" />
             </div>
-            <button type="button" onclick="openUploadDraftMprModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-              <i data-lucide="upload" class="w-4 h-4"></i> Upload Draft MPR (.doc/.docx/.pdf)
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openUploadDraftMprModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="upload" class="w-4 h-4"></i> Upload Draft MPR (.doc/.docx/.pdf)
+              </button>
+              ${isHO() ? `
+                <button type="button" onclick="openUploadSubmittedMprModal()" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="file-check" class="w-4 h-4 text-emerald-700"></i> Upload Past / Submitted MPR
+                </button>
+              ` : ''}
+            </div>
           </div>
 
           <!-- Section 1: Draft MPRs Submitted by Site (HO Review Queue) -->
@@ -1736,6 +1743,7 @@
                       <td class="py-2.5 px-3 text-right space-x-1">
                         ${s.driveUrl ? `<a href="${esc(s.driveUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold">Drive PDF</a>` : ''}
                         ${s.pdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(s.pdfName)}','${esc(s.pdfUrl)}')" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-semibold">View PDF</button>` : `<span class="text-slate-400">${esc(s.pdfName)}</span>`}
+                        ${isHO() ? `<button type="button" onclick="deleteMprItem('submittedMprs','${esc(s.id)}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded align-middle" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>` : ''}
                       </td>
                     </tr>
                   `).join('')}
@@ -2710,6 +2718,70 @@ function doPost(e) {
     }
 
     // --- MPR Upload, Review & Cover Letter + 4-Step Dispatch ---
+    function openUploadSubmittedMprModal() {
+      if (!isHO()) return;
+      const mMonth = state.mprs.selectedMonth || '2026-11';
+      openModal('Upload Past / Already-Submitted MPR', `
+        <form onsubmit="saveSubmittedMpr(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-semibold">Project LC</label><select id="smpr-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(session.globalLc !== 'ALL' ? session.globalLc : '')}</select></div>
+            <div><label class="font-semibold">MPR Month</label><input id="smpr-month" type="month" value="${esc(mMonth)}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-semibold">Title</label><input id="smpr-title" required placeholder="e.g. MPR of LC-352 (2026-10)" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Cover Letter Ref No.</label><input id="smpr-ref" required placeholder="e.g. LC-352/00836100155695/2026/010" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-semibold">Speed Post Tracking No. (Optional)</label><input id="smpr-track" placeholder="e.g. EO441299011IN" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Dispatch Date</label><input id="smpr-date" type="date" value="${TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-semibold">Submitted MPR PDF</label><input id="smpr-file" type="file" accept=".pdf" class="mt-1 w-full text-[11px]" /></div>
+            <div><label class="font-semibold">Google Drive Link (Optional)</label><input id="smpr-drive" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save Submitted MPR</button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveSubmittedMpr(e) {
+      e.preventDefault();
+      if (!isHO()) return;
+      const lc = document.getElementById('smpr-lc').value;
+      const month = document.getElementById('smpr-month').value;
+      let driveUrl = document.getElementById('smpr-drive').value.trim();
+      let pdfUrl = '', pdfName = '';
+      const f = document.getElementById('smpr-file').files[0];
+      if (f) {
+        const up = await uploadBinaryFile(f, lc);
+        pdfUrl = up.dataUrl; pdfName = up.name;
+        if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
+      }
+      const refNo = document.getElementById('smpr-ref').value.trim();
+      state.mprs.selectedMonth = month;
+      state.mprs.submittedMprs.unshift({
+        id: uid('smpr'),
+        lc,
+        month,
+        title: document.getElementById('smpr-title').value.trim(),
+        coverLetterRef: refNo,
+        trackingNo: document.getElementById('smpr-track').value.trim(),
+        dispatchDate: document.getElementById('smpr-date').value,
+        pdfName: pdfName || `Submitted_MPR_${lc}_${month}.pdf`,
+        pdfUrl,
+        driveUrl,
+        sentViaGmail: false,
+        approvedAt: TODAY_ISO
+      });
+      logAudit('Logged Past MPR', 'MPR Tracker', `${lc} (${month})`, refNo);
+      saveState();
+      closeModal();
+      showToast(`Submitted MPR for ${lc} (${month}) saved.`, 'success');
+      renderApp();
+    }
     function openUploadDraftMprModal() {
       openModal('Upload Draft MPR (.doc/.docx/.pdf)', `
         <form onsubmit="saveDraftMpr(event)" class="space-y-3 text-xs">
