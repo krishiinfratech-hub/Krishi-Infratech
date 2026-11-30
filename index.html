@@ -1474,9 +1474,11 @@
 
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                       ${(l.replyToId || state.letters.some(x => x.replyToId === l.id)) ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i> View Thread</button>` : ''}
-                      ${l.direction !== 'IN' ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> A4 PDF</button>` : ''}
+                      ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> A4 PDF</button>` : ''}
                       ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Approve &amp; Dispatch</button>` : ''}
-                      ${l.direction === 'OUT' && isHO() ? `<button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Ref No.</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3.5 h-3.5"></i> Dispatch / Gmail</button>` : ''}
+                      ${l.direction === 'OUT' && isHO() ? ((l.isPastOut || (l.hoStatus === 'Dispatched' && !(l.body || '').trim()))
+                        ? `<button type="button" onclick="openOldOutLetterModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-600"></i> Edit Details</button>`
+                        : `<button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Ref No.</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3.5 h-3.5"></i> Dispatch / Gmail</button>`) : ''}
                       ${isHO() ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                     </div>
                   </div>
@@ -2458,53 +2460,56 @@ function doPost(e) {
       renderApp();
     }
 
-    // --- Log Past / Already-Submitted OUT Letter Modal ---
-    function openOldOutLetterModal() {
+    // --- Log / Edit Past Already-Submitted OUT Letter Modal ---
+    function openOldOutLetterModal(letterId = null) {
       if (!isHO()) return;
-      openModal('Log Past / Already-Submitted OUT Letter', `
-        <form onsubmit="saveOldOutLetter(event)" class="space-y-3 text-xs">
+      const ex = letterId ? state.letters.find(x => x.id === letterId) : null;
+      openModal(ex ? `Edit Past OUT Letter — ${ex.refNo}` : 'Log Past / Already-Submitted OUT Letter', `
+        <form onsubmit="saveOldOutLetter(event, '${ex ? esc(ex.id) : ''}')" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">Project LC</label><select id="old-out-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(session.globalLc !== 'ALL' ? session.globalLc : '')}</select></div>
-            <div><label class="font-semibold">Letter Date</label><input id="old-out-date" type="date" value="${TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Work Category</label><select id="old-out-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.categories.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">Project LC</label><select id="old-out-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(ex ? ex.lc : (session.globalLc !== 'ALL' ? session.globalLc : ''))}</select></div>
+            <div><label class="font-semibold">Letter Date</label><input id="old-out-date" type="date" value="${ex ? esc(ex.date) : TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Work Category</label><select id="old-out-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.categories.map(c => `<option ${ex && ex.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Existing Letter Ref No.</label><input id="old-out-ref" required placeholder="e.g. LC-352/00836100155695/2026/001" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold" /></div>
-            <div><label class="font-semibold">To (Recipient)</label><select id="old-out-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.recipients.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">Existing Letter Ref No.</label><input id="old-out-ref" value="${ex ? esc(ex.refNo) : ''}" required placeholder="e.g. LC-352/00836100155695/2026/001" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold" /></div>
+            <div><label class="font-semibold">To (Recipient)</label><select id="old-out-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.recipients.map(r => `<option value="${esc(r.id)}" ${ex && ex.toRecipientId === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div>
           </div>
           <div>
             <label class="font-semibold">In Reply To (Previous IN / OUT Letter — Optional)</label>
             <select id="old-out-reply-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
               <option value="">None</option>
-              ${state.letters.filter(x => x.direction === 'IN' || x.direction === 'OUT').map(x => `<option value="${esc(x.id)}">[${esc(x.direction)}] ${esc(x.lc)} &middot; ${esc(x.refNo || formatDateIn(x.date))} — ${esc(x.subject.slice(0, 60))}</option>`).join('')}
+              ${state.letters.filter(x => (!ex || x.id !== ex.id) && (x.direction === 'IN' || x.direction === 'OUT')).map(x => `<option value="${esc(x.id)}" ${ex && ex.replyToId === x.id ? 'selected' : ''}>[${esc(x.direction)}] ${esc(x.lc)} &middot; ${esc(x.refNo || formatDateIn(x.date))} — ${esc(x.subject.slice(0, 60))}</option>`).join('')}
             </select>
           </div>
-          <div><label class="font-semibold">Subject</label><input id="old-out-subj" required placeholder="Subject of the submitted letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          <div><label class="font-semibold">Summary / Body (Optional)</label><textarea id="old-out-body" rows="2" placeholder="Optional brief note or letter body..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea></div>
+          <div><label class="font-semibold">Subject</label><input id="old-out-subj" value="${ex ? esc(ex.subject) : ''}" required placeholder="Subject of the submitted letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div><label class="font-semibold">Summary / Body (Optional)</label><textarea id="old-out-body" rows="2" placeholder="Optional brief note or letter body..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${ex ? esc(ex.body || '') : ''}</textarea></div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">Dispatch Mode</label><select id="old-out-mode" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option>Post / Speed Post</option><option>Speed Post + Gmail</option><option>Hand Delivery</option><option>Gmail</option></select></div>
-            <div><label class="font-semibold">Speed Post Tracking No.</label><input id="old-out-track" placeholder="e.g. EO441298890IN" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Dispatch Date</label><input id="old-out-ddate" type="date" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Dispatch Mode</label><select id="old-out-mode" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${['Post / Speed Post', 'Speed Post + Gmail', 'Hand Delivery', 'Gmail'].map(m => `<option ${ex && ex.dispatchMode === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">Speed Post Tracking No.</label><input id="old-out-track" value="${ex ? esc(ex.trackingNo || '') : ''}" placeholder="e.g. EO441298890IN" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Dispatch Date</label><input id="old-out-ddate" type="date" value="${ex ? esc(ex.dispatchDate || '') : ''}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Upload Scanned Signed PDF</label><input id="old-out-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
-            <div><label class="font-semibold">Google Drive Link (Optional)</label><input id="old-out-drive" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Upload Scanned Signed PDF ${ex && ex.mainPdfName ? `(${esc(ex.mainPdfName)})` : ''}</label><input id="old-out-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
+            <div><label class="font-semibold">Google Drive Link (Optional)</label><input id="old-out-drive" value="${ex ? esc(ex.driveUrl || '') : ''}" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save Past OUT Letter</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">${ex ? 'Update Past OUT Letter' : 'Save Past OUT Letter'}</button>
           </div>
         </form>
       `);
     }
 
-    async function saveOldOutLetter(e) {
+    async function saveOldOutLetter(e, letterId = '') {
       e.preventDefault();
       if (!isHO()) return;
+      const ex = letterId ? state.letters.find(x => x.id === letterId) : null;
       const recId = document.getElementById('old-out-to').value;
       const rec = state.settings.recipients.find(r => r.id === recId) || { name: '', address: '', email: '' };
       let driveUrl = document.getElementById('old-out-drive').value.trim();
-      let mainPdfUrl = '', mainPdfName = '';
+      let mainPdfUrl = ex ? (ex.mainPdfUrl || '') : '';
+      let mainPdfName = ex ? (ex.mainPdfName || '') : '';
       const f = document.getElementById('old-out-pdf').files[0];
       if (f) {
         const up = await uploadBinaryFile(f, document.getElementById('old-out-lc').value);
@@ -2512,10 +2517,11 @@ function doPost(e) {
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
       const refNo = document.getElementById('old-out-ref').value.trim();
-      state.letters.unshift({
-        id: uid('ltr'),
+      const payload = {
+        id: ex ? ex.id : uid('ltr'),
         lc: document.getElementById('old-out-lc').value,
         direction: 'OUT',
+        isPastOut: true,
         refNo,
         date: document.getElementById('old-out-date').value,
         category: document.getElementById('old-out-cat').value,
@@ -2525,13 +2531,13 @@ function doPost(e) {
         toAddress: rec.address,
         toEmail: rec.email,
         subject: document.getElementById('old-out-subj').value.trim(),
-        refs: [],
+        refs: ex ? (ex.refs || []) : [],
         body: document.getElementById('old-out-body').value.trim(),
         signatory: '( N. Kumar )\nManaging Partner\nKrishi Infratech',
         enclosures: mainPdfName ? [{ name: mainPdfName, dataUrl: mainPdfUrl, driveUrl, type: 'application/pdf' }] : [],
         copyTo: [],
         mainPdfUrl, mainPdfName, driveUrl,
-        submittedBy: session.userName,
+        submittedBy: ex ? ex.submittedBy : session.userName,
         hoStatus: 'Dispatched',
         hoRemarks: '',
         dispatchMode: document.getElementById('old-out-mode').value,
@@ -2540,11 +2546,18 @@ function doPost(e) {
         signedChecked: true,
         replyToId: document.getElementById('old-out-reply-to')?.value || '',
         linkedMprId: ''
-      });
-      logAudit('Logged Past OUT', 'Letters', refNo, document.getElementById('old-out-subj').value.trim());
+      };
+      if (ex) {
+        Object.assign(ex, payload);
+        logAudit('Edited Past OUT', 'Letters', refNo, payload.subject);
+        showToast(`Past OUT Letter ${refNo} updated.`, 'success');
+      } else {
+        state.letters.unshift(payload);
+        logAudit('Logged Past OUT', 'Letters', refNo, payload.subject);
+        showToast(`Past OUT Letter ${refNo} logged.`, 'success');
+      }
       saveState();
       closeModal();
-      showToast(`Past OUT Letter ${refNo} logged.`, 'success');
       renderApp();
     }
 
