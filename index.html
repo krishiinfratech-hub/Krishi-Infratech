@@ -79,7 +79,7 @@
           </div>
           <div id="site-login-scope-hint" class="text-xs text-slate-600 bg-sky-50 border border-sky-200 rounded-xl p-3 flex items-start gap-2">
             <i data-lucide="shield-check" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i>
-            <span>Single-LC engineers are automatically scoped to their assigned LC. Multi-LC coordinators (ALL) can access all 14 LCs.</span>
+            <span>Single-LC engineers are automatically scoped to their assigned LC. Multi-LC coordinators (ALL) can access all active LCs.</span>
           </div>
           <button type="submit" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
             <i data-lucide="log-in" class="w-4 h-4"></i> Sign In as Site Engineer
@@ -261,7 +261,7 @@
     // 1. CONSTANTS, REFERENCE DATE & UTILITIES
     // =========================================================================
     const STORAGE_KEY = 'krishi_rob_pmis_v4';
-    const TODAY_ISO = '2026-11-27';
+    const TODAY_ISO = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const MILESTONE_STAGES = [
       'Land & Utility',
       'GAD Approval',
@@ -291,6 +291,12 @@
 
     function uid(prefix = 'id') {
       return prefix + '_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
+    }
+
+    function safeUrl(url) {
+      if (!url) return '';
+      var s = String(url).trim();
+      return /^https?:\/\//i.test(s) ? s : '';
     }
 
     function esc(str) {
@@ -674,7 +680,8 @@
       hoSettingsUnlocked: false,
       cloudConfigUnlocked: false,
       letterDirFilter: 'ALL',
-      letterCatFilter: 'ALL'
+      letterCatFilter: 'ALL',
+      serverRevision: null
     };
 
     function loadState() {
@@ -744,6 +751,7 @@
         const res = await fetch(url, { method: 'GET' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        if (typeof data.revision === 'number') session.serverRevision = data.revision;
         if (data && data.snapshot && data.snapshot.projects) {
           state = data.snapshot;
           state.settings.lastSyncAt = new Date().toISOString();
@@ -766,14 +774,22 @@
       if (!url) { updateSyncBadge('local'); return; }
       updateSyncBadge('syncing');
       try {
+        const payload = { action: 'push', snapshot: state };
+        if (typeof session.serverRevision === 'number') payload.expectedRevision = session.serverRevision;
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'push', snapshot: state })
+          body: JSON.stringify(payload)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const resJson = await res.json().catch(() => ({ ok: true }));
+        if (resJson && resJson.conflict) {
+          updateSyncBadge('error', 'Sync Conflict');
+          showToast('Newer data exists on Google Sheets. Click Local/Cloud badge to pull latest before pushing.', 'warning');
+          return;
+        }
         if (resJson && resJson.ok === false) throw new Error(resJson.error || 'Sheet write failed');
+        if (typeof resJson.revision === 'number') session.serverRevision = resJson.revision;
         state.settings.lastSyncAt = new Date().toISOString();
         updateSyncBadge('cloud', 'Cloud Synced');
         if (!silent) showToast('Pushed snapshot to Google Sheets.', 'success');
@@ -1477,6 +1493,8 @@
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                       ${(l.replyToId || state.letters.some(x => x.replyToId === l.id)) ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i> View Thread</button>` : ''}
                       ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> A4 PDF</button>` : ''}
+                      ${l.direction === 'IN' ? `<button type="button" onclick="openInLetterModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-600"></i> Edit Details</button>` : ''}
+                      ${l.direction === 'DRAFT' ? `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'DRAFT')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-600"></i> Edit Draft</button>` : ''}
                       ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Approve &amp; Dispatch</button>` : ''}
                       ${l.direction === 'OUT' && isHO() ? ((l.isPastOut || (l.hoStatus === 'Dispatched' && !(l.body || '').trim()))
                         ? `<button type="button" onclick="openOldOutLetterModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-600"></i> Edit Details</button>`
@@ -1648,7 +1666,8 @@
                             ${c.pdfUrl ? `<a href="${c.pdfUrl}" download="${esc(c.pdfName || (c.lc + '_' + c.quarter + '.pdf'))}" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold"><i data-lucide="download" class="w-3 h-3"></i> Download</a>` : ''}
                           ` : `<span class="text-[11px] text-slate-400">Not uploaded</span>`}
                         </td>
-                        ${isHO() ? `<td class="py-2.5 px-3 text-right whitespace-nowrap">
+                        ${isHO() ? `<td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                          <button type="button" onclick="openClaimHindranceLinkModal('${esc(c.id)}')" class="px-2 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold">Hindrances</button>
                           <button type="button" onclick="openUpdateClaimModal('${esc(c.id)}')" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold">Edit / Attach</button>
                         </td>` : ''}
                       </tr>
@@ -1820,7 +1839,8 @@
                         <td class="py-2.5 px-3 text-center">${b.turnaroundDays ? `${b.turnaroundDays}d` : '—'}</td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
                           ${b.pdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(b.pdfName)}','${esc(b.pdfUrl)}')" class="px-2 py-1 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">PDF</button>` : ''}
-                          <button type="button" onclick="deleteRecord('bills','${esc(b.id)}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                          <button type="button" onclick="openEditBillModal('${esc(b.id)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit / Payment</button>
+                          <button type="button" onclick="deleteRecord('bills','${esc(b.id)}')" aria-label="Delete bill" class="p-1 text-rose-600 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </td>
                       </tr>
                     `;
@@ -1862,7 +1882,7 @@
                     <th class="py-2.5 px-3 text-center">Impacted Days</th>
                     <th class="py-2.5 px-3 text-center">EOT Claimed</th>
                     <th class="py-2.5 px-3">EOT Status</th>
-                    ${isHO() ? '<th class="py-2.5 px-3 text-right">Del</th>' : ''}
+                    <th class="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -1875,7 +1895,10 @@
                       <td class="py-2.5 px-3 text-center font-bold text-rose-700">${h.impactedDays}d</td>
                       <td class="py-2.5 px-3 text-center font-semibold">${h.eotClaimedDays}d</td>
                       <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">${esc(h.eotStatus)}</span></td>
-                      ${isHO() ? `<td class="py-2.5 px-3 text-right"><button type="button" onclick="deleteRecord('hindrances','${esc(h.id)}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>` : ''}
+                      <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                        <button type="button" onclick="openEditHindranceModal('${esc(h.id)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit</button>
+                        ${isHO() ? `<button type="button" onclick="deleteRecord('hindrances','${esc(h.id)}')" aria-label="Delete hindrance" class="p-1 text-rose-600 hover:bg-rose-50 rounded align-middle"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>` : ''}
+                      </td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -2104,61 +2127,111 @@
     }
 
     function copyAppsScriptTemplate() {
-      const tpl = `function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('PMIS_Backup') || ss.insertSheet('PMIS_Backup');
-  var lastRow = sheet.getLastRow();
-  var raw = '';
-  if (lastRow >= 1) {
-    var vals = sheet.getRange(1, 1, lastRow, 1).getValues();
-    for (var i = 0; i < vals.length; i++) {
-      if (vals[i][0]) raw += vals[i][0];
-    }
-  }
-  var out = raw ? JSON.parse(raw) : null;
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, snapshot: out }))
+      const tpl = `function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function doPost(e) {
-  var body = JSON.parse(e.postData.contents || '{}');
-  if (body.action === 'push') {
+function readSnapshotFromSheet(sheet) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 1) return null;
+  var vals = sheet.getRange(1, 1, lastRow, 1).getValues();
+  var raw = '';
+  for (var i = 0; i < vals.length; i++) {
+    if (vals[i][0]) raw += vals[i][0];
+  }
+  return raw ? JSON.parse(raw) : null;
+}
+
+function doGet(e) {
+  try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName('PMIS_Backup') || ss.insertSheet('PMIS_Backup');
-    var jsonStr = JSON.stringify(body.snapshot);
-    var chunkSize = 40000;
-    var rows = [];
-    for (var i = 0; i < jsonStr.length; i += chunkSize) {
-      rows.push([jsonStr.slice(i, i + chunkSize)]);
-    }
-    sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).clearContent();
-    sheet.getRange(1, 1, rows.length, 1).setValues(rows);
-    sheet.getRange('B1').setValue(new Date().toISOString());
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, chunks: rows.length }))
-      .setMimeType(ContentService.MimeType.JSON);
+    var out = readSnapshotFromSheet(sheet);
+    var rev = Number(sheet.getRange('C1').getValue()) || 0;
+    return jsonOut({ ok: true, revision: rev, snapshot: out });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
   }
-  if (body.action === 'uploadFile') {
-    var folder = body.folderId ? DriveApp.getFolderById(body.folderId) : DriveApp.getRootFolder();
-    if (body.lc) {
-      var subIter = folder.getFoldersByName(body.lc);
-      folder = subIter.hasNext() ? subIter.next() : folder.createFolder(body.lc);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+
+    if (body.action === 'push') {
+      var snap = body.snapshot;
+      if (!snap || !Array.isArray(snap.projects) || snap.projects.length === 0) {
+        return jsonOut({ ok: false, error: 'Invalid or empty snapshot rejected.' });
+      }
+
+      var ss = SpreadsheetApp.getActiveSpreadsheet();
+      var sheet = ss.getSheetByName('PMIS_Backup') || ss.insertSheet('PMIS_Backup');
+      var currentRev = Number(sheet.getRange('C1').getValue()) || 0;
+
+      if (typeof body.expectedRevision === 'number' && body.expectedRevision !== currentRev) {
+        return jsonOut({
+          ok: false,
+          conflict: true,
+          serverRevision: currentRev,
+          snapshot: readSnapshotFromSheet(sheet),
+          error: 'Newer data exists on server. Please pull before pushing.'
+        });
+      }
+
+      var lastRow = sheet.getLastRow();
+      if (lastRow >= 1) {
+        var prevSheet = ss.getSheetByName('PMIS_Backup_Prev') || ss.insertSheet('PMIS_Backup_Prev');
+        var prevVals = sheet.getRange(1, 1, lastRow, 1).getValues();
+        prevSheet.getRange(1, 1, Math.max(prevSheet.getLastRow(), 1), 1).clearContent();
+        prevSheet.getRange(1, 1, prevVals.length, 1).setValues(prevVals);
+        prevSheet.getRange('B1').setValue(new Date().toISOString());
+      }
+
+      var jsonStr = JSON.stringify(snap);
+      var chunkSize = 40000;
+      var rows = [];
+      for (var i = 0; i < jsonStr.length; i += chunkSize) {
+        rows.push([jsonStr.slice(i, i + chunkSize)]);
+      }
+
+      sheet.getRange(1, 1, Math.max(lastRow, 1), 1).clearContent();
+      sheet.getRange(1, 1, rows.length, 1).setValues(rows);
+      var newRev = currentRev + 1;
+      sheet.getRange('B1').setValue(new Date().toISOString());
+      sheet.getRange('C1').setValue(newRev);
+      SpreadsheetApp.flush();
+
+      return jsonOut({ ok: true, revision: newRev, chunks: rows.length });
     }
-    var fileName = body.fileName || 'document.pdf';
-    var existing = folder.getFilesByName(fileName);
-    if (existing.hasNext()) {
-      var oldFile = existing.next();
-      return ContentService.createTextOutput(JSON.stringify({ ok: true, url: oldFile.getUrl(), id: oldFile.getId(), duplicate: true }))
-        .setMimeType(ContentService.MimeType.JSON);
+
+    if (body.action === 'uploadFile') {
+      var folder = body.folderId ? DriveApp.getFolderById(body.folderId) : DriveApp.getRootFolder();
+      if (body.lc) {
+        var subIter = folder.getFoldersByName(body.lc);
+        folder = subIter.hasNext() ? subIter.next() : folder.createFolder(body.lc);
+      }
+
+      var origName = (body.fileName || 'document.pdf').replace(/[\\\\/:*?"<>|]/g, '_');
+      var stamp = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd_HHmmss');
+      var uniqueName = stamp + '_' + origName;
+
+      var bytes = Utilities.base64Decode(body.base64 || '');
+      var blob = Utilities.newBlob(bytes, body.mimeType || 'application/pdf', uniqueName);
+      var file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+      return jsonOut({ ok: true, url: file.getUrl(), id: file.getId(), fileName: uniqueName });
     }
-    var bytes = Utilities.base64Decode(body.base64 || '');
-    var blob = Utilities.newBlob(bytes, body.mimeType || 'application/pdf', fileName);
-    var file = folder.createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, url: file.getUrl(), id: file.getId() }))
-      .setMimeType(ContentService.MimeType.JSON);
+
+    return jsonOut({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  } finally {
+    lock.releaseLock();
   }
-  return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unknown action' }))
-    .setMimeType(ContentService.MimeType.JSON);
 }`;
       safeCopy(tpl);
     }
@@ -2280,26 +2353,27 @@ function doPost(e) {
     let tempComposerCopyTo = [];
 
     function openLetterComposerModal(letterId = null, defaultDir = 'DRAFT') {
-      const dir = isHO() ? defaultDir : 'DRAFT';
-      tempComposerEnclosures = [];
-      tempComposerCopyTo = [];
-      const firstRec = state.settings.recipients[0];
+      const ex = letterId ? state.letters.find(x => x.id === letterId) : null;
+      const dir = ex ? ex.direction : (isHO() ? defaultDir : 'DRAFT');
+      tempComposerEnclosures = ex && Array.isArray(ex.enclosures) ? ex.enclosures.map(e => ({ ...e })) : [];
+      tempComposerCopyTo = ex && Array.isArray(ex.copyTo) ? ex.copyTo.map(c => ({ ...c })) : [];
+      const firstRec = ex ? (state.settings.recipients.find(r => r.id === ex.toRecipientId) || state.settings.recipients[0]) : state.settings.recipients[0];
 
-      openModal(`Compose ${dir} Letter`, `
-        <form id="composer-form" onsubmit="saveComposedLetter(event, '${dir}')" class="space-y-3 text-xs">
+      openModal(ex ? `Edit ${dir} Letter` : `Compose ${dir} Letter`, `
+        <form id="composer-form" onsubmit="saveComposedLetter(event, '${dir}', '${ex ? esc(ex.id) : ''}')" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="font-semibold text-slate-700">Project LC</label>
-              <select id="cmp-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(session.globalLc !== 'ALL' ? session.globalLc : '')}</select>
+              <select id="cmp-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(ex ? ex.lc : (session.globalLc !== 'ALL' ? session.globalLc : ''))}</select>
             </div>
             <div>
               <label class="font-semibold text-slate-700">Date</label>
-              <input id="cmp-date" type="date" value="${TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+              <input id="cmp-date" type="date" value="${ex ? esc(ex.date) : TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
             </div>
             <div>
               <label class="font-semibold text-slate-700">Work Category</label>
               <select id="cmp-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-                ${state.settings.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+                ${state.settings.categories.map(c => `<option value="${esc(c)}" ${ex && ex.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -2308,18 +2382,18 @@ function doPost(e) {
             <div>
               <label class="font-semibold text-slate-700">To (Recipient)</label>
               <select id="cmp-to-rec" onchange="onRecipientSelectChange(this.value)" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-                ${state.settings.recipients.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}
+                ${state.settings.recipients.map(r => `<option value="${esc(r.id)}" ${ex && ex.toRecipientId === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
               </select>
             </div>
             <div>
               <label class="font-semibold text-slate-700">Signatory</label>
-              <textarea id="cmp-signatory" rows="2" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-300">( N. Kumar )\nManaging Partner\nKrishi Infratech</textarea>
+              <textarea id="cmp-signatory" rows="2" class="mt-1 w-full px-3 py-1.5 rounded-lg border border-slate-300">${esc(ex ? (ex.signatory || '') : '( N. Kumar )\nManaging Partner\nKrishi Infratech')}</textarea>
             </div>
           </div>
 
           <div>
             <label class="font-semibold text-slate-700">Recipient Address (Auto-filled)</label>
-            <input id="cmp-to-addr" value="${esc(firstRec ? firstRec.address : '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50" />
+            <input id="cmp-to-addr" value="${esc(ex ? (ex.toAddress || '') : (firstRec ? firstRec.address : ''))}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50" />
           </div>
 
           <div>
@@ -2332,17 +2406,17 @@ function doPost(e) {
 
           <div>
             <label class="font-semibold text-slate-700">Ref: (One reference per line — auto-numbered 1, 2, 3...)</label>
-            <textarea id="cmp-ref-line" rows="2" placeholder="1. LOA Ltr No. ... dated ...&#10;2. Contract Agreement No. ... dated ..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+            <textarea id="cmp-ref-line" rows="2" placeholder="1. LOA Ltr No. ... dated ...&#10;2. Contract Agreement No. ... dated ..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(ex && Array.isArray(ex.refs) ? ex.refs.join('\n') : '')}</textarea>
           </div>
 
           <div>
             <label class="font-semibold text-slate-700">Subject</label>
-            <input id="cmp-subject" required placeholder="Subject of the letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+            <input id="cmp-subject" value="${esc(ex ? ex.subject : '')}" required placeholder="Subject of the letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
           </div>
 
           <div>
             <label class="font-semibold text-slate-700">Letter Body</label>
-            <textarea id="cmp-body" rows="4" required placeholder="Enter formal letter body..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+            <textarea id="cmp-body" rows="4" required placeholder="Enter formal letter body..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(ex ? (ex.body || '') : '')}</textarea>
           </div>
 
           <!-- Enclosed positioned directly above Copy To -->
@@ -2418,8 +2492,9 @@ function doPost(e) {
       ).join('');
     }
 
-    async function saveComposedLetter(e, dir) {
+    async function saveComposedLetter(e, dir, letterId = '') {
       e.preventDefault();
+      const ex = letterId ? state.letters.find(x => x.id === letterId) : null;
       const lc = document.getElementById('cmp-lc').value;
       const date = document.getElementById('cmp-date').value;
       const category = document.getElementById('cmp-cat').value;
@@ -2443,9 +2518,9 @@ function doPost(e) {
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
 
-      const refNo = dir === 'OUT' ? generateOutRefNo(lc, category) : '';
-      const newLetter = {
-        id: uid('ltr'),
+      const refNo = ex ? (ex.refNo || '') : (dir === 'OUT' ? generateOutRefNo(lc, category) : '');
+      const payload = {
+        id: ex ? ex.id : uid('ltr'),
         lc,
         direction: dir,
         refNo,
@@ -2462,24 +2537,30 @@ function doPost(e) {
         signatory,
         enclosures: tempComposerEnclosures.slice(),
         copyTo: tempComposerCopyTo.slice(),
-        mainPdfUrl,
-        mainPdfName,
-        driveUrl,
-        submittedBy: session.userName,
-        hoStatus: dir === 'OUT' ? 'Approved' : 'Pending Review',
-        hoRemarks: '',
-        dispatchMode: '',
-        trackingNo: '',
-        dispatchDate: '',
-        signedChecked: false,
+        mainPdfUrl: mainPdfUrl || (ex ? ex.mainPdfUrl : ''),
+        mainPdfName: mainPdfName || (ex ? ex.mainPdfName : ''),
+        driveUrl: driveUrl || (ex ? ex.driveUrl : ''),
+        submittedBy: ex ? ex.submittedBy : session.userName,
+        hoStatus: ex ? ex.hoStatus : (dir === 'OUT' ? 'Approved' : 'Pending Review'),
+        hoRemarks: ex ? (ex.hoRemarks || '') : '',
+        dispatchMode: ex ? (ex.dispatchMode || '') : '',
+        trackingNo: ex ? (ex.trackingNo || '') : '',
+        dispatchDate: ex ? (ex.dispatchDate || '') : '',
+        signedChecked: ex ? !!ex.signedChecked : false,
         replyToId: document.getElementById('cmp-reply-to')?.value || '',
-        linkedMprId: ''
+        linkedMprId: ex ? (ex.linkedMprId || '') : ''
       };
-      state.letters.unshift(newLetter);
-      logAudit('Created ' + dir, 'Letters', refNo || lc, subject);
+      if (ex) {
+        Object.assign(ex, payload);
+        logAudit('Edited ' + dir, 'Letters', refNo || lc, subject);
+        showToast(`${dir} letter updated.`, 'success');
+      } else {
+        state.letters.unshift(payload);
+        logAudit('Created ' + dir, 'Letters', refNo || lc, subject);
+        showToast(dir === 'OUT' ? `OUT Letter ${refNo} created.` : 'DRAFT letter submitted for HO review.', 'success');
+      }
       saveState();
       closeModal();
-      showToast(dir === 'OUT' ? `OUT Letter ${refNo} created.` : 'DRAFT letter submitted for HO review.', 'success');
       renderApp();
     }
 
@@ -2584,36 +2665,39 @@ function doPost(e) {
       renderApp();
     }
 
-    // --- Log IN Letter Modal ---
-    function openInLetterModal() {
-      openModal('Log IN Department Letter', `
-        <form onsubmit="saveInLetter(event)" class="space-y-3 text-xs">
+    // --- Log / Edit IN Letter Modal ---
+    function openInLetterModal(letterId = null) {
+      const ex = letterId ? state.letters.find(x => x.id === letterId && x.direction === 'IN') : null;
+      openModal(ex ? `Edit IN Letter — ${ex.refNo || ex.lc}` : 'Log IN Department Letter', `
+        <form onsubmit="saveInLetter(event, '${ex ? esc(ex.id) : ''}')" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">LC</label><select id="in-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(session.globalLc !== 'ALL' ? session.globalLc : '')}</select></div>
-            <div><label class="font-semibold">Date</label><input id="in-date" type="date" value="${TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Category</label><select id="in-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.categories.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">LC</label><select id="in-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(ex ? ex.lc : (session.globalLc !== 'ALL' ? session.globalLc : ''))}</select></div>
+            <div><label class="font-semibold">Date</label><input id="in-date" type="date" value="${ex ? esc(ex.date) : TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Category</label><select id="in-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.categories.map(c => `<option ${ex && ex.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Letter Ref No.</label><input id="in-ref" required placeholder="e.g. ECoR/KUR/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">From (Department / Officer)</label><input id="in-from" required placeholder="e.g. Dy. CE / Con / KUR" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Letter Ref No.</label><input id="in-ref" value="${ex ? esc(ex.refNo) : ''}" required placeholder="e.g. ECoR/KUR/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">From (Department / Officer)</label><input id="in-from" value="${ex ? esc(ex.fromText) : ''}" required placeholder="e.g. Dy. CE / Con / KUR" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
-          <div><label class="font-semibold">Subject</label><input id="in-subj" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div><label class="font-semibold">Subject</label><input id="in-subj" value="${ex ? esc(ex.subject) : ''}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">PDF Scan Upload</label><input id="in-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
-            <div><label class="font-semibold">Drive Link (Optional)</label><input id="in-drive" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">PDF Scan Upload ${ex && ex.mainPdfName ? `(${esc(ex.mainPdfName)})` : ''}</label><input id="in-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
+            <div><label class="font-semibold">Drive Link (Optional)</label><input id="in-drive" value="${ex ? esc(ex.driveUrl || '') : ''}" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Save IN Letter</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">${ex ? 'Update IN Letter' : 'Save IN Letter'}</button>
           </div>
         </form>
       `);
     }
 
-    async function saveInLetter(e) {
+    async function saveInLetter(e, letterId = '') {
       e.preventDefault();
+      const ex = letterId ? state.letters.find(x => x.id === letterId && x.direction === 'IN') : null;
       let driveUrl = document.getElementById('in-drive').value.trim();
-      let mainPdfUrl = '', mainPdfName = '';
+      let mainPdfUrl = ex ? (ex.mainPdfUrl || '') : '';
+      let mainPdfName = ex ? (ex.mainPdfName || '') : '';
       const f = document.getElementById('in-pdf').files[0];
       if (f) {
         const up = await uploadBinaryFile(f, document.getElementById('in-lc').value);
@@ -2621,30 +2705,40 @@ function doPost(e) {
         mainPdfName = up.name;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
-      state.letters.unshift({
-        id: uid('ltr'),
+      const refNo = document.getElementById('in-ref').value.trim();
+      const subj = document.getElementById('in-subj').value.trim();
+      const fromText = document.getElementById('in-from').value.trim();
+      const payload = {
+        id: ex ? ex.id : uid('ltr'),
         lc: document.getElementById('in-lc').value,
         direction: 'IN',
-        refNo: document.getElementById('in-ref').value.trim(),
+        refNo,
         date: document.getElementById('in-date').value,
         category: document.getElementById('in-cat').value,
-        fromText: document.getElementById('in-from').value.trim(),
+        fromText,
         toText: state.settings.orgName,
         toAddress: state.settings.orgAddress,
         toEmail: state.settings.hoGmail,
-        subject: document.getElementById('in-subj').value.trim(),
-        body: '',
-        signatory: document.getElementById('in-from').value.trim(),
-        enclosures: mainPdfName ? [{ name: mainPdfName, dataUrl: mainPdfUrl, driveUrl, type: 'application/pdf' }] : [],
-        copyTo: [],
+        subject: subj,
+        body: ex ? (ex.body || '') : '',
+        signatory: fromText,
+        enclosures: mainPdfName ? [{ name: mainPdfName, dataUrl: mainPdfUrl, driveUrl, type: 'application/pdf' }] : (ex ? (ex.enclosures || []) : []),
+        copyTo: ex ? (ex.copyTo || []) : [],
         mainPdfUrl, mainPdfName, driveUrl,
-        submittedBy: session.userName,
-        hoStatus: 'Approved'
-      });
-      logAudit('Logged IN', 'Letters', document.getElementById('in-ref').value.trim(), document.getElementById('in-subj').value.trim());
+        submittedBy: ex ? ex.submittedBy : session.userName,
+        hoStatus: ex ? (ex.hoStatus || 'Approved') : 'Approved'
+      };
+      if (ex) {
+        Object.assign(ex, payload);
+        logAudit('Edited IN', 'Letters', refNo, subj);
+        showToast('IN Letter updated.', 'success');
+      } else {
+        state.letters.unshift(payload);
+        logAudit('Logged IN', 'Letters', refNo, subj);
+        showToast('IN Letter logged.', 'success');
+      }
       saveState();
       closeModal();
-      showToast('IN Letter logged.', 'success');
       renderApp();
     }
 
@@ -3350,6 +3444,41 @@ function doPost(e) {
       `);
     }
 
+    function openEditBillModal(billId) {
+      if (!isHO()) return;
+      const b = state.bills.find(x => x.id === billId);
+      if (!b) return;
+      openModal(`Update Bill Payment — ${b.lc} ${b.billNo}`, `
+        <form onsubmit="saveEditBill(event, '${esc(b.id)}')" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <b>Gross:</b> ${formatINR(b.grossAmount)} &middot; <b>Net Payable:</b> ${formatINR(b.netPayable)}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="font-semibold">Amount Received (₹)</label><input id="eb-rec" type="number" min="0" value="${Number(b.amountReceived) || 0}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Received Date</label><input id="eb-recdate" type="date" value="${esc(b.receivedDate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div><label class="font-semibold">Remarks</label><input id="eb-rem" value="${esc(b.remarks || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Update Bill</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditBill(e, billId) {
+      e.preventDefault();
+      if (!isHO()) return;
+      const b = state.bills.find(x => x.id === billId);
+      if (!b) return;
+      b.amountReceived = Number(document.getElementById('eb-rec').value) || 0;
+      b.receivedDate = document.getElementById('eb-recdate').value;
+      b.remarks = document.getElementById('eb-rem').value.trim();
+      b.turnaroundDays = b.receivedDate ? Math.max(0, daysBetween(b.billDate, b.receivedDate)) : 0;
+      logAudit('Updated Payment', 'Bill Copies', b.billNo, `${b.lc} Received: ${formatINR(b.amountReceived)}`);
+      saveState(); closeModal(); showToast('Bill payment updated.', 'success'); renderApp();
+    }
+
     function saveNewBill(e) {
       e.preventDefault();
       const baseAmount = Number(document.getElementById('bl-base').value) || 0;
@@ -3396,6 +3525,42 @@ function doPost(e) {
           <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Log Hindrance</button></div>
         </form>
       `);
+    }
+
+    function openEditHindranceModal(hindranceId) {
+      const h = state.hindrances.find(x => x.id === hindranceId);
+      if (!h) return;
+      openModal(`Edit Hindrance — ${h.lc}`, `
+        <form onsubmit="saveEditHindrance(event, '${esc(h.id)}')" class="space-y-3 text-xs">
+          <div><label class="font-semibold">Description</label><textarea id="eh-desc" rows="2" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(h.description)}</textarea></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div><label class="font-semibold">Start Date</label><input id="eh-start" type="date" value="${esc(h.startDate)}" required class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">End Date</label><input id="eh-end" type="date" value="${esc(h.endDate)}" required class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">EOT Claimed (Days)</label><input id="eh-eot" type="number" min="0" value="${Number(h.eotClaimedDays) || 0}" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">EOT Status</label><select id="eh-status" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 bg-white">${['Pending', 'Submitted', 'Recommended', 'Approved'].map(s => `<option ${h.eotStatus === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+          </div>
+          <div><label class="font-semibold">Linked Letter Refs</label><input id="eh-refs" value="${esc(h.letterRefs || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Save Hindrance</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditHindrance(e, hindranceId) {
+      e.preventDefault();
+      const h = state.hindrances.find(x => x.id === hindranceId);
+      if (!h) return;
+      h.description = document.getElementById('eh-desc').value.trim();
+      h.startDate = document.getElementById('eh-start').value;
+      h.endDate = document.getElementById('eh-end').value;
+      h.impactedDays = Math.max(1, daysBetween(h.startDate, h.endDate));
+      h.eotClaimedDays = Number(document.getElementById('eh-eot').value) || h.impactedDays;
+      h.eotStatus = document.getElementById('eh-status').value;
+      h.letterRefs = document.getElementById('eh-refs').value.trim();
+      logAudit('Updated', 'Hindrance & EOT', h.lc, `${h.category} (${h.eotStatus})`);
+      saveState(); closeModal(); showToast('Hindrance updated.', 'success'); renderApp();
     }
 
     function saveNewHindrance(e) {
@@ -3481,8 +3646,12 @@ function doPost(e) {
 
     function removeProject(lc) {
       if (state.projects.length <= 1) return;
+      if (!confirm(`Remove project ${lc} and its claims/numbering from the portal?`)) return;
       state.projects = state.projects.filter(p => p.lc !== lc);
+      state.claims = state.claims.filter(c => c.lc !== lc);
+      delete state.settings.lcNumbering[lc];
       if (session.globalLc === lc) session.globalLc = 'ALL';
+      logAudit('Removed Project', 'HO Settings', lc, '');
       saveState(); showToast(`Removed ${lc}.`, 'info'); renderApp();
     }
 
@@ -3542,7 +3711,7 @@ function doPost(e) {
         <form onsubmit="saveNewEngineer(event)" class="space-y-3 text-xs">
           <div><label class="font-semibold">Name &amp; Designation</label><input id="ne-name" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="font-semibold">Assigned LC</label><select id="ne-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><option value="ALL">ALL (14 LCs)</option>${state.projects.map(p => `<option value="${esc(p.lc)}">${esc(p.lc)}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">Assigned LC</label><select id="ne-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><option value="ALL">ALL (${state.projects.length} LCs)</option>${state.projects.map(p => `<option value="${esc(p.lc)}">${esc(p.lc)}</option>`).join('')}</select></div>
             <div><label class="font-semibold">Password</label><input id="ne-pwd" value="site1234" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Add Engineer</button></div>
@@ -3563,6 +3732,7 @@ function doPost(e) {
     }
 
     function removeEngineer(id) {
+      if (!confirm('Remove this Site Engineer?')) return;
       state.settings.engineers = state.settings.engineers.filter(x => x.id !== id);
       saveState(); renderApp();
     }
@@ -3593,12 +3763,14 @@ function doPost(e) {
     }
 
     function removeRecipient(id) {
+      if (!confirm('Remove this Recipient?')) return;
       state.settings.recipients = state.settings.recipients.filter(x => x.id !== id);
       saveState(); renderApp();
     }
 
     function deleteRecord(collection, id) {
       if (!isHO()) return;
+      if (!confirm('Delete this record permanently?')) return;
       const targetObj = (state[collection] || []).find(x => x.id === id);
       logAudit('Deleted', collection, targetObj ? (targetObj.refNo || targetObj.drawingNo || targetObj.billNo || targetObj.lc || id) : id, targetObj ? (targetObj.subject || targetObj.title || targetObj.description || '') : '');
       state[collection] = state[collection].filter(x => x.id !== id);
@@ -3609,6 +3781,7 @@ function doPost(e) {
 
     function deleteMprItem(key, id) {
       if (!isHO()) return;
+      if (!confirm('Delete this MPR item permanently?')) return;
       state.mprs[key] = state.mprs[key].filter(x => x.id !== id);
       saveState();
       showToast('MPR item deleted.', 'info');
@@ -3872,6 +4045,7 @@ function doPost(e) {
         const url = URL.createObjectURL(blob);
         const win = window.open(url, '_blank');
         if (win) opened = true;
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
       } catch (e) {}
 
       if (!opened) {
@@ -3944,7 +4118,7 @@ function doPost(e) {
         <div style="font-family: Inter, sans-serif; color:#111; padding:10px; font-size:11px;">
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #008FD5; padding-bottom:10px; margin-bottom:12px;">
             <img src="data:image/png;base64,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" style="height:36px;" alt="Krishi Infratech" />
-            <div style="text-align:right;"><b>EXECUTIVE PORTFOLIO PACK (14 ROB LCs)</b><br/>As on ${formatDateIn(TODAY_ISO)}</div>
+            <div style="text-align:right;"><b>EXECUTIVE PORTFOLIO PACK (${state.projects.length} ROB LC${state.projects.length === 1 ? '' : 's'})</b><br/>As on ${formatDateIn(TODAY_ISO)}</div>
           </div>
           <p><b>Total Portfolio Value:</b> ${formatINR(totalContract)} &middot; <b>Total Billed:</b> ${formatINR(totalBilled)}</p>
           <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:10px;">
@@ -4059,21 +4233,44 @@ function doPost(e) {
     function exportActiveTabCsv() {
       let rows = [];
       const tab = session.activeTab;
-      if (tab === 'Letters') rows = state.letters.map(l => ({ LC: l.lc, Direction: l.direction, RefNo: l.refNo, Date: l.date, Category: l.category, Subject: l.subject, Tracking: l.trackingNo }));
-      else if (tab === 'Design & Drawings') rows = state.drawings.map(d => ({ LC: d.lc, DrawingNo: d.drawingNo, Rev: d.revision, Category: d.category, Title: d.title, Status: d.status }));
-      else if (tab === 'Claims 31(1)') rows = state.claims.map(c => ({ LC: c.lc, Quarter: c.quarter, TargetDate: c.targetDate, ActualDate: c.actualDate, Amount: c.amountClaimed }));
-      else if (tab === 'Bill Copies') rows = state.bills.map(b => ({ LC: b.lc, BillNo: b.billNo, Type: b.billType, Date: b.billDate, Gross: b.grossAmount, NetPayable: b.netPayable, Received: b.amountReceived }));
-      else if (tab === 'Hindrance & EOT') rows = state.hindrances.map(h => ({ LC: h.lc, Category: h.category, Description: h.description, Start: h.startDate, End: h.endDate, ImpactedDays: h.impactedDays, EOTStatus: h.eotStatus }));
-      else rows = state.projects.map(p => ({ LC: p.lc, Name: p.name, AgreementNo: p.agreementNo, ContractValue: p.contractValue, TargetDate: p.targetDate }));
+      if (tab === 'Letters') {
+        rows = state.letters
+          .filter(l => (session.letterDirFilter === 'ALL' || l.direction === session.letterDirFilter) &&
+                       (session.letterCatFilter === 'ALL' || l.category === session.letterCatFilter) &&
+                       matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]))
+          .map(l => ({ LC: l.lc, Direction: l.direction, RefNo: l.refNo, Date: l.date, Category: l.category, Subject: l.subject, Tracking: l.trackingNo }));
+      } else if (tab === 'Design & Drawings') {
+        rows = state.drawings
+          .filter(d => matchesSearchAndLc(d.lc, [d.lc, d.drawingNo, d.title, d.category, d.approvalRef, d.status]))
+          .map(d => ({ LC: d.lc, DrawingNo: d.drawingNo, Rev: d.revision, Category: d.category, Title: d.title, Status: d.status }));
+      } else if (tab === 'Claims 31(1)') {
+        rows = state.claims
+          .filter(c => matchesSearchAndLc(c.lc, [c.lc, c.quarter, c.remarks]))
+          .map(c => ({ LC: c.lc, Quarter: c.quarter, TargetDate: c.targetDate, ActualDate: c.actualDate, Amount: c.amountClaimed }));
+      } else if (tab === 'Bill Copies') {
+        rows = state.bills
+          .filter(b => matchesSearchAndLc(b.lc, [b.lc, b.billNo, b.billType, b.remarks]))
+          .map(b => ({ LC: b.lc, BillNo: b.billNo, Type: b.billType, Date: b.billDate, Gross: b.grossAmount, NetPayable: b.netPayable, Received: b.amountReceived }));
+      } else if (tab === 'Hindrance & EOT') {
+        rows = state.hindrances
+          .filter(h => matchesSearchAndLc(h.lc, [h.lc, h.category, h.description, h.letterRefs, h.eotStatus]))
+          .map(h => ({ LC: h.lc, Category: h.category, Description: h.description, Start: h.startDate, End: h.endDate, ImpactedDays: h.impactedDays, EOTStatus: h.eotStatus }));
+      } else {
+        rows = getVisibleProjects()
+          .filter(p => matchesSearchAndLc(p.lc, [p.lc, p.name, p.agreementNo, p.loaNo, p.workScope]))
+          .map(p => ({ LC: p.lc, Name: p.name, AgreementNo: p.agreementNo, ContractValue: p.contractValue, TargetDate: p.targetDate }));
+      }
 
-      if (!rows.length) { showToast('No rows to export.', 'warning'); return; }
+      if (!rows.length) { showToast('No matching rows to export.', 'warning'); return; }
       const headers = Object.keys(rows[0]);
       const csv = [headers.join(','), ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `krishi_rob_${tab.toLowerCase().replace(/[^a-z0-9]/g, '_')}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
       showToast(`Exported ${rows.length} rows to CSV.`, 'success');
     }
 
