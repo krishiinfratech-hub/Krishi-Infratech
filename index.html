@@ -2164,146 +2164,6 @@ function readSnapshotFromSheet(sheet) {
   return raw ? JSON.parse(raw) : null;
 }
 
-function extractDriveFileId(url) {
-  if (!url) return '';
-  var m = String(url).match(/\\/file\\/d\\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  return m ? m[1] : '';
-}
-
-function handleAiDraft(body) {
-  var apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
-  if (!apiKey) {
-    return jsonOut({
-      ok: false,
-      error: 'GEMINI_API_KEY is not configured. Add it in Apps Script -> Project Settings -> Script Properties.'
-    });
-  }
-
-  var ag = body.agreement || {};
-  var rec = body.recipient || {};
-  var pastLetters = Array.isArray(body.selectedLetters) ? body.selectedLetters : [];
-  var extraPdfs = Array.isArray(body.extraPdfs) ? body.extraPdfs : [];
-
-  var promptLines = [
-    'You are a Senior Contracts & Correspondence Engineer for M/s. Krishi Infratech, an Indian Railways ROB contractor (ECoR / SCoR Khurdha Road Division).',
-    'Draft a formal, concise, contractually sound official letter body and reference list.',
-    '',
-    'PROJECT & AGREEMENT DETAILS:',
-    '- LC: ' + (body.lc || ''),
-    '- Project Name: ' + (ag.name || ''),
-    '- Section & Km: ' + (ag.section || '') + ' (' + (ag.rlyKm || '') + ')',
-    '- Agreement No.: ' + (ag.agreementNo || ''),
-    '- LOA No. & Date: ' + (ag.loaNo || '') + ' dated ' + (ag.loaDate || ''),
-    '- Target Completion Date: ' + (ag.targetDate || ''),
-    '- Work Scope: ' + (ag.workScope || ''),
-    '',
-    'RECIPIENT:',
-    '- To: ' + (rec.name || '') + (rec.designation ? ' (' + rec.designation + ')' : ''),
-    '- Address: ' + (rec.address || ''),
-    '',
-    'NEW LETTER DETAILS:',
-    '- Work Category: ' + (body.category || ''),
-    '- Subject: ' + (body.subject || ''),
-    '- Additional Instructions from Engineer/HO: ' + (body.instructions || 'None')
-  ];
-
-  if (pastLetters.length > 0) {
-    promptLines.push('', 'SELECTED PAST CORRESPONDENCE:');
-    for (var i = 0; i < pastLetters.length; i++) {
-      var l = pastLetters[i];
-      promptLines.push(
-        (i + 1) + '. [' + (l.direction || '') + '] Ref: ' + (l.refNo || 'N/A') +
-        ' | Date: ' + (l.date || '') +
-        ' | From: ' + (l.fromText || '') +
-        ' | To: ' + (l.toText || '') +
-        ' | Subject: ' + (l.subject || '') +
-        (l.body ? ' | Summary/Body: ' + l.body : '')
-      );
-    }
-  }
-
-  promptLines.push(
-    '',
-    'OUTPUT RULES:',
-    '1. Return ONLY valid JSON with two keys: "refs" (array of strings) and "body" (string).',
-    '2. In "refs", list the applicable references in chronological/contractual order (e.g., LOA, Contract Agreement, and the selected past letters with exact Ref No. and date). Do not prefix numbers like "1." in the array items.',
-    '3. In "body", write ONLY the main letter paragraphs (2 to 4 crisp, formal paragraphs). Do NOT include "To,", "Sir,", "Sub:", "Ref:", "Thanking you,", or "Yours truly," because the letterhead template adds those automatically.',
-    '4. Ground every cited date, Ref No., Agreement No., and technical detail strictly in the provided data and attached PDFs.'
-  );
-
-  var parts = [{ text: promptLines.join('\\n') }];
-  var attachedCount = 0;
-
-  // Attach Drive PDFs from selected past letters (up to 3 PDFs, max 8MB each)
-  for (var j = 0; j < pastLetters.length && attachedCount < 3; j++) {
-    var fileId = extractDriveFileId(pastLetters[j].driveUrl);
-    if (!fileId) continue;
-    try {
-      var file = DriveApp.getFileById(fileId);
-      var mime = file.getMimeType();
-      if ((mime === 'application/pdf' || mime.indexOf('image/') === 0) && file.getSize() <= 8 * 1024 * 1024) {
-        parts.push({
-          inline_data: {
-            mime_type: mime,
-            data: Utilities.base64Encode(file.getBlob().getBytes())
-          }
-        });
-        attachedCount++;
-      }
-    } catch (ignore) {}
-  }
-
-  // Attach any inline PDFs uploaded in composer
-  for (var k = 0; k < extraPdfs.length && attachedCount < 4; k++) {
-    var ep = extraPdfs[k];
-    if (ep && ep.base64 && (ep.mimeType === 'application/pdf' || (ep.mimeType || '').indexOf('image/') === 0)) {
-      parts.push({
-        inline_data: {
-          mime_type: ep.mimeType,
-          data: ep.base64
-        }
-      });
-      attachedCount++;
-    }
-  }
-
-  var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
-  var resp = UrlFetchApp.fetch(endpoint, {
-    method: 'post',
-    contentType: 'application/json',
-    muteHttpExceptions: true,
-    payload: JSON.stringify({
-      contents: [{ parts: parts }],
-      generationConfig: {
-        temperature: 0.3,
-        responseMimeType: 'application/json'
-      }
-    })
-  });
-
-  var code = resp.getResponseCode();
-  var rawText = resp.getContentText();
-  if (code < 200 || code >= 300) {
-    return jsonOut({ ok: false, error: 'Gemini API error (' + code + '): ' + rawText.slice(0, 300) });
-  }
-
-  var parsedResp = JSON.parse(rawText);
-  var outText = parsedResp && parsedResp.candidates && parsedResp.candidates[0] &&
-    parsedResp.candidates[0].content && parsedResp.candidates[0].content.parts &&
-    parsedResp.candidates[0].content.parts[0] && parsedResp.candidates[0].content.parts[0].text;
-
-  if (!outText) {
-    return jsonOut({ ok: false, error: 'Empty response from Gemini.' });
-  }
-
-  var draft = JSON.parse(outText);
-  return jsonOut({
-    ok: true,
-    refs: Array.isArray(draft.refs) ? draft.refs : [],
-    body: String(draft.body || '').trim()
-  });
-}
-
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -2317,24 +2177,10 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  var body;
-  try {
-    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-  } catch (parseErr) {
-    return jsonOut({ ok: false, error: 'Invalid JSON payload.' });
-  }
-
-  if (body.action === 'aiDraft') {
-    try {
-      return handleAiDraft(body);
-    } catch (aiErr) {
-      return jsonOut({ ok: false, error: aiErr.message });
-    }
-  }
-
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(15000);
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
 
     if (body.action === 'push') {
       var snap = body.snapshot;
@@ -2539,7 +2385,7 @@ function doPost(e) {
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="font-semibold text-slate-700">Project LC</label>
-              <select id="cmp-lc" onchange="refreshAiPastLettersList()" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(ex ? ex.lc : (session.globalLc !== 'ALL' ? session.globalLc : ''))}</select>
+              <select id="cmp-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(ex ? ex.lc : (session.globalLc !== 'ALL' ? session.globalLc : ''))}</select>
             </div>
             <div>
               <label class="font-semibold text-slate-700">Date</label>
@@ -2577,25 +2423,6 @@ function doPost(e) {
               <option value="">None (New Standalone Letter)</option>
               ${state.letters.filter(x => x.direction === 'IN' || x.direction === 'OUT').map(x => `<option value="${esc(x.id)}">[${esc(x.direction)}] ${esc(x.lc)} &middot; ${esc(x.refNo || formatDateIn(x.date))} — ${esc(x.subject.slice(0, 60))}</option>`).join('')}
             </select>
-          </div>
-
-          <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 font-bold text-indigo-900">
-                <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
-                <span>AI Draft Assistant (Uses Agreement + Selected Past Letters)</span>
-              </div>
-              <button type="button" id="cmp-ai-btn" onclick="generateAiLetterDraft()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 shadow-sm transition">
-                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> <span>Generate Draft with AI</span>
-              </button>
-            </div>
-            <div>
-              <label class="text-[11px] font-semibold text-indigo-900">Attach / Select Past Letters for Reference:</label>
-              <div id="cmp-ai-past-list" class="mt-1 max-h-28 overflow-y-auto rounded-lg border border-indigo-200 bg-white p-2 space-y-1 text-[11px]"></div>
-            </div>
-            <div>
-              <input id="cmp-ai-notes" placeholder="Optional AI instructions (e.g. Cite GCC Clause 17A, request 14 days EOT or joint inspection...)" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-[11px]" />
-            </div>
           </div>
 
           <div>
@@ -2658,127 +2485,6 @@ function doPost(e) {
           </div>
         </form>
       `);
-      refreshAiPastLettersList(ex ? ex.id : '');
-    }
-
-    function refreshAiPastLettersList(excludeId = '') {
-      const box = document.getElementById('cmp-ai-past-list');
-      const lcEl = document.getElementById('cmp-lc');
-      if (!box || !lcEl) return;
-      const lc = lcEl.value;
-      const past = state.letters
-        .filter(x => x.lc === lc && x.id !== excludeId && (x.direction === 'IN' || x.direction === 'OUT'))
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      if (!past.length) {
-        box.innerHTML = '<div class="text-slate-400">No past IN/OUT letters found for ' + esc(lc) + '. Agreement details will still be used.</div>';
-        return;
-      }
-      box.innerHTML = past.map(x => `
-        <label class="flex items-start gap-2 cursor-pointer hover:bg-slate-50 p-1 rounded">
-          <input type="checkbox" class="cmp-ai-past-cb mt-0.5 accent-indigo-600" value="${esc(x.id)}" />
-          <span class="leading-tight">
-            <b class="${x.direction === 'IN' ? 'text-sky-700' : 'text-emerald-700'}">[${esc(x.direction)}]</b>
-            <b>${esc(x.refNo || formatDateIn(x.date))}</b> (${formatDateIn(x.date)}) — ${esc(x.subject)}
-            ${x.driveUrl ? ' <span class="text-emerald-600 font-semibold">[PDF]</span>' : ''}
-          </span>
-        </label>
-      `).join('');
-    }
-
-    async function generateAiLetterDraft() {
-      const url = (state.settings.appsScriptUrl || '').trim();
-      if (!url) {
-        showToast('Configure Apps Script URL in HO Settings first.', 'warning');
-        return;
-      }
-      const subjectEl = document.getElementById('cmp-subject');
-      const subject = (subjectEl ? subjectEl.value : '').trim();
-      if (!subject) {
-        showToast('Please enter the Subject of the letter first.', 'warning');
-        if (subjectEl) subjectEl.focus();
-        return;
-      }
-      const lc = document.getElementById('cmp-lc').value;
-      const category = document.getElementById('cmp-cat').value;
-      const recId = document.getElementById('cmp-to-rec').value;
-      const recipient = state.settings.recipients.find(r => r.id === recId) || { name: '', address: '' };
-      const agreement = state.projects.find(p => p.lc === lc) || {};
-      const selectedIds = Array.from(document.querySelectorAll('.cmp-ai-past-cb:checked')).map(cb => cb.value);
-      const selectedLetters = state.letters
-        .filter(l => selectedIds.includes(l.id))
-        .map(l => ({
-          direction: l.direction,
-          refNo: l.refNo,
-          date: l.date,
-          fromText: l.fromText,
-          toText: l.toText,
-          subject: l.subject,
-          body: (l.body || '').slice(0, 1500),
-          driveUrl: l.driveUrl || ''
-        }));
-      const extraPdfs = (tempComposerEnclosures || [])
-        .filter(e => e.dataUrl && e.dataUrl.indexOf('base64,') !== -1)
-        .slice(0, 2)
-        .map(e => ({
-          name: e.name,
-          mimeType: e.type || 'application/pdf',
-          base64: e.dataUrl.split('base64,')[1]
-        }));
-      const instructions = (document.getElementById('cmp-ai-notes')?.value || '').trim();
-
-      const btn = document.getElementById('cmp-ai-btn');
-      const origHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<span>Drafting with AI...</span>';
-      }
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'aiDraft',
-            lc,
-            subject,
-            category,
-            recipient,
-            agreement: {
-              name: agreement.name,
-              section: agreement.section,
-              rlyKm: agreement.rlyKm,
-              agreementNo: agreement.agreementNo,
-              loaNo: agreement.loaNo,
-              loaDate: agreement.loaDate,
-              targetDate: agreement.targetDate,
-              workScope: agreement.workScope
-            },
-            selectedLetters,
-            extraPdfs,
-            instructions
-          })
-        });
-        const data = await res.json();
-        if (!data || !data.ok) {
-          showToast((data && data.error) || 'AI draft generation failed.', 'error');
-          return;
-        }
-        const refEl = document.getElementById('cmp-ref-line');
-        const bodyEl = document.getElementById('cmp-body');
-        if (refEl && Array.isArray(data.refs) && data.refs.length) {
-          refEl.value = data.refs.map((r, i) => `${i + 1}. ${String(r).replace(/^\d+\.\s*/, '')}`).join('\n');
-        }
-        if (bodyEl && data.body) {
-          bodyEl.value = data.body;
-        }
-        showToast('AI draft generated — please review before saving.', 'success');
-      } catch (err) {
-        showToast('Failed to reach Apps Script AI endpoint.', 'error');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
-      }
     }
 
     function onRecipientSelectChange(recId) {
