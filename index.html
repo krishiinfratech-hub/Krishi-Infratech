@@ -448,6 +448,7 @@
           ],
           agreementPdfUrl: '',
           agreementDriveUrl: '',
+          draftDocUrl: '',
           schedules: createDefaultSchedules(contractValue),
           milestones
         };
@@ -681,6 +682,8 @@
       cloudConfigUnlocked: false,
       letterDirFilter: 'ALL',
       letterCatFilter: 'ALL',
+      quickDraftLc: '',
+      quickDraftDate: TODAY_ISO,
       serverRevision: null
     };
 
@@ -1390,8 +1393,75 @@
         return matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]);
       }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
+      const qdLcList = isLcLocked() ? state.projects.filter(p => p.lc === session.assignedLc) : state.projects;
+      const defaultQdLc = (session.quickDraftLc && qdLcList.some(p => p.lc === session.quickDraftLc))
+        ? session.quickDraftLc
+        : (session.globalLc !== 'ALL' && qdLcList.some(p => p.lc === session.globalLc) ? session.globalLc : (qdLcList[0] ? qdLcList[0].lc : ''));
+      session.quickDraftLc = defaultQdLc;
+      const qdDate = session.quickDraftDate || TODAY_ISO;
+      const qdCfg = state.settings.lcNumbering[defaultQdLc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
+      const qdNextRef = defaultQdLc ? previewOutRefNo(defaultQdLc, qdCfg.pattern, qdCfg.seq, 'GEN', qdDate) : '—';
+      const qdProj = state.projects.find(p => p.lc === defaultQdLc);
+      const qdDocUrl = safeUrl(qdProj ? qdProj.draftDocUrl : '');
+
       return `
         <div class="space-y-5">
+          <!-- 4-Step LC Master Word / Doc Letter Drafting Panel -->
+          <div class="bg-gradient-to-r from-sky-50 via-white to-indigo-50 rounded-2xl border border-sky-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white text-[10px] font-bold uppercase tracking-wider">Site Letter Workflow</span>
+                  <h2 class="font-bold text-slate-900 text-sm">One Word / Google Doc per LC (Draft Letters One Below Another)</h2>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-0.5">1. Select LC &rarr; 2. Select Date &rarr; 3. Get Next Letter No. &rarr; 4. Open LC Word / Doc File</p>
+              </div>
+              <button type="button" onclick="openSetLcDocLinkModal('${esc(defaultQdLc)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="link" class="w-3.5 h-3.5 text-sky-600"></i> ${qdDocUrl ? 'Edit Doc Link' : 'Set LC Doc Link'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end text-xs">
+              <div class="lg:col-span-3">
+                <label class="block font-bold text-slate-700 mb-1">1. Select LC</label>
+                <select id="qd-lc" ${isLcLocked() ? 'disabled' : ''} onchange="session.quickDraftLc=this.value; renderApp();" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-sky-500">
+                  ${lcOptionsHtml(defaultQdLc)}
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">2. Date</label>
+                <input id="qd-date" type="date" value="${esc(qdDate)}" onchange="session.quickDraftDate=this.value; renderApp();" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <div class="lg:col-span-4">
+                <label class="block font-bold text-slate-700 mb-1">3. Next Letter No.</label>
+                <div class="flex items-center gap-1.5">
+                  <div id="qd-next-ref" class="flex-1 px-3 py-2 rounded-xl border border-sky-300 bg-white font-bold text-sky-900 truncate select-all" title="${esc(qdNextRef)}">${esc(qdNextRef)}</div>
+                  <button type="button" onclick="copyQuickDraftHeader()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold shrink-0 inline-flex items-center gap-1" title="Copy Letter No. & Date">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-sky-600"></i> Copy
+                  </button>
+                  <button type="button" onclick="openReserveQuickDraftModal()" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0 inline-flex items-center gap-1" title="Reserve this Letter No. & log to register">
+                    <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i> Reserve
+                  </button>
+                </div>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block font-bold text-slate-700 mb-1">4. LC Word / Doc File</label>
+                ${qdDocUrl ? `
+                  <a href="${esc(qdDocUrl)}" target="_blank" rel="noopener" class="w-full px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center justify-center gap-1.5 transition shadow-sm">
+                    <i data-lucide="file-text" class="w-4 h-4 text-sky-400"></i> Open ${esc(defaultQdLc)} Doc <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  </a>
+                ` : `
+                  <button type="button" onclick="openSetLcDocLinkModal('${esc(defaultQdLc)}')" class="w-full px-3 py-2 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold inline-flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-amber-600"></i> Link ${esc(defaultQdLc)} Word / Doc
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+
           <!-- Action & Filter Header -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -1412,15 +1482,9 @@
               <button type="button" onclick="openInLetterModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
                 <i data-lucide="inbox" class="w-3.5 h-3.5 text-sky-600"></i> Log IN Letter
               </button>
-              <button type="button" onclick="openLetterComposerModal(null, 'DRAFT')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                <i data-lucide="file-edit" class="w-3.5 h-3.5"></i> Compose DRAFT
-              </button>
               ${isHO() ? `
                 <button type="button" onclick="openOldOutLetterModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
                   <i data-lucide="archive" class="w-3.5 h-3.5 text-emerald-600"></i> Log Past OUT Letter
-                </button>
-                <button type="button" onclick="openLetterComposerModal(null, 'OUT')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Compose OUT Letter
                 </button>
               ` : ''}
             </div>
@@ -1489,7 +1553,7 @@
                           <span class="px-2 py-0.5 rounded font-bold ${dirBadge}">${esc(l.direction)}</span>
                         </td>
                         <td class="py-2.5 px-3 border-r border-slate-100 font-semibold text-slate-800 whitespace-nowrap">
-                          <div>${l.direction === 'DRAFT' ? 'Unnumbered Draft' : esc(l.refNo)}</div>
+                          <div>${l.refNo ? esc(l.refNo) : (l.direction === 'DRAFT' ? 'Unnumbered Draft' : '—')}</div>
                           ${l.trackingNo ? `<div class="mt-0.5 text-[10px] font-medium text-indigo-700">SP: ${esc(l.trackingNo)}</div>` : ''}
                         </td>
                         <td class="py-2.5 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">${formatDateIn(l.date)}</td>
@@ -1502,7 +1566,7 @@
                         <td class="py-2.5 px-3 border-r border-slate-100 font-medium text-slate-900 min-w-[220px] max-w-[340px]">${esc(l.subject)}</td>
                         <td class="py-2.5 px-3 border-r border-slate-100 min-w-[180px] max-w-[260px]">
                           <div class="flex flex-wrap items-center gap-1">
-                            ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Drive PDF</a>` : ''}
+                            ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> ${l.direction === 'DRAFT' ? 'Word / Doc' : 'Drive PDF'}</a>` : ''}
                             ${(l.enclosures || []).map((en, idx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${idx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
                             ${!drvUrl && !(l.enclosures || []).length ? '<span class="text-slate-400">—</span>' : ''}
                           </div>
@@ -1512,7 +1576,7 @@
                             ${(l.replyToId || state.letters.some(x => x.replyToId === l.id)) ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3 h-3"></i> Thread</button>` : ''}
                             ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3 h-3"></i> A4 PDF</button>` : ''}
                             ${l.direction === 'IN' ? `<button type="button" onclick="openInLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
-                            ${l.direction === 'DRAFT' ? `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'DRAFT')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
+                            ${l.direction === 'DRAFT' ? `<button type="button" onclick="openEditDraftDocModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
                             ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Approve</button>` : ''}
                             ${l.direction === 'OUT' && isHO() ? ((l.isPastOut || (l.hoStatus === 'Dispatched' && !(l.body || '').trim()))
                               ? `<button type="button" onclick="openOldOutLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>`
@@ -2016,6 +2080,10 @@
                   <div class="text-[11px] text-slate-600 bg-white border border-slate-200 rounded px-2 py-1">
                     Preview: <b id="num-prev-${esc(p.lc)}" class="text-slate-900">${esc(preview)}</b>
                   </div>
+                  <div>
+                    <label class="text-[11px] text-slate-500">Master Word / Google Doc Link:</label>
+                    <input id="doc-url-${esc(p.lc)}" value="${esc(p.draftDocUrl || '')}" placeholder="https://docs.google.com/document/d/..." class="mt-0.5 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white text-[11px]" />
+                  </div>
                 </div>`;
               }).join('')}
             </div>
@@ -2288,9 +2356,9 @@ function doPost(e) {
       return list.map(p => `<option value="${esc(p.lc)}" ${p.lc === selectedLc ? 'selected' : ''}>${esc(p.lc)} — ${esc(p.section)}</option>`).join('');
     }
 
-    function previewOutRefNo(lc, pattern, seq, category = 'GEN') {
+    function previewOutRefNo(lc, pattern, seq, category = 'GEN', dateStr = TODAY_ISO) {
       const proj = state.projects.find(p => p.lc === lc) || { agreementNo: 'AGMT', loaNo: 'LOA' };
-      const year = TODAY_ISO.slice(0, 4);
+      const year = (dateStr || TODAY_ISO).slice(0, 4);
       const catCode = (category || 'GEN').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'GEN';
       const seqStr = String(Number(seq) || 1).padStart(3, '0');
       return (pattern || '{LC}/{LOA}/{YEAR}/{SEQ}')
@@ -2306,17 +2374,309 @@ function doPost(e) {
       const patEl = document.getElementById('num-pat-' + lc);
       const seqEl = document.getElementById('num-seq-' + lc);
       const prevEl = document.getElementById('num-prev-' + lc);
+      const docEl = document.getElementById('doc-url-' + lc);
       if (!patEl || !seqEl) return;
       if (!state.settings.lcNumbering[lc]) state.settings.lcNumbering[lc] = { pattern: '', seq: 1 };
       state.settings.lcNumbering[lc].pattern = patEl.value;
       state.settings.lcNumbering[lc].seq = Number(seqEl.value) || 1;
+      if (docEl) {
+        const proj = state.projects.find(p => p.lc === lc);
+        if (proj) proj.draftDocUrl = docEl.value.trim();
+      }
       if (prevEl) prevEl.textContent = previewOutRefNo(lc, patEl.value, seqEl.value);
       saveState();
     }
 
     function saveLcNumberingBtn(lc) {
       updateLcNumberingLive(lc);
-      showToast(`Saved OUT numbering for ${lc}.`, 'success');
+      showToast(`Saved OUT numbering & Doc link for ${lc}.`, 'success');
+    }
+
+    function copyQuickDraftHeader() {
+      const lc = session.quickDraftLc || (state.projects[0] ? state.projects[0].lc : '');
+      const dateStr = session.quickDraftDate || TODAY_ISO;
+      const cfg = state.settings.lcNumbering[lc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
+      const refNo = previewOutRefNo(lc, cfg.pattern, cfg.seq, 'GEN', dateStr);
+      safeCopy(`Ref No: ${refNo}\nDate: ${formatDateIn(dateStr)}`);
+    }
+
+    function openSetLcDocLinkModal(lc) {
+      const proj = state.projects.find(p => p.lc === lc);
+      if (!proj) return;
+      openModal(`Link Word / Google Doc — ${proj.lc}`, `
+        <form onsubmit="saveLcDocLinkModal(event, '${esc(proj.lc)}')" class="space-y-3 text-xs">
+          <p class="text-slate-600">Paste the link to the single shared Word (OneDrive/SharePoint/Drive) or Google Doc file for <b>${esc(proj.lc)}</b> where letters will be drafted one below another.</p>
+          <div>
+            <label class="font-semibold text-slate-700">Word / Google Doc URL</label>
+            <input id="lc-doc-url-input" type="url" value="${esc(proj.draftDocUrl || '')}" required placeholder="https://docs.google.com/document/d/... or OneDrive/Drive link" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Save Doc Link</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveLcDocLinkModal(e, lc) {
+      e.preventDefault();
+      const proj = state.projects.find(p => p.lc === lc);
+      if (!proj) return;
+      proj.draftDocUrl = document.getElementById('lc-doc-url-input').value.trim();
+      logAudit('Updated LC Doc Link', 'Letters', lc, proj.draftDocUrl);
+      saveState();
+      closeModal();
+      showToast(`Saved Word/Doc link for ${lc}.`, 'success');
+      renderApp();
+    }
+
+    let tempDraftDocEnclosures = [];
+
+    function renderDraftDocEnclosuresList() {
+      const el = document.getElementById('ddoc-enclosures-list');
+      if (!el) return;
+      el.innerHTML = tempDraftDocEnclosures.map((en, i) =>
+        `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">${esc(en.name)} <button type="button" onclick="tempDraftDocEnclosures.splice(${i},1); renderDraftDocEnclosuresList();" class="text-rose-600 font-bold">&times;</button></span>`
+      ).join('') || 'No enclosures attached.';
+    }
+
+    async function handleDraftDocEnclosures(e, lcInputId) {
+      const files = Array.from(e.target.files || []);
+      const lcVal = document.getElementById(lcInputId)?.value || '';
+      for (const f of files) {
+        const uploaded = await uploadBinaryFile(f, lcVal);
+        tempDraftDocEnclosures.push(uploaded);
+      }
+      renderDraftDocEnclosuresList();
+    }
+
+    function openReserveQuickDraftModal() {
+      const lc = session.quickDraftLc || (state.projects[0] ? state.projects[0].lc : '');
+      const dateStr = session.quickDraftDate || TODAY_ISO;
+      const cfg = state.settings.lcNumbering[lc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
+      const nextRef = previewOutRefNo(lc, cfg.pattern, cfg.seq, 'GEN', dateStr);
+      const proj = state.projects.find(p => p.lc === lc);
+      const docUrl = safeUrl(proj ? proj.draftDocUrl : '');
+      tempDraftDocEnclosures = [];
+
+      openModal(`Reserve & Log Draft Letter — ${lc}`, `
+        <form onsubmit="confirmReserveQuickDraft(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="font-semibold text-slate-700">Project LC</label>
+              <select id="ddoc-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">${lcOptionsHtml(lc)}</select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">Letter Ref No.</label>
+              <input id="ddoc-ref" value="${esc(nextRef)}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-bold text-sky-900" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">Date</label>
+              <input id="ddoc-date" type="date" value="${esc(dateStr)}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-semibold text-slate-700">Work Category</label>
+              <select id="ddoc-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                ${state.settings.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">To</label>
+              <select id="ddoc-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                ${state.settings.recipients.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-semibold text-slate-700">Subject</label>
+            <input id="ddoc-subj" required placeholder="Subject of the letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="font-semibold text-slate-700">Enclosures</label>
+              <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer font-semibold">
+                + Attach Files
+                <input type="file" multiple accept=".pdf,image/*" onchange="handleDraftDocEnclosures(event, 'ddoc-lc')" class="hidden" />
+              </label>
+            </div>
+            <div id="ddoc-enclosures-list" class="flex flex-wrap gap-1.5 text-[11px] text-slate-500">No enclosures attached.</div>
+          </div>
+
+          <div>
+            <label class="font-semibold text-slate-700">Word / Doc Link</label>
+            <div class="mt-1 flex items-center gap-2">
+              <input id="ddoc-word-url" type="url" value="${esc(docUrl)}" placeholder="https://docs.google.com/document/d/... or OneDrive/Drive link" class="flex-1 px-3 py-2 rounded-lg border border-slate-300" />
+              ${docUrl ? `<a href="${esc(docUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-semibold shrink-0 inline-flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open</a>` : ''}
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Reserve &amp; Save</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function confirmReserveQuickDraft(e) {
+      e.preventDefault();
+      const lc = document.getElementById('ddoc-lc').value;
+      const reservedRef = document.getElementById('ddoc-ref').value.trim();
+      const dateStr = document.getElementById('ddoc-date').value;
+      const cat = document.getElementById('ddoc-cat').value;
+      const recId = document.getElementById('ddoc-to').value;
+      const rec = state.settings.recipients.find(r => r.id === recId) || { name: '', address: '', email: '' };
+      const subj = document.getElementById('ddoc-subj').value.trim();
+      const wordUrl = document.getElementById('ddoc-word-url').value.trim();
+
+      const proj = state.projects.find(p => p.lc === lc);
+      if (proj && wordUrl && !proj.draftDocUrl) proj.draftDocUrl = wordUrl;
+
+      const cfg = state.settings.lcNumbering[lc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
+      cfg.seq += 1;
+      state.settings.lcNumbering[lc] = cfg;
+
+      state.letters.unshift({
+        id: uid('ltr'),
+        lc,
+        direction: 'DRAFT',
+        refNo: reservedRef,
+        date: dateStr,
+        category: cat,
+        fromText: state.settings.orgName,
+        toRecipientId: recId,
+        toText: rec.name,
+        toAddress: rec.address,
+        toEmail: rec.email,
+        subject: subj,
+        refs: [],
+        body: '',
+        signatory: '( N. Kumar )\nManaging Partner\nKrishi Infratech',
+        enclosures: tempDraftDocEnclosures.slice(),
+        copyTo: [],
+        mainPdfUrl: '',
+        mainPdfName: '',
+        driveUrl: wordUrl || (proj ? proj.draftDocUrl || '' : ''),
+        submittedBy: session.userName,
+        hoStatus: 'Drafting in LC Doc',
+        hoRemarks: '',
+        dispatchMode: '',
+        trackingNo: '',
+        dispatchDate: '',
+        signedChecked: false,
+        replyToId: '',
+        linkedMprId: ''
+      });
+
+      logAudit('Reserved Letter No.', 'Letters', reservedRef, subj);
+      saveState();
+      closeModal();
+      safeCopy(`Ref No: ${reservedRef}\nDate: ${formatDateIn(dateStr)}\nSub: ${subj}`);
+      showToast(`Reserved ${reservedRef} & copied header to clipboard.`, 'success');
+      renderApp();
+    }
+
+    function openEditDraftDocModal(letterId) {
+      const ex = state.letters.find(x => x.id === letterId);
+      if (!ex) return;
+      const proj = state.projects.find(p => p.lc === ex.lc);
+      const wordUrl = safeUrl(ex.driveUrl || (proj ? proj.draftDocUrl : ''));
+      tempDraftDocEnclosures = Array.isArray(ex.enclosures) ? ex.enclosures.map(e => ({ ...e })) : [];
+
+      openModal(`Edit DRAFT Letter — ${ex.refNo || ex.lc}`, `
+        <form onsubmit="saveEditDraftDocModal(event, '${esc(ex.id)}')" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="font-semibold text-slate-700">Project LC</label>
+              <select id="ddoc-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">${lcOptionsHtml(ex.lc)}</select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">Letter Ref No.</label>
+              <input id="ddoc-ref" value="${esc(ex.refNo || '')}" placeholder="Letter Ref No." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-bold text-sky-900" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">Date</label>
+              <input id="ddoc-date" type="date" value="${esc(ex.date || TODAY_ISO)}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-semibold text-slate-700">Work Category</label>
+              <select id="ddoc-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                ${state.settings.categories.map(c => `<option value="${esc(c)}" ${ex.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">To</label>
+              <select id="ddoc-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                ${state.settings.recipients.map(r => `<option value="${esc(r.id)}" ${ex.toRecipientId === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-semibold text-slate-700">Subject</label>
+            <input id="ddoc-subj" value="${esc(ex.subject || '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="font-semibold text-slate-700">Enclosures</label>
+              <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer font-semibold">
+                + Attach Files
+                <input type="file" multiple accept=".pdf,image/*" onchange="handleDraftDocEnclosures(event, 'ddoc-lc')" class="hidden" />
+              </label>
+            </div>
+            <div id="ddoc-enclosures-list" class="flex flex-wrap gap-1.5 text-[11px] text-slate-500"></div>
+          </div>
+
+          <div>
+            <label class="font-semibold text-slate-700">Word / Doc Link</label>
+            <div class="mt-1 flex items-center gap-2">
+              <input id="ddoc-word-url" type="url" value="${esc(wordUrl)}" placeholder="https://docs.google.com/document/d/... or OneDrive/Drive link" class="flex-1 px-3 py-2 rounded-lg border border-slate-300" />
+              ${wordUrl ? `<a href="${esc(wordUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-semibold shrink-0 inline-flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open</a>` : ''}
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold">Save Changes</button>
+          </div>
+        </form>
+      `);
+      renderDraftDocEnclosuresList();
+    }
+
+    function saveEditDraftDocModal(e, letterId) {
+      e.preventDefault();
+      const ex = state.letters.find(x => x.id === letterId);
+      if (!ex) return;
+      const recId = document.getElementById('ddoc-to').value;
+      const rec = state.settings.recipients.find(r => r.id === recId) || { name: '', address: '', email: '' };
+
+      ex.lc = document.getElementById('ddoc-lc').value;
+      ex.refNo = document.getElementById('ddoc-ref').value.trim();
+      ex.date = document.getElementById('ddoc-date').value;
+      ex.category = document.getElementById('ddoc-cat').value;
+      ex.toRecipientId = recId;
+      ex.toText = rec.name;
+      ex.toAddress = rec.address;
+      ex.toEmail = rec.email;
+      ex.subject = document.getElementById('ddoc-subj').value.trim();
+      ex.enclosures = tempDraftDocEnclosures.slice();
+      ex.driveUrl = document.getElementById('ddoc-word-url').value.trim();
+
+      logAudit('Edited DRAFT', 'Letters', ex.refNo || ex.lc, ex.subject);
+      saveState();
+      closeModal();
+      showToast('DRAFT letter updated.', 'success');
+      renderApp();
     }
 
     function openEditRefNoModal(letterId) {
@@ -2589,10 +2949,13 @@ function doPost(e) {
     function openOldOutLetterModal(letterId = null) {
       if (!isHO()) return;
       const ex = letterId ? state.letters.find(x => x.id === letterId) : null;
+      const targetLc = ex ? ex.lc : (session.globalLc !== 'ALL' ? session.globalLc : (state.projects[0] ? state.projects[0].lc : ''));
+      const proj = state.projects.find(p => p.lc === targetLc);
+      const defaultLink = (ex ? ex.driveUrl : '') || (proj ? proj.draftDocUrl || '' : '');
       openModal(ex ? `Edit Past OUT Letter — ${ex.refNo}` : 'Log Past / Already-Submitted OUT Letter', `
         <form onsubmit="saveOldOutLetter(event, '${ex ? esc(ex.id) : ''}')" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">Project LC</label><select id="old-out-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(ex ? ex.lc : (session.globalLc !== 'ALL' ? session.globalLc : ''))}</select></div>
+            <div><label class="font-semibold">Project LC</label><select id="old-out-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(targetLc)}</select></div>
             <div><label class="font-semibold">Letter Date</label><input id="old-out-date" type="date" value="${ex ? esc(ex.date) : TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="font-semibold">Work Category</label><select id="old-out-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.categories.map(c => `<option ${ex && ex.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
           </div>
@@ -2600,23 +2963,10 @@ function doPost(e) {
             <div><label class="font-semibold">Existing Letter Ref No.</label><input id="old-out-ref" value="${ex ? esc(ex.refNo) : ''}" required placeholder="e.g. LC-352/00836100155695/2026/001" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold" /></div>
             <div><label class="font-semibold">To (Recipient)</label><select id="old-out-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.recipients.map(r => `<option value="${esc(r.id)}" ${ex && ex.toRecipientId === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div>
           </div>
-          <div>
-            <label class="font-semibold">In Reply To (Previous IN / OUT Letter — Optional)</label>
-            <select id="old-out-reply-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
-              <option value="">None</option>
-              ${state.letters.filter(x => (!ex || x.id !== ex.id) && (x.direction === 'IN' || x.direction === 'OUT')).map(x => `<option value="${esc(x.id)}" ${ex && ex.replyToId === x.id ? 'selected' : ''}>[${esc(x.direction)}] ${esc(x.lc)} &middot; ${esc(x.refNo || formatDateIn(x.date))} — ${esc(x.subject.slice(0, 60))}</option>`).join('')}
-            </select>
-          </div>
           <div><label class="font-semibold">Subject</label><input id="old-out-subj" value="${ex ? esc(ex.subject) : ''}" required placeholder="Subject of the submitted letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          <div><label class="font-semibold">Summary / Body (Optional)</label><textarea id="old-out-body" rows="2" placeholder="Optional brief note or letter body..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${ex ? esc(ex.body || '') : ''}</textarea></div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">Dispatch Mode</label><select id="old-out-mode" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${['Post / Speed Post', 'Speed Post + Gmail', 'Hand Delivery', 'Gmail'].map(m => `<option ${ex && ex.dispatchMode === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
-            <div><label class="font-semibold">Speed Post Tracking No.</label><input id="old-out-track" value="${ex ? esc(ex.trackingNo || '') : ''}" placeholder="e.g. EO441298890IN" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Dispatch Date</label><input id="old-out-ddate" type="date" value="${ex ? esc(ex.dispatchDate || '') : ''}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label class="font-semibold">Upload Scanned Signed PDF ${ex && ex.mainPdfName ? `(${esc(ex.mainPdfName)})` : ''}</label><input id="old-out-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
-            <div><label class="font-semibold">Google Drive Link (Optional)</label><input id="old-out-drive" value="${ex ? esc(ex.driveUrl || '') : ''}" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Word / Google Drive Link (Optional)</label><input id="old-out-drive" value="${esc(defaultLink)}" placeholder="https://docs.google.com/... or Drive link" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
@@ -2642,13 +2992,14 @@ function doPost(e) {
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
       const refNo = document.getElementById('old-out-ref').value.trim();
+      const letterDate = document.getElementById('old-out-date').value;
       const payload = {
         id: ex ? ex.id : uid('ltr'),
         lc: document.getElementById('old-out-lc').value,
         direction: 'OUT',
         isPastOut: true,
         refNo,
-        date: document.getElementById('old-out-date').value,
+        date: letterDate,
         category: document.getElementById('old-out-cat').value,
         fromText: state.settings.orgName,
         toRecipientId: recId,
@@ -2657,19 +3008,19 @@ function doPost(e) {
         toEmail: rec.email,
         subject: document.getElementById('old-out-subj').value.trim(),
         refs: ex ? (ex.refs || []) : [],
-        body: document.getElementById('old-out-body').value.trim(),
+        body: ex ? (ex.body || '') : '',
         signatory: '( N. Kumar )\nManaging Partner\nKrishi Infratech',
-        enclosures: mainPdfName ? [{ name: mainPdfName, dataUrl: mainPdfUrl, driveUrl, type: 'application/pdf' }] : [],
+        enclosures: mainPdfName ? [{ name: mainPdfName, dataUrl: mainPdfUrl, driveUrl, type: 'application/pdf' }] : (ex ? (ex.enclosures || []) : []),
         copyTo: [],
         mainPdfUrl, mainPdfName, driveUrl,
         submittedBy: ex ? ex.submittedBy : session.userName,
         hoStatus: 'Dispatched',
         hoRemarks: '',
-        dispatchMode: document.getElementById('old-out-mode').value,
-        trackingNo: document.getElementById('old-out-track').value.trim(),
-        dispatchDate: document.getElementById('old-out-ddate').value || document.getElementById('old-out-date').value,
+        dispatchMode: ex ? (ex.dispatchMode || '') : '',
+        trackingNo: ex ? (ex.trackingNo || '') : '',
+        dispatchDate: ex ? (ex.dispatchDate || letterDate) : letterDate,
         signedChecked: true,
-        replyToId: document.getElementById('old-out-reply-to')?.value || '',
+        replyToId: ex ? (ex.replyToId || '') : '',
         linkedMprId: ''
       };
       if (ex) {
@@ -3654,6 +4005,7 @@ function doPost(e) {
         carPolicyNo: 'CAR/' + lc, carAmount: val, carExpiry: '2027-12-31',
         tenderDrawings: [],
         agreementPdfUrl: '', agreementDriveUrl: '',
+        draftDocUrl: '',
         schedules: createDefaultSchedules(val),
         milestones: MILESTONE_STAGES.map(stage => ({ stage, status: 'Pending' }))
       });
