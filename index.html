@@ -1455,55 +1455,76 @@
             </div>
           </div>
 
-          <!-- Letters List -->
+          <!-- Correspondence Register Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Correspondence Register (${filtered.length})</span>
             </div>
-            <div class="divide-y divide-slate-100">
-              ${filtered.length === 0 ? `<div class="p-8 text-center text-xs text-slate-500">No correspondence matches the active filters.</div>` : filtered.map(l => {
-                const dirBadge = l.direction === 'IN'
-                  ? 'bg-sky-100 text-sky-800'
-                  : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800');
-                return `
-                  <div class="p-4 hover:bg-slate-50/70 transition flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div class="space-y-1 min-w-0 flex-1">
-                      <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <span class="px-2 py-0.5 rounded font-bold ${dirBadge}">${esc(l.direction)}</span>
-                        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold">${esc(l.lc)}</span>
-                        <span class="font-semibold text-slate-700">${l.direction === 'DRAFT' ? 'Unnumbered Draft' : esc(l.refNo)}</span>
-                        <span class="text-slate-400">&middot;</span>
-                        <span class="text-slate-500">${formatDateIn(l.date)}</span>
-                        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px]">${esc(l.category)}</span>
-                        ${l.trackingNo ? `<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium">Speed Post: ${esc(l.trackingNo)}</span>` : ''}
-                      </div>
-                      <p class="text-sm font-bold text-slate-900">${esc(l.subject)}</p>
-                      <p class="text-xs text-slate-600">
-                        ${l.direction === 'IN'
-                          ? `<b>From:</b> ${esc(l.fromText)} &rarr; <b>To:</b> ${esc(l.toText)}`
-                          : `<b>To:</b> ${esc(l.toText)} ${l.copyTo && l.copyTo.length ? `&middot; <b>Copy To:</b> ${l.copyTo.map(c => esc(c.name)).join(', ')}` : ''}`
-                        }
-                      </p>
-                      <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                        ${l.driveUrl ? `<a href="${esc(l.driveUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Drive PDF</a>` : ''}
-                        ${(l.enclosures || []).map((en, idx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${idx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px]"><i data-lucide="paperclip" class="w-3 h-3"></i> ${esc(en.name)}</button>`).join('')}
-                      </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                      ${(l.replyToId || state.letters.some(x => x.replyToId === l.id)) ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3.5 h-3.5"></i> View Thread</button>` : ''}
-                      ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> A4 PDF</button>` : ''}
-                      ${l.direction === 'IN' ? `<button type="button" onclick="openInLetterModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-600"></i> Edit Details</button>` : ''}
-                      ${l.direction === 'DRAFT' ? `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'DRAFT')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-600"></i> Edit Draft</button>` : ''}
-                      ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Approve &amp; Dispatch</button>` : ''}
-                      ${l.direction === 'OUT' && isHO() ? ((l.isPastOut || (l.hoStatus === 'Dispatched' && !(l.body || '').trim()))
-                        ? `<button type="button" onclick="openOldOutLetterModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-600"></i> Edit Details</button>`
-                        : `<button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Ref No.</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3.5 h-3.5"></i> Dispatch / Gmail</button>`) : ''}
-                      ${isHO() ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 whitespace-nowrap">
+                    <th class="py-2.5 px-3 border-r border-slate-200">Project LC</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200 text-center">Direction</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200">Letter Ref No.</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200">Date</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200">Work Category</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200">From</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200">To</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200">Subject</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200">Enclosures</th>
+                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${filtered.length === 0 ? `<tr><td colspan="10" class="p-8 text-center text-xs text-slate-500">No correspondence matches the active filters.</td></tr>` : filtered.map(l => {
+                    const dirBadge = l.direction === 'IN'
+                      ? 'bg-sky-100 text-sky-800'
+                      : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800');
+                    const drvUrl = safeUrl(l.driveUrl);
+                    return `
+                      <tr class="hover:bg-slate-50/80 align-top">
+                        <td class="py-2.5 px-3 border-r border-slate-100 font-bold text-sky-700 whitespace-nowrap">${esc(l.lc)}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-center whitespace-nowrap">
+                          <span class="px-2 py-0.5 rounded font-bold ${dirBadge}">${esc(l.direction)}</span>
+                        </td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 font-semibold text-slate-800 whitespace-nowrap">
+                          <div>${l.direction === 'DRAFT' ? 'Unnumbered Draft' : esc(l.refNo)}</div>
+                          ${l.trackingNo ? `<div class="mt-0.5 text-[10px] font-medium text-indigo-700">SP: ${esc(l.trackingNo)}</div>` : ''}
+                        </td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">${formatDateIn(l.date)}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">${esc(l.category)}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 min-w-[140px]">${esc(l.fromText)}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 min-w-[150px]">
+                          <div>${esc(l.toText)}</div>
+                          ${l.copyTo && l.copyTo.length ? `<div class="mt-0.5 text-[10px] text-slate-500">CC: ${l.copyTo.map(c => esc(c.name)).join(', ')}</div>` : ''}
+                        </td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 font-medium text-slate-900 min-w-[220px] max-w-[340px]">${esc(l.subject)}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 min-w-[180px] max-w-[260px]">
+                          <div class="flex flex-wrap items-center gap-1">
+                            ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Drive PDF</a>` : ''}
+                            ${(l.enclosures || []).map((en, idx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${idx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
+                            ${!drvUrl && !(l.enclosures || []).length ? '<span class="text-slate-400">—</span>' : ''}
+                          </div>
+                        </td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                          <div class="inline-flex flex-wrap items-center justify-end gap-1">
+                            ${(l.replyToId || state.letters.some(x => x.replyToId === l.id)) ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3 h-3"></i> Thread</button>` : ''}
+                            ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3 h-3"></i> A4 PDF</button>` : ''}
+                            ${l.direction === 'IN' ? `<button type="button" onclick="openInLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
+                            ${l.direction === 'DRAFT' ? `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'DRAFT')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
+                            ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Approve</button>` : ''}
+                            ${l.direction === 'OUT' && isHO() ? ((l.isPastOut || (l.hoStatus === 'Dispatched' && !(l.body || '').trim()))
+                              ? `<button type="button" onclick="openOldOutLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>`
+                              : `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'OUT')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`) : ''}
+                            ${isHO() ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" aria-label="Delete letter" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -4162,18 +4183,17 @@ function doPost(e) {
       let missingLinks = 0;
 
       const trHtml = rows.map((l, idx) => {
-        const viewUrl = l.driveUrl || '';
-        const dlUrl = toDriveDownloadUrl(viewUrl);
-        let linkCell = '<span style="color:#94a3b8;">No Drive link (upload PDF to Shared Drive)</span>';
-        if (viewUrl) {
-          linkCell = `<a href="${esc(viewUrl)}">View Letter</a>` + (dlUrl !== viewUrl ? ` | <a href="${esc(dlUrl)}">Download PDF</a>` : '');
-        } else {
-          missingLinks += 1;
-        }
-        const encCell = (l.enclosures || []).map(e => {
+        const viewUrl = safeUrl(l.driveUrl);
+        if (!viewUrl) missingLinks += 1;
+        const encItems = (l.enclosures || []).map(e => {
           const cleanName = (e.name || '').replace(/\.[^/.]+$/, '');
-          return e.driveUrl ? `<a href="${esc(e.driveUrl)}">${esc(cleanName)}</a>` : esc(cleanName);
-        }).join(', ') || '—';
+          const link = safeUrl(e.driveUrl) || viewUrl;
+          return link ? `<a href="${esc(link)}">${esc(cleanName || 'Enclosure')}</a>` : esc(cleanName);
+        });
+        if (!encItems.length && viewUrl) {
+          encItems.push(`<a href="${esc(viewUrl)}">Drive PDF</a>`);
+        }
+        const encCell = encItems.join(', ') || '—';
 
         return `<tr>
           <td style="text-align:center;">${idx + 1}</td>
@@ -4185,9 +4205,6 @@ function doPost(e) {
           <td>${esc(l.fromText)}</td>
           <td>${esc(l.toText)}</td>
           <td>${esc(l.subject)}</td>
-          <td>${esc(l.dispatchMode || '—')}</td>
-          <td>${esc(l.trackingNo || '—')}</td>
-          <td>${linkCell}</td>
           <td>${encCell}</td>
         </tr>`;
       }).join('');
@@ -4204,11 +4221,10 @@ function doPost(e) {
         </head>
         <body>
           <table>
-            <tr><td colspan="13" style="font-size:13pt; font-weight:bold; background:#e0f2fe; color:#0f172a;">${esc(state.settings.orgName)} — Correspondence Register (${esc(scopeLabel)}) &middot; Exported ${formatDateIn(TODAY_ISO)}</td></tr>
+            <tr><td colspan="10" style="font-size:13pt; font-weight:bold; background:#e0f2fe; color:#0f172a;">${esc(state.settings.orgName)} — Correspondence Register (${esc(scopeLabel)}) &middot; Exported ${formatDateIn(TODAY_ISO)}</td></tr>
             <tr>
               <th>Sl. No.</th><th>Project LC</th><th>Direction</th><th>Letter Ref No.</th><th>Date</th>
-              <th>Work Category</th><th>From</th><th>To</th><th>Subject</th>
-              <th>Dispatch Mode</th><th>Tracking No.</th><th>View / Download Letter</th><th>Enclosures</th>
+              <th>Work Category</th><th>From</th><th>To</th><th>Subject</th><th>Enclosures</th>
             </tr>
             ${trHtml}
           </table>
@@ -4216,12 +4232,14 @@ function doPost(e) {
         </html>`;
 
       const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `krishi_rob_letters_${scopeLabel.replace(/[^a-zA-Z0-9_-]/g, '_')}_${TODAY_ISO}.xls`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
 
       if (missingLinks > 0) {
         showToast(`Exported ${rows.length} letter(s) to Excel. (${missingLinks} without Drive URL yet)`, 'info');
@@ -4238,7 +4256,19 @@ function doPost(e) {
           .filter(l => (session.letterDirFilter === 'ALL' || l.direction === session.letterDirFilter) &&
                        (session.letterCatFilter === 'ALL' || l.category === session.letterCatFilter) &&
                        matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]))
-          .map(l => ({ LC: l.lc, Direction: l.direction, RefNo: l.refNo, Date: l.date, Category: l.category, Subject: l.subject, Tracking: l.trackingNo }));
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+          .map((l, idx) => ({
+            'Sl. No.': idx + 1,
+            'Project LC': l.lc,
+            'Direction': l.direction,
+            'Letter Ref No.': l.direction === 'DRAFT' ? 'UNNUMBERED DRAFT' : l.refNo,
+            'Date': formatDateIn(l.date),
+            'Work Category': l.category,
+            'From': l.fromText,
+            'To': l.toText,
+            'Subject': l.subject,
+            'Enclosures': (l.enclosures || []).map(e => (e.name || '').replace(/\.[^/.]+$/, '')).join(', ') || (l.driveUrl || '—')
+          }));
       } else if (tab === 'Design & Drawings') {
         rows = state.drawings
           .filter(d => matchesSearchAndLc(d.lc, [d.lc, d.drawingNo, d.title, d.category, d.approvalRef, d.status]))
