@@ -6,6 +6,7 @@
   <title>Krishi Infratech — Railway ROB PMIS (ECoR / SCoR Khurdha Road Division)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -288,6 +289,14 @@
       'CRS / Traffic Block',
       'Monsoon / Force Majeure'
     ];
+    const LA_SECTIONS = [
+      'Pre-Notification', 'Section 20A', 'Section 20B', 'Section 20C',
+      'Section 20D', 'Section 20E', 'Section 20F-20G', 'Section 20H',
+      'Section 20I', 'Section 20J', 'Section 20L-Final', 'Cross-Cutting Compliance'
+    ];
+    const LA_STATUSES = ['Not Started', 'In Progress', 'Completed', 'Delayed', 'On Hold', 'Not Applicable'];
+    const LA_PARCEL_STATUSES = ['20A Notified', '20E Submitted', '20E Gazette Published', 'Award Passed (20F)', 'Compensation Deposited (20H)', 'Possession Handed Over (20I)'];
+    const LA_PAYMENT_STATUSES = ['Pending', 'Award Passed (20F)', 'Deposited (20H)', 'Disbursed', 'Disputed (Civil Court)'];
 
     function uid(prefix = 'id') {
       return prefix + '_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
@@ -604,17 +613,25 @@
         });
       });
 
-      const draftMprs = [
-        { id: 'dmpr_1', lc: 'LC-364', month: '2026-11', title: 'Monthly Progress Report — Nov 2026 (LC-364)', fileName: 'Draft_MPR_LC364_Nov2026.docx', fileUrl: '', driveUrl: '', submittedBy: 'S. K. Panda (Site Engineer — LC-364)', submittedAt: '2026-11-25', status: 'Pending Review', hoRemarks: '', coverLetterId: '' },
-        { id: 'dmpr_2', lc: 'LC-352', month: '2026-11', title: 'Monthly Progress Report — Nov 2026 (LC-352)', fileName: 'Draft_MPR_LC352_Nov2026.pdf', fileUrl: '', driveUrl: '', submittedBy: 'M. K. Sahoo (Site Engineer — LC-352)', submittedAt: '2026-11-26', status: 'Pending Review', hoRemarks: '', coverLetterId: '' },
-        { id: 'dmpr_3', lc: 'LC-340', month: '2026-11', title: 'Monthly Progress Report — Nov 2026 (LC-340)', fileName: 'Draft_MPR_LC340_Nov2026.docx', fileUrl: '', driveUrl: '', submittedBy: 'K. Srinivas (Site Engineer — LC-340)', submittedAt: '2026-11-26', status: 'Changes Requested', hoRemarks: 'Attach CHUM test summary table in Annexure-B before approval.', coverLetterId: '' }
-      ];
-
-      const submittedMprs = [
-        { id: 'smpr_1', lc: 'LC-337', month: '2026-11', title: 'MPR of LC-337 (2026-11)', coverLetterRef: 'KI/LC-337/MPR/2026/014', trackingNo: 'EO441299011IN', dispatchDate: '2026-11-24', pdfName: 'Signed_MPR_LC337_Nov2026.pdf', pdfUrl: '', driveUrl: 'https://drive.google.com/drive/folders/sample-mpr', sentViaGmail: true, approvedAt: '2026-11-24' },
-        { id: 'smpr_2', lc: 'LC-333', month: '2026-11', title: 'MPR of LC-333 (2026-11)', coverLetterRef: 'KI/LC-333/MPR/2026/010', trackingNo: 'EO441299045IN', dispatchDate: '2026-11-25', pdfName: 'Signed_MPR_LC333_Nov2026.pdf', pdfUrl: '', driveUrl: 'https://drive.google.com/drive/folders/sample-mpr', sentViaGmail: true, approvedAt: '2026-11-25' },
-        { id: 'smpr_3', lc: 'LC-356', month: '2026-11', title: 'MPR of LC-356 (2026-11)', coverLetterRef: 'KI/LC-356/MPR/2026/019', trackingNo: 'EO441299088IN', dispatchDate: '2026-11-26', pdfName: 'Signed_MPR_LC356_Nov2026.pdf', pdfUrl: '', driveUrl: 'https://drive.google.com/drive/folders/sample-mpr', sentViaGmail: false, approvedAt: '2026-11-26' }
-      ];
+      const landAcquisition = {
+        meta: {
+          'LC-352': {
+            contractRef: 'CAO-C-RSP-BBS-33-2025',
+            agreementNo: 'ECOR/ECORC/CIVIL/2026/0039 dt 22-06-2026',
+            loaDate: '2026-04-21',
+            district: 'Srikakulam',
+            division: 'Palasa',
+            mandal: 'Sompeta',
+            villages: 'Korlam & Palavalasa',
+            gazette20A: 'No. 1462 dt 24-03-2026',
+            gazette20ADate: '2026-03-24',
+            gazette20EDate: '',
+            currentStage: 'Section 20E (Declaration)'
+          }
+        },
+        activities: [{"id": "la_act_1", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.1.1", "title": "Assist in drafting and processing Gazette notification declaring the project as a \"Special Railway Project\"", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-02-25", "evidence": "Special project Gazette.pdf", "driveUrl": ""}, {"id": "la_act_2", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.1.1", "title": "Ensure that the notification is issued by General Managers or CAO(C)/CE(C)-Co-ord with proper internal approvals", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-02-25", "evidence": "", "driveUrl": ""}, {"id": "la_act_3", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.1.1", "title": "Ensure the Gate Closer certificate from District Collector", "timeline": "", "deliverable": "", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_4", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 4, "clauseRef": "3.1.1", "title": "Verify that the content of the Gazette notification aligns with prescribed formats (Ref. Sample Gazette Notification – 3.07)", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-02-25", "evidence": "", "driveUrl": ""}, {"id": "la_act_5", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 5, "clauseRef": "3.1.1", "title": "Liaise with legal and administrative departments for timely issuance and publication in the official Gazette", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-02-25", "evidence": "", "driveUrl": ""}, {"id": "la_act_6", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 6, "clauseRef": "3.1.1", "title": "Identify land requirement for railway project and conduct a preliminary survey; attend kick-off meeting at head office for detailing of the project; prepare an Inception Report before proceeding with the next phase", "timeline": "", "deliverable": "", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_7", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 7, "clauseRef": "3.1.2", "title": "Assist in preparation and processing of the Gazette notification for appointment of Competent Authority for Land Acquisition (CALA), usually a Revenue Department officer", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-03-18", "evidence": "G_Notification_for_CALA_19_ROBs_under_section_27A_of_331_to_365.pdf", "driveUrl": ""}, {"id": "la_act_8", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 8, "clauseRef": "3.1.2", "title": "Assist in appointment of Arbitrator, usually a Gazetted officer of the State Government, in consultation with the State Government", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_9", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 9, "clauseRef": "3.1.2", "title": "Coordinate with the Railway authorities and the concerned State Government departments to finalize nominations", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_10", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 10, "clauseRef": "3.1.2", "title": "Ensure the appointment process adheres to Railway Board's guidelines (Ref. Letter No. 2008/LML/12/2 dated 13.02.2008)", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_11", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 11, "clauseRef": "3.1.2", "title": "Maintain and share a compliance checklist including nomination documents and Gazette publication (Ref. Sample Gazette Notification – 3.08)", "timeline": "", "deliverable": "", "status": "Completed", "date": "2025-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_12", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 12, "clauseRef": "3.1.2", "title": "Refer and align with sample format (Ref. 3.09)", "timeline": "", "deliverable": "", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_13", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 13, "clauseRef": "3.1.2", "title": "Apply to the Revenue Officer in-charge of the district in which the land is situated, for a statement of the value of the land", "timeline": "", "deliverable": "", "status": "In Progress", "date": "", "evidence": "After 20E publication the land value  Will Be finalaised", "driveUrl": ""}, {"id": "la_act_14", "lc": "LC-352", "section": "Pre-Notification", "part": "Part A: Scope of Work", "slNo": 14, "clauseRef": "3.1.2", "title": "Prepare a brief description Report of the land and the specific details of the Special Railway Project", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-12", "evidence": "Revised booklets - 352.pdf", "driveUrl": ""}, {"id": "la_act_15", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.1.3", "title": "Collect the Cadastral map relevant to the site and prepare LA Plan by superimposing on the approved alignment; prepare detailed land acquisition proposal", "timeline": "", "deliverable": "", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_16", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.1.3", "title": "Obtain administrative approval from the competent authority", "timeline": "", "deliverable": "", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_17", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.1.3", "title": "Assist in preparation of draft Gazette Notification under Section 20A(1) for declaration of intent to acquire land (with ROB No, Village, Mandal, Survey/LPM No, Acres, Type & Classification of land)", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-12", "evidence": "Revise Land Schedule proposal  for LC-352 (1).pdf", "driveUrl": ""}, {"id": "la_act_18", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 4, "clauseRef": "3.1.3", "title": "Prepare a brief description of the land to be acquired (extent, location, boundaries)", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-12", "evidence": "", "driveUrl": ""}, {"id": "la_act_19", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 5, "clauseRef": "3.1.3", "title": "Prepare purpose and summary of the Special Railway Project", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-12", "evidence": "", "driveUrl": ""}, {"id": "la_act_20", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 6, "clauseRef": "3.1.3", "title": "Coordinate with the General Manager/CAO(C) and Railway Board for finalization and publication in the official Gazette", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-18", "evidence": "ROB- 352 - 20A Land schedules 18.03.2026.pdf", "driveUrl": ""}, {"id": "la_act_21", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 7, "clauseRef": "3.1.3", "title": "Prepare a Land Survey Report on land identification and mapping", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_22", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 8, "clauseRef": "3.1.3", "title": "Arrange a public consultation meeting with the State and Railway Competent Authorities to address No Objection Concerns", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_23", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 9, "clauseRef": "3.1.3", "title": "Prepare a Public Purpose Justification Documentation / Public Consultation Report", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_24", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 10, "clauseRef": "3.1.4", "title": "Coordinate and arrange publication of the substance of the Gazette Notification in two local newspapers, including at least one in a vernacular language, as per Section 20A(4)", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-03-24", "evidence": "20A Gazette - DTP Copies request.pdf", "driveUrl": ""}, {"id": "la_act_25", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 11, "clauseRef": "3.1.4", "title": "Maintain records of publication (newspaper cuttings, affidavits, etc.) for proof of compliance", "timeline": "", "deliverable": "", "status": "Completed", "date": "18-04-2026/02-07-2026", "evidence": "LC-352 20A Paper Publication Andhra jyothi.pdf", "driveUrl": ""}, {"id": "la_act_26", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 12, "clauseRef": "3.1.5", "title": "Facilitate the collection and logging of objections from interested persons within 30 days from the date of notification publication", "timeline": "", "deliverable": "", "status": "Not Applicable", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_27", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 13, "clauseRef": "3.1.5", "title": "Provide administrative support to the Competent Authority for managing the objection process", "timeline": "", "deliverable": "", "status": "Not Applicable", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_28", "lc": "LC-352", "section": "Section 20A", "part": "Part A: Scope of Work", "slNo": 14, "clauseRef": "3.1.5", "title": "Communicate the timelines and procedures for objection submission through appropriate public channels", "timeline": "", "deliverable": "", "status": "Not Applicable", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_29", "lc": "LC-352", "section": "Section 20A", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "Pre 20-A", "title": "Project kick-off meeting", "timeline": "Week 1", "deliverable": "Inception report", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_30", "lc": "LC-352", "section": "Section 20A", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-A(2)", "title": "Special railway project documentation", "timeline": "Week 1", "deliverable": "Project description", "status": "Completed", "date": "2025-02-25", "evidence": "Special project Gazette.pdf", "driveUrl": ""}, {"id": "la_act_31", "lc": "LC-352", "section": "Section 20A", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "20-A(1)", "title": "Land identification and mapping", "timeline": "Week 2-3", "deliverable": "Land survey reports", "status": "Completed", "date": "2026-03-18", "evidence": "ROB- 352 - 20A Land schedules 18.03.2026.pdf", "driveUrl": ""}, {"id": "la_act_32", "lc": "LC-352", "section": "Section 20A", "part": "Part B: Schedule & Deliverables", "slNo": 4, "clauseRef": "20-A(1)", "title": "Public purpose justification documentation", "timeline": "Week 2-3", "deliverable": "Justification report", "status": "Completed", "date": "2026-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_33", "lc": "LC-352", "section": "Section 20A", "part": "Part B: Schedule & Deliverables", "slNo": 5, "clauseRef": "20-A(3)", "title": "State Government coordination for land records", "timeline": "Week 2-3", "deliverable": "Land record details", "status": "Completed", "date": "2026-03-18", "evidence": "", "driveUrl": ""}, {"id": "la_act_34", "lc": "LC-352", "section": "Section 20A", "part": "Part B: Schedule & Deliverables", "slNo": 6, "clauseRef": "20-A(4)", "title": "Vernacular language translation", "timeline": "Week 2-3", "deliverable": "Translated documents", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_35", "lc": "LC-352", "section": "Section 20A", "part": "Part B: Schedule & Deliverables", "slNo": 7, "clauseRef": "20-A(4)", "title": "Local newspaper identification", "timeline": "Week 3-4", "deliverable": "Media plan", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_36", "lc": "LC-352", "section": "Section 20A", "part": "Part B: Schedule & Deliverables", "slNo": 8, "clauseRef": "20-A(4)", "title": "Initial notification publication coordination", "timeline": "Week 3-4", "deliverable": "Published notification", "status": "Completed", "date": "2026-07-02", "evidence": "Newspaper Re-Publication of 20A Gazette in Andhrajyoti dt.02.07.2026 for L.C.No.352.pdf", "driveUrl": ""}, {"id": "la_act_37", "lc": "LC-352", "section": "Section 20B", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.1.6", "title": "Provide logistical and technical support for authorized officials, after notification of Section 20A(1), to enter the land and conduct surveys, measurements, and valuations", "timeline": "", "deliverable": "", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_38", "lc": "LC-352", "section": "Section 20B", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.1.6", "title": "Perform activities such as marking boundaries, digging boreholes, taking levels, and conducting enquiries", "timeline": "", "deliverable": "", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_39", "lc": "LC-352", "section": "Section 20B", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.1.6", "title": "Coordinate with landowners and local authorities to ensure access and cooperation", "timeline": "", "deliverable": "", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_40", "lc": "LC-352", "section": "Section 20B", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-B", "title": "Competent authority authorization facilitation", "timeline": "Week 5", "deliverable": "Authorization letters", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_41", "lc": "LC-352", "section": "Section 20B", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-B", "title": "Survey team deployment coordination", "timeline": "Week 5", "deliverable": "Team deployment plan", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_42", "lc": "LC-352", "section": "Section 20B", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "Pre 20-B", "title": "Community awareness for survey activities", "timeline": "Week 5", "deliverable": "Awareness reports", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_43", "lc": "LC-352", "section": "Section 20B", "part": "Part B: Schedule & Deliverables", "slNo": 4, "clauseRef": "20-B(a)", "title": "Inspection and survey coordination", "timeline": "Week 5", "deliverable": "Survey completion reports", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_44", "lc": "LC-352", "section": "Section 20B", "part": "Part B: Schedule & Deliverables", "slNo": 5, "clauseRef": "20-B(b)(c)", "title": "Level taking and sub-soil investigation", "timeline": "Week 5", "deliverable": "Technical reports", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_45", "lc": "LC-352", "section": "Section 20B", "part": "Part B: Schedule & Deliverables", "slNo": 6, "clauseRef": "20-B(d)(e)", "title": "Boundary marking facilitation", "timeline": "Week 5", "deliverable": "Boundary demarcation", "status": "Completed", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_46", "lc": "LC-352", "section": "Section 20C", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.1.7", "title": "Assist in documentation and estimation of damages (if any) arising due to survey, boring, digging, etc.", "timeline": "", "deliverable": "", "status": "In Progress", "date": "2026-08-04", "evidence": "20C & 20D.pdf", "driveUrl": ""}, {"id": "la_act_47", "lc": "LC-352", "section": "Section 20C", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.1.7", "title": "Prepare a detailed report of damages for evaluation and submission to the Competent Authority", "timeline": "", "deliverable": "", "status": "In Progress", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_48", "lc": "LC-352", "section": "Section 20C", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.1.7", "title": "Monitor timelines to ensure that compensations are paid within 6 months from the date of completion of works", "timeline": "", "deliverable": "", "status": "In Progress", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_49", "lc": "LC-352", "section": "Section 20C", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-C", "title": "Survey damage identification", "timeline": "Week 5-6", "deliverable": "Damage assessment reports", "status": "In Progress", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_50", "lc": "LC-352", "section": "Section 20C", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-C", "title": "Crop and property valuation", "timeline": "Week 5-6", "deliverable": "Valuation reports", "status": "In Progress", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_51", "lc": "LC-352", "section": "Section 20C", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "20-C", "title": "Affected party identification", "timeline": "Week 6-7", "deliverable": "Affected party database", "status": "In Progress", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_52", "lc": "LC-352", "section": "Section 20C", "part": "Part B: Schedule & Deliverables", "slNo": 4, "clauseRef": "20-C", "title": "Compensation calculation for damages", "timeline": "Week 7-8", "deliverable": "Compensation schedules", "status": "In Progress", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_53", "lc": "LC-352", "section": "Section 20C", "part": "Part B: Schedule & Deliverables", "slNo": 5, "clauseRef": "20-C", "title": "Payment processing coordination", "timeline": "Week 7-8", "deliverable": "Payment completion records", "status": "In Progress", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_54", "lc": "LC-352", "section": "Section 20D", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.1.8", "title": "Assist the Competent Authority in organizing and conducting hearings for objections received", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-08-04", "evidence": "20C & 20D.pdf", "driveUrl": ""}, {"id": "la_act_55", "lc": "LC-352", "section": "Section 20D", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.1.8", "title": "Compile and document all objections, hearing proceedings, and resolutions", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_56", "lc": "LC-352", "section": "Section 20D", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.1.8", "title": "Support preparation of final order under Section 20D(2) regarding acceptance or rejection of objections", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_57", "lc": "LC-352", "section": "Section 20D", "part": "Part A: Scope of Work", "slNo": 4, "clauseRef": "3.1.8", "title": "Draft and submit the consolidated report for further action", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_58", "lc": "LC-352", "section": "Section 20D", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-D(1)", "title": "30-day objection period monitoring", "timeline": "Week 4-8", "deliverable": "Objection tracking", "status": "Completed", "date": "2026-08-04", "evidence": "20C & 20D.pdf", "driveUrl": ""}, {"id": "la_act_59", "lc": "LC-352", "section": "Section 20D", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-D(2)", "title": "Objection receipt and documentation", "timeline": "Week 4-8", "deliverable": "Objection database", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_60", "lc": "LC-352", "section": "Section 20D", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "20-D(1)", "title": "Stakeholder facilitation for objections", "timeline": "Week 4-8", "deliverable": "Facilitation reports", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_61", "lc": "LC-352", "section": "Section 20D", "part": "Part B: Schedule & Deliverables", "slNo": 4, "clauseRef": "20-D(2)", "title": "Legal practitioner coordination", "timeline": "Week 7-8", "deliverable": "Legal representation records", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_62", "lc": "LC-352", "section": "Section 20D", "part": "Part B: Schedule & Deliverables", "slNo": 5, "clauseRef": "20-D(2)", "title": "Hearing schedule coordination", "timeline": "Week 8", "deliverable": "Hearing schedules", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_63", "lc": "LC-352", "section": "Section 20D", "part": "Part B: Schedule & Deliverables", "slNo": 6, "clauseRef": "20-D(2)", "title": "Personal hearing facilitation", "timeline": "Week 8", "deliverable": "Hearing transcripts", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_64", "lc": "LC-352", "section": "Section 20D", "part": "Part B: Schedule & Deliverables", "slNo": 7, "clauseRef": "20-D(2)", "title": "Further enquiry coordination", "timeline": "Week 8", "deliverable": "Enquiry reports", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_65", "lc": "LC-352", "section": "Section 20D", "part": "Part B: Schedule & Deliverables", "slNo": 8, "clauseRef": "20-D(2)(3)", "title": "Final order processing", "timeline": "Week 9", "deliverable": "Final orders", "status": "Completed", "date": "2026-08-04", "evidence": "", "driveUrl": ""}, {"id": "la_act_66", "lc": "LC-352", "section": "Section 20E", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.2.1", "title": "Prepare Land Acquisition Plan with schedule and issue Declaration Notification under Section 20E(1), based on the report submitted by the Competent Authority", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-08-07", "evidence": "ROB - 352 - 20E Land schedules submitted 07.08.2026.pdf", "driveUrl": ""}, {"id": "la_act_67", "lc": "LC-352", "section": "Section 20E", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.2.1", "title": "Ensure the declaration includes details of land, and reference to the Section 20A notification (Land Schedule table: Project, District, Division, Mandal, Village, Survey/LPM No, Extent, Classification, Patadar/Recorded Tenant name)", "timeline": "", "deliverable": "", "status": "Completed", "date": "2026-08-25", "evidence": "", "driveUrl": ""}, {"id": "la_act_68", "lc": "LC-352", "section": "Section 20E", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.2.1", "title": "Coordinate with the office of the General Manager or CAO/C for issuing Gazette notification, as authorized by Railway Board Letter No. 2008/LML/12/2 dated 13.02.2008", "timeline": "", "deliverable": "", "status": "In Progress", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_69", "lc": "LC-352", "section": "Section 20E", "part": "Part A: Scope of Work", "slNo": 4, "clauseRef": "3.2.1", "title": "Ensure publication within one year of the Section 20A notification to avoid lapse of the acquisition process", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_70", "lc": "LC-352", "section": "Section 20E", "part": "Part A: Scope of Work", "slNo": 5, "clauseRef": "3.2.1", "title": "Maintain legal documentation and provide records to confirm declaration process compliance", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_71", "lc": "LC-352", "section": "Section 20E", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-E(1)", "title": "Report submission to Central Government", "timeline": "Week 9-10", "deliverable": "Compliance report", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_72", "lc": "LC-352", "section": "Section 20E", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-E(1)", "title": "Central Government decision facilitation", "timeline": "Week 9-10", "deliverable": "Decision documentation", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_73", "lc": "LC-352", "section": "Section 20E", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "20-E(1)", "title": "Declaration document preparation", "timeline": "Week 9-10", "deliverable": "Declaration draft", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_74", "lc": "LC-352", "section": "Section 20E", "part": "Part B: Schedule & Deliverables", "slNo": 4, "clauseRef": "20-E(3)", "title": "One-year timeline compliance verification", "timeline": "Week 11-12", "deliverable": "Timeline compliance audit", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_75", "lc": "LC-352", "section": "Section 20E", "part": "Part B: Schedule & Deliverables", "slNo": 5, "clauseRef": "20-E(1)", "title": "Declaration publication coordination", "timeline": "Week 11-12", "deliverable": "Published declaration", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_76", "lc": "LC-352", "section": "Section 20E", "part": "Part B: Schedule & Deliverables", "slNo": 6, "clauseRef": "20-E(2)", "title": "Land vesting documentation", "timeline": "Week 13-14", "deliverable": "Vesting certificates", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_77", "lc": "LC-352", "section": "Section 20E", "part": "Part B: Schedule & Deliverables", "slNo": 7, "clauseRef": "20-E(2)", "title": "Encumbrance clearance verification", "timeline": "Week 13-14", "deliverable": "Clearance records", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_78", "lc": "LC-352", "section": "Section 20E", "part": "Part B: Schedule & Deliverables", "slNo": 8, "clauseRef": "Post 20-E", "title": "Stakeholder notification of declaration", "timeline": "Week 15-16", "deliverable": "Notification records", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_79", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.2.2", "title": "Assist the Competent Authority in initiating the award process for compensation within one year of the Section 20E declaration", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_80", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.2.2", "title": "In case of delays, draft justification for delay citing \"unavoidable circumstances\"", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_81", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.2.2", "title": "Calculate and include additional compensation (minimum 5% of award value per month) for extended periods (up to 6 months)", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_82", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 4, "clauseRef": "3.2.2", "title": "Support determination of compensation ensuring compliance with Section 105(3) of RFCTLARR Act, 2013: Market value (First Schedule), Rehabilitation & resettlement (Second Schedule), Infrastructure amenities (Third Schedule)", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_83", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 5, "clauseRef": "3.2.3", "title": "Facilitate engagement of qualified valuers/engineers/subject experts to assess market value of land", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_84", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 6, "clauseRef": "3.2.3", "title": "Assess immovable properties (buildings, wells, tanks, etc.)", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_85", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 7, "clauseRef": "3.2.3", "title": "Assess standing crops, trees, and other natural resources", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_86", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 8, "clauseRef": "3.2.3", "title": "Prepare detailed valuation reports and submit to Competent Authority", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_87", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 9, "clauseRef": "3.2.4", "title": "Draft and publish public notice in two local newspapers (one in vernacular language) inviting claims from interested persons", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_88", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 10, "clauseRef": "3.2.4", "title": "Set up mechanisms to receive claims: physical submission; through legal representatives or agents", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_89", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 11, "clauseRef": "3.2.4", "title": "Register, verify, and compile claims for further processing", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_90", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 12, "clauseRef": "3.2.5", "title": "Coordinate appointment of Arbitrator (Gazetted Officer of State Government) in consultation with State Government and General Manager/CAO(C)", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_91", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 13, "clauseRef": "3.2.5", "title": "Facilitate communication between parties (landowners and Railway) for arbitration proceedings", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_92", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 14, "clauseRef": "3.2.5", "title": "Assist in compiling all documentation required for arbitration: claim files, valuation reports, copies of objections and award orders", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_93", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 15, "clauseRef": "3.2.5", "title": "Ensure arbitration proceedings follow the Arbitration and Conciliation Act, 1996", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_94", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part A: Scope of Work", "slNo": 16, "clauseRef": "3.2.5", "title": "Provide administrative and logistical support during arbitration hearings", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_95", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-F(1)(2)", "title": "Competent authority award process setup", "timeline": "Week 17-18", "deliverable": "Award process framework", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_96", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-F(4)", "title": "Public notice preparation for compensation", "timeline": "Week 17-18", "deliverable": "Public notice documents", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_97", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "20-F(4)", "title": "Vernacular language publication coordination", "timeline": "Week 17-18", "deliverable": "Language compliance", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_98", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part B: Schedule & Deliverables", "slNo": 4, "clauseRef": "20-G(1)(i)", "title": "Indian Stamp Act value verification", "timeline": "Week 17-18", "deliverable": "Stamp Act valuations", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_99", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part B: Schedule & Deliverables", "slNo": 5, "clauseRef": "20-G(1)(ii)", "title": "Sale deed analysis coordination", "timeline": "Week 19-20", "deliverable": "Sale deed database", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_100", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part B: Schedule & Deliverables", "slNo": 6, "clauseRef": "20-F(5)", "title": "Claims invitation and processing", "timeline": "Week 19-20", "deliverable": "Claims database", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_101", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part B: Schedule & Deliverables", "slNo": 7, "clauseRef": "20-G(1)", "title": "Market value determination", "timeline": "Week 19-20", "deliverable": "Value determination report", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_102", "lc": "LC-352", "section": "Section 20F-20G", "part": "Part B: Schedule & Deliverables", "slNo": 8, "clauseRef": "20-F(6)", "title": "Arbitration process facilitation (if required)", "timeline": "Week 19-20", "deliverable": "Arbitration setup", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_103", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.3.1", "title": "Liaise with Railway authorities and the Competent Authority to ensure timely determination and deposition of compensation amounts as per Section 20H(1)", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_104", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.3.1", "title": "Verify that the compensation amount is deposited into a nationalized bank account opened specifically for land acquisition, as mandated by Rule 4(2) of the \"Land Acquisition (Special Railways Projects) Rules, 2016\"", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_105", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.3.1", "title": "Ensure compliance with Railway Board's circulars: Letter No. 2018/W-I/Genl./Land Acquisition dated 05.02.2020; Letter No. 2023/ACII/9/2/e 342205 dated 27.02.2023", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_106", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 4, "clauseRef": "3.3.1", "title": "Monitor that the account is jointly operated by the Competent Authority and the Railway-nominated Accounts Officer", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_107", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 5, "clauseRef": "3.3.2", "title": "Facilitate the disbursal of compensation to rightful landowners/persons entitled under Section 20H(2)", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_108", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 6, "clauseRef": "3.3.2", "title": "Provide technical and legal support to the Competent Authority in evaluating and verifying claims", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_109", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 7, "clauseRef": "3.3.3", "title": "Assist the Competent Authority in assessing multiple claims for the same land", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_110", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 8, "clauseRef": "3.3.3", "title": "Maintain documentation and prepare case files for disputes to be referred to the Principal Civil Court as per statutory requirements", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_111", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 9, "clauseRef": "3.3.4", "title": "Track arbitration awards where compensation is enhanced beyond the Competent Authority's original amount", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_112", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 10, "clauseRef": "3.3.4", "title": "Calculate and monitor interest liabilities at 9% per annum on excess amounts as per Section 20H(4), from date of possession till date of deposit", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_113", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 11, "clauseRef": "3.3.4", "title": "Advise Railways on timelines to avoid accrual of interest due to delays in compensation payment", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_114", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 12, "clauseRef": "3.3.5", "title": "Monitor ongoing court cases related to enhancement of compensation as per Railway Board Letter No. 2021/W-1/377/SR/7 dated 06.02.2023", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_115", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 13, "clauseRef": "3.3.5", "title": "Assist in preparation of legal briefs, payment documents, and ensure timely deposition of enhanced amounts in courts", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_116", "lc": "LC-352", "section": "Section 20H", "part": "Part A: Scope of Work", "slNo": 14, "clauseRef": "3.3.5", "title": "Support Railways in evaluating merit for appeal in higher courts and provide necessary documentation", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_117", "lc": "LC-352", "section": "Section 20H", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-H(1)", "title": "Central Government deposit facilitation", "timeline": "Week 21", "deliverable": "Deposit completion", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_118", "lc": "LC-352", "section": "Section 20H", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-H(2)", "title": "Competent authority payment coordination", "timeline": "Week 21", "deliverable": "Payment processing", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_119", "lc": "LC-352", "section": "Section 20H", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "20-H(3)", "title": "Multiple claimant resolution", "timeline": "Week 21", "deliverable": "Claimant determination", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_120", "lc": "LC-352", "section": "Section 20I", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.3.6", "title": "Assist the Competent Authority in issuing and serving notice for possession post-compensation deposition", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_121", "lc": "LC-352", "section": "Section 20I", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.3.6", "title": "Support in organizing and recording possession handover within 60 days of notice", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_122", "lc": "LC-352", "section": "Section 20I", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-I(1)", "title": "Land vesting verification", "timeline": "Week 22", "deliverable": "Vesting confirmation", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_123", "lc": "LC-352", "section": "Section 20I", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-I(1)", "title": "Compensation deposit verification", "timeline": "Week 22", "deliverable": "Deposit confirmation", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_124", "lc": "LC-352", "section": "Section 20I", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "20-I(1)", "title": "Written notice service coordination", "timeline": "Week 23-24", "deliverable": "Notice service records", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_125", "lc": "LC-352", "section": "Section 20I", "part": "Part B: Schedule & Deliverables", "slNo": 4, "clauseRef": "20-I(1)", "title": "60-day surrender period initiation", "timeline": "Week 24", "deliverable": "Timeline monitoring", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_126", "lc": "LC-352", "section": "Section 20I", "part": "Part B: Schedule & Deliverables", "slNo": 5, "clauseRef": "20-I(2)", "title": "Voluntary compliance monitoring", "timeline": "Week 23-24", "deliverable": "Compliance tracking", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_127", "lc": "LC-352", "section": "Section 20I", "part": "Part B: Schedule & Deliverables", "slNo": 6, "clauseRef": "20-I(2)", "title": "Enforcement coordination (if required)", "timeline": "Week 23-24", "deliverable": "Enforcement facilitation", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_128", "lc": "LC-352", "section": "Section 20J", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.3.7", "title": "Facilitate lawful entry of authorized personnel post-vesting of land in Central Government as per Section 20E", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_129", "lc": "LC-352", "section": "Section 20J", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.3.7", "title": "Ensure documentation and compliance with legal provisions during such operations on acquired land", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_130", "lc": "LC-352", "section": "Section 20J", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-J", "title": "Section 20-J entry coordination", "timeline": "Week 23-24", "deliverable": "Entry facilitation", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_131", "lc": "LC-352", "section": "Section 20L-Final", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.3.8", "title": "Monitor the use of acquired land to ensure it is strictly for public purposes and in line with project goals", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_132", "lc": "LC-352", "section": "Section 20L-Final", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.3.8", "title": "Maintain a 5-year tracking register to review land utilization status from the date of possession", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_133", "lc": "LC-352", "section": "Section 20L-Final", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.3.8", "title": "Prepare documentation and alerts for lands remaining unutilized for potential reversion to the Central Government", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_134", "lc": "LC-352", "section": "Section 20L-Final", "part": "Part B: Schedule & Deliverables", "slNo": 1, "clauseRef": "20-L", "title": "Section 20-L utilization monitoring setup", "timeline": "Week 24", "deliverable": "Utilization framework", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_135", "lc": "LC-352", "section": "Section 20L-Final", "part": "Part B: Schedule & Deliverables", "slNo": 2, "clauseRef": "20-M", "title": "Section 20-M benefit sharing setup", "timeline": "Week 24", "deliverable": "Benefit sharing mechanism", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_136", "lc": "LC-352", "section": "Section 20L-Final", "part": "Part B: Schedule & Deliverables", "slNo": 3, "clauseRef": "Final", "title": "Final project closure documentation", "timeline": "Week 24", "deliverable": "Closure report", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_137", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 1, "clauseRef": "3.4", "title": "Track all stages of the notification and appointment processes and report delays or deviations", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_138", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 2, "clauseRef": "3.4", "title": "Ensure consistency of project documentation with legal and regulatory frameworks under the Railway Act and the 2016 Rules", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_139", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 3, "clauseRef": "3.4", "title": "Maintain digital and physical records of all Gazette notifications, approvals, and related correspondence", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_140", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 4, "clauseRef": "3.5", "title": "Provide expert advice to the Railway Administration on procedural and legal aspects of land acquisition under the Special Railway Projects framework", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_141", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 5, "clauseRef": "3.5", "title": "Serve as liaison between Railways and State Government for smooth coordination on appointments and notifications", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_142", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 6, "clauseRef": "3.5", "title": "Ensure readiness for audit by maintaining detailed logs, checklists, and documentation for every procedural step", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_143", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 7, "clauseRef": "3.6.1", "title": "Railways (Amendment) Act, 2008: Ensure full compliance with Chapter IV-A", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_144", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 8, "clauseRef": "3.6.1", "title": "National R&R Policy, 2007: Ensure implementation as per Section 20-O", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_145", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 9, "clauseRef": "3.6.1", "title": "Arbitration and Conciliation Act, 1996: Ensure compliance as per Section 20-F(7)", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}, {"id": "la_act_146", "lc": "LC-352", "section": "Cross-Cutting Compliance", "part": "Part A: Scope of Work", "slNo": 10, "clauseRef": "3.6.1", "title": "Indian Stamp Act, 1899: Ensure valuation criteria compliance as per Section 20-G", "timeline": "", "deliverable": "", "status": "Not Started", "date": "", "evidence": "", "driveUrl": ""}],
+        parcels: [{"id": "la_prc_1", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "797", "newLpm": "2320", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Ratnala Eswara rao/ Dharmarao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_2", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "801", "newLpm": "2324", "extentAcres": 0.28, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Bammidi Manikanta /Nageswara Rao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_3", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "802", "newLpm": "2326", "extentAcres": 0.03, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Karunandihi Mahapatro/ Ramanarayana mahapatro", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_4", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "2256", "newLpm": "2328", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Bangaru Venkata Rao/ Barikayya", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_5", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "2257", "newLpm": "2330", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Bangaru Bharatamma", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_6", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1155", "newLpm": "2317", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Bangaru Lokanadham/Late Jaddayya", "trees": "Nil", "structures": "House Compound Wall", "laStatus": "20E Submitted"}, {"id": "la_prc_7", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1183", "newLpm": "2318", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Bangaru Mohana Rao/Saradhi", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_8", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1184", "newLpm": "2332", "extentAcres": 0.06, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Bangaru Rupamma/ Late Dillirao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_9", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1185", "newLpm": "2314", "extentAcres": 0.02, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Purushottam Behara/Ramachandra Behara late", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_10", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1190", "newLpm": "2313", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Laxmi Behara/Giridhar Behara", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_11", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1192", "newLpm": "2311", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Devendra Behara/Domburu Behara Late", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_12", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "518", "newLpm": "2343", "extentAcres": 0.06, "classification": "Poramboke", "landType": "GOVERNMENT", "pattadar": "Jatiya Rahadari", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_13", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "803", "newLpm": "2346", "extentAcres": 0.06, "classification": "Poramboke", "landType": "GOVERNMENT", "pattadar": "Gayalu", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_14", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "806", "newLpm": "2349", "extentAcres": 0.28, "classification": "Poramboke", "landType": "GOVERNMENT", "pattadar": "Rail margham", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_15", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1152", "newLpm": "2340", "extentAcres": 0.09, "classification": "Poramboke", "landType": "GOVERNMENT", "pattadar": "Road", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_16", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1153", "newLpm": "2338", "extentAcres": 0.04, "classification": "Poramboke", "landType": "GOVERNMENT", "pattadar": "Govt school", "trees": "Nil", "structures": "Compound wall", "laStatus": "20E Submitted"}, {"id": "la_prc_17", "lc": "LC-352", "mandal": "Sompeta", "village": "Korlam", "motherLpm": "1177", "newLpm": "2334", "extentAcres": 1.65, "classification": "Poramboke", "landType": "GOVERNMENT", "pattadar": "Cheruvu", "trees": "Nil", "structures": "Hanuman Statue", "laStatus": "20E Submitted"}, {"id": "la_prc_18", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-16B", "newLpm": "33-16B1", "extentAcres": 0.01, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Rangala Tammarao Mukundulu", "trees": "Teak – 02", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_19", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-17B", "newLpm": "33-17B1", "extentAcres": 0.01, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Rangala Tatayya Polayya", "trees": "Teak – 02", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_20", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-18B", "newLpm": "33-18B", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Battini Vallabharao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_21", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-19", "newLpm": "33-19A", "extentAcres": 0.01, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Rangala Tammarao Mukundulu", "trees": "Coconut-2", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_22", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-23", "newLpm": "33-23A", "extentAcres": 0.02, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_23", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-24", "newLpm": "33-24", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_24", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-25", "newLpm": "33-25A", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Coconut-2", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_25", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-36B", "newLpm": "33-36B1", "extentAcres": 0.02, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Coconut -2, Teak- 3", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_26", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-37", "newLpm": "33-37A", "extentAcres": 0.05, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Teak – 03", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_27", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-39", "newLpm": "33-39A", "extentAcres": 0.01, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_28", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-40", "newLpm": "33-40A", "extentAcres": 0.04, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Coconut-2, Teak -3", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_29", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-41B", "newLpm": "33-41B2", "extentAcres": 0.07, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Teak-3", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_30", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-41B", "newLpm": "33-41B4", "extentAcres": 0.01, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_31", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-42B", "newLpm": "33-42B2", "extentAcres": 0.06, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Erothu Gopamma W/o Jaggarao", "trees": "Coconut 3,Teak- 3", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_32", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-43", "newLpm": "33-43", "extentAcres": 0.05, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Coconut - 4,Teak-2", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_33", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-44B", "newLpm": "33-44B1", "extentAcres": 0.12, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Coconut- 7,Teak - 3", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_34", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-47B", "newLpm": "33-47B", "extentAcres": 0.01, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Palavalasa Jayapradha W/o Prabhakara Rao", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_35", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "34-15", "newLpm": "34-15B", "extentAcres": 0.17, "classification": "Manavari", "landType": "PRIVATE", "pattadar": "Rabuddi Buchhayya Narayana", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_36", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "34-16", "newLpm": "34-16A", "extentAcres": 0.05, "classification": "Dry", "landType": "PRIVATE", "pattadar": "Karunanidhi Mahapatro W/o Ramanarayana mahapatro", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}, {"id": "la_prc_37", "lc": "LC-352", "mandal": "Sompeta", "village": "Palavalasa", "motherLpm": "33-1A", "newLpm": "33-1A1", "extentAcres": 0.42, "classification": "Poramboke", "landType": "GOVERNMENT", "pattadar": "NH 16 ROAD", "trees": "Nil", "structures": "Nil", "laStatus": "20E Submitted"}]
+      };
 
       const bills = [
         { id: 'bil_1', lc: 'LC-364', billNo: 'MOB-ADV-01', billType: 'Mobilisation Advance', billDate: '2024-06-15', baseAmount: 21325000, pvcAmount: 0, grossAmount: 21325000, recoveries: { sd: 0, it: 426500, igst: 0, sgst: 0, royalty: 0, labourCess: 0, advances: 0 }, netPayable: 20898500, amountReceived: 20898500, receivedDate: '2024-07-04', turnaroundDays: 19, pdfName: 'LC364_MobAdv_01.pdf', pdfUrl: '', driveUrl: '', remarks: '5% Mobilisation Advance against BG' },
@@ -654,11 +671,7 @@
         letters: letters.filter(x => x.lc === 'LC-352'),
         drawings: drawings.filter(x => x.lc === 'LC-352'),
         claims: claims.filter(x => x.lc === 'LC-352'),
-        mprs: {
-          selectedMonth: '2026-11',
-          draftMprs: draftMprs.filter(x => x.lc === 'LC-352'),
-          submittedMprs: submittedMprs.filter(x => x.lc === 'LC-352')
-        },
+        landAcquisition,
         bills: bills.filter(x => x.lc === 'LC-352'),
         hindrances: hindrances.filter(x => x.lc === 'LC-352'),
         auditLog: []
@@ -684,7 +697,15 @@
       letterCatFilter: 'ALL',
       quickDraftLc: '',
       quickDraftDate: TODAY_ISO,
-      serverRevision: null
+      laSubView: 'activities',
+      laSectionFilter: 'ALL',
+      laPartFilter: 'ALL',
+      laStatusFilter: 'ALL',
+      laParcelTypeFilter: 'ALL',
+      laVillageFilter: 'ALL',
+      serverRevision: null,
+      syncConflict: false,
+      cloudSnapshot: null
     };
 
     function loadState() {
@@ -695,6 +716,9 @@
           if (parsed && parsed.projects && parsed.projects.length) {
             if (!parsed.settings.appsScriptUrl) parsed.settings.appsScriptUrl = 'https://script.google.com/macros/s/AKfycbyr1bWIC0JHFQbPaje5EePetPXxxvjNVRqmZp515fnS9iW314EBp3d6H2pM7uxWtnagIQ/exec';
             if (!parsed.settings.driveFolderId) parsed.settings.driveFolderId = '1dk3arBUjrEiAv0YQCus9OI0D1IrTvoOg';
+            if (!parsed.landAcquisition || !Array.isArray(parsed.landAcquisition.activities)) {
+              parsed.landAcquisition = buildSeedData().landAcquisition;
+            }
             return parsed;
           }
         }
@@ -757,6 +781,9 @@
         if (typeof data.revision === 'number') session.serverRevision = data.revision;
         if (data && data.snapshot && data.snapshot.projects) {
           state = data.snapshot;
+          if (!state.landAcquisition || !Array.isArray(state.landAcquisition.activities) || state.landAcquisition.activities.length === 0) {
+            state.landAcquisition = buildSeedData().landAcquisition;
+          }
           state.settings.lastSyncAt = new Date().toISOString();
           state.settings.syncMode = 'cloud';
           saveState(true);
@@ -787,11 +814,16 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const resJson = await res.json().catch(() => ({ ok: true }));
         if (resJson && resJson.conflict) {
+          session.syncConflict = true;
+          if (typeof resJson.serverRevision === 'number') session.serverRevision = resJson.serverRevision;
+          if (resJson.snapshot) session.cloudSnapshot = resJson.snapshot;
           updateSyncBadge('error', 'Sync Conflict');
-          showToast('Newer data exists on Google Sheets. Click Local/Cloud badge to pull latest before pushing.', 'warning');
+          showToast('Sync Conflict detected. Click the red Sync Conflict badge to resolve.', 'warning');
           return;
         }
         if (resJson && resJson.ok === false) throw new Error(resJson.error || 'Sheet write failed');
+        session.syncConflict = false;
+        session.cloudSnapshot = null;
         if (typeof resJson.revision === 'number') session.serverRevision = resJson.revision;
         state.settings.lastSyncAt = new Date().toISOString();
         updateSyncBadge('cloud', 'Cloud Synced');
@@ -802,15 +834,77 @@
       }
     }
 
-    function manualCloudSync() {
+    async function manualCloudSync() {
       if (!state.settings.appsScriptUrl) {
         showToast('Apps Script URL not configured (HO Settings). Running in Local Mode.', 'info');
+        return;
+      }
+      if (session.syncConflict) {
+        openSyncConflictModal();
         return;
       }
       pullFromCloud(false);
     }
 
-    async function uploadBinaryFile(file, lc = '') {
+    async function openSyncConflictModal() {
+      const url = (state.settings.appsScriptUrl || '').trim();
+      if (!session.cloudSnapshot && url) {
+        try {
+          const res = await fetch(url, { method: 'GET' });
+          const data = await res.json();
+          if (typeof data.revision === 'number') session.serverRevision = data.revision;
+          if (data.snapshot) session.cloudSnapshot = data.snapshot;
+        } catch (e) {}
+      }
+      const cld = session.cloudSnapshot || {};
+      const lLa = (state.landAcquisition && state.landAcquisition.activities || []).length;
+      const cLa = (cld.landAcquisition && cld.landAcquisition.activities || []).length;
+      const lPrc = (state.landAcquisition && state.landAcquisition.parcels || []).length;
+      const cPrc = (cld.landAcquisition && cld.landAcquisition.parcels || []).length;
+
+      openModal('Resolve Google Sheets Sync Conflict', `
+        <div class="space-y-4 text-xs">
+          <p class="text-slate-600">Your local browser data and Google Sheets backup have different revisions. Choose which version to keep:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl border-2 border-sky-200 bg-sky-50/50 space-y-1">
+              <div class="font-bold text-sky-900 text-sm">This Browser (Local)</div>
+              <div>Projects: <b>${state.projects.length}</b> &middot; Letters: <b>${state.letters.length}</b></div>
+              <div>LA Items: <b>${lLa}</b> &middot; Parcels: <b>${lPrc}</b> &middot; Bills: <b>${state.bills.length}</b></div>
+            </div>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+              <div class="font-bold text-slate-900 text-sm">Google Sheets (Cloud Rev #${session.serverRevision ?? '?'})</div>
+              <div>Projects: <b>${(cld.projects || []).length}</b> &middot; Letters: <b>${(cld.letters || []).length}</b></div>
+              <div>LA Items: <b>${cLa}</b> &middot; Parcels: <b>${cPrc}</b> &middot; Bills: <b>${(cld.bills || []).length}</b></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2 pt-2">
+            <button type="button" onclick="resolveConflictPull()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-semibold">Pull Cloud (Preserves LA if missing)</button>
+            <button type="button" onclick="resolveConflictForcePush()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold">Keep Local &amp; Push to Cloud</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function resolveConflictPull() {
+      closeModal();
+      session.syncConflict = false;
+      await pullFromCloud(false);
+    }
+
+    async function resolveConflictForcePush() {
+      closeModal();
+      const url = (state.settings.appsScriptUrl || '').trim();
+      if (!url) return;
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (typeof data.revision === 'number') session.serverRevision = data.revision;
+      } catch (e) {}
+      session.syncConflict = false;
+      await pushToCloud(false);
+    }
+
+    async function uploadBinaryFile(file, lc = '', subFolder = '') {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = async () => {
@@ -826,6 +920,7 @@
                   action: 'uploadFile',
                   folderId: state.settings.driveFolderId,
                   lc: lc || '',
+                  subFolder: subFolder || '',
                   fileName: file.name,
                   mimeType: file.type || 'application/pdf',
                   base64
@@ -833,7 +928,8 @@
               });
               const json = await res.json();
               if (json && json.url) {
-                showToast(`Uploaded "${file.name}" to Shared Google Drive.`, 'success');
+                const pathLabel = [lc, subFolder].filter(Boolean).join(' / ');
+                showToast(`Uploaded "${file.name}" to Drive${pathLabel ? ' (' + pathLabel + ')' : ''}.`, 'success');
                 resolve({ name: file.name, type: file.type, dataUrl: '', driveUrl: json.url });
                 return;
               }
@@ -966,7 +1062,7 @@
           { id: 'Design & Drawings', label: 'Design & Drawings', icon: 'compass' },
           { id: 'Agreements', label: 'Agreements', icon: 'file-check-2' },
           { id: 'Claims 31(1)', label: 'Claims 31(1)', icon: 'alert-circle' },
-          { id: 'MPR Tracker', label: 'MPR Tracker', icon: 'file-spreadsheet' },
+          { id: 'Land Acquisition', label: 'Land Acquisition', icon: 'landmark' },
           { id: 'Bill Copies', label: 'Bill Copies', icon: 'indian-rupee' },
           { id: 'Hindrance & EOT', label: 'Hindrance & EOT', icon: 'clock-alert' },
           { id: 'HO Settings', label: 'HO Settings', icon: 'settings' }
@@ -977,7 +1073,7 @@
         { id: 'Design & Drawings', label: 'Design & Drawings', icon: 'compass' },
         { id: 'Agreements', label: 'Agreements', icon: 'file-check-2' },
         { id: 'Claims 31(1)', label: 'Claims 31(1)', icon: 'alert-circle' },
-        { id: 'MPR Tracker', label: 'MPR Tracker', icon: 'file-spreadsheet' },
+        { id: 'Land Acquisition', label: 'Land Acquisition', icon: 'landmark' },
         { id: 'Hindrance & EOT', label: 'Hindrance & EOT', icon: 'clock-alert' }
       ];
     }
@@ -1037,7 +1133,7 @@
         case 'Design & Drawings': main.innerHTML = renderDrawingsTab(); break;
         case 'Agreements': main.innerHTML = renderAgreementsTab(); break;
         case 'Claims 31(1)': main.innerHTML = renderClaimsTab(); break;
-        case 'MPR Tracker': main.innerHTML = renderMprTab(); break;
+        case 'Land Acquisition': main.innerHTML = renderLandAcquisitionTab(); break;
         case 'Bill Copies': main.innerHTML = renderBillsTab(); break;
         case 'Hindrance & EOT': main.innerHTML = renderHindranceTab(); break;
         case 'HO Settings': main.innerHTML = renderSettingsTab(); break;
@@ -1103,6 +1199,32 @@
       return alerts.sort((a, b) => a.rem - b.rem);
     }
 
+    function addOneYearIso(iso) {
+      if (!iso || iso.length !== 10) return '';
+      const d = new Date(iso + 'T00:00:00');
+      d.setFullYear(d.getFullYear() + 1);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getLaDeadlineAlerts() {
+      const la = getLaData();
+      const alerts = [];
+      getVisibleProjects().forEach(p => {
+        const m = (la.meta && la.meta[p.lc]) || {};
+        if (m.gazette20ADate && !m.gazette20EDate) {
+          const due = addOneYearIso(m.gazette20ADate);
+          const rem = daysBetween(TODAY_ISO, due);
+          alerts.push({ lc: p.lc, rule: 'Sec 20E Declaration (1-Yr from 20A)', ref: m.gazette20A || m.gazette20ADate, due, rem });
+        }
+        if (m.gazette20EDate) {
+          const due = addOneYearIso(m.gazette20EDate);
+          const rem = daysBetween(TODAY_ISO, due);
+          alerts.push({ lc: p.lc, rule: 'Sec 20F Award (1-Yr from 20E)', ref: m.gazette20EDate, due, rem });
+        }
+      });
+      return alerts.sort((a, b) => a.rem - b.rem);
+    }
+
     // =========================================================================
     // 8. OVERVIEW TAB (HO ONLY)
     // =========================================================================
@@ -1127,9 +1249,21 @@
       const totalReceived = visBills.reduce((s, b) => s + (Number(b.amountReceived) || 0), 0);
       const billedPct = totalContract > 0 ? ((totalBilled / totalContract) * 100).toFixed(1) : '0.0';
 
-      const mprMonth = state.mprs.selectedMonth || '2026-11';
-      const submittedMprLcs = new Set(state.mprs.submittedMprs.filter(m => m.month === mprMonth && visLcSet.has(m.lc)).map(m => m.lc));
+      const laActs = (state.landAcquisition && state.landAcquisition.activities || []).filter(a => visLcSet.has(a.lc));
+      const laDone = laActs.filter(a => a.status === 'Completed').length;
+      const laPct = laActs.length ? Math.round((laDone / laActs.length) * 100) : 0;
+      const laParcels = (state.landAcquisition && state.landAcquisition.parcels || []).filter(p => visLcSet.has(p.lc));
+      const laAcres = laParcels.reduce((s, p) => s + (Number(p.extentAcres) || 0), 0).toFixed(2);
       const bgAlerts = getExpiryAlerts();
+      const ovQdLc = (session.quickDraftLc && visProjects.some(p => p.lc === session.quickDraftLc))
+        ? session.quickDraftLc
+        : (session.globalLc !== 'ALL' && visProjects.some(p => p.lc === session.globalLc) ? session.globalLc : (visProjects[0] ? visProjects[0].lc : ''));
+      session.quickDraftLc = ovQdLc;
+      const ovQdDate = session.quickDraftDate || TODAY_ISO;
+      const ovQdCfg = state.settings.lcNumbering[ovQdLc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
+      const ovQdNextRef = ovQdLc ? previewOutRefNo(ovQdLc, ovQdCfg.pattern, ovQdCfg.seq, 'GEN', ovQdDate) : '—';
+      const ovQdProj = state.projects.find(p => p.lc === ovQdLc);
+      const ovQdDocUrl = safeUrl(ovQdProj ? ovQdProj.draftDocUrl : '');
 
       return `
         <div class="space-y-6">
@@ -1171,13 +1305,13 @@
               <div class="mt-1 text-[11px] text-emerald-700">Received: ${formatINRCrore(totalReceived)}</div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div onclick="switchTab('Land Acquisition')" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm cursor-pointer hover:border-sky-300 transition">
               <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>MPRs Submitted (${esc(mprMonth)})</span>
-                <i data-lucide="file-check" class="w-4 h-4 text-pink-600"></i>
+                <span>Land Acquisition (20A–20L)</span>
+                <i data-lucide="landmark" class="w-4 h-4 text-pink-600"></i>
               </div>
-              <div class="mt-2 text-xl font-bold text-slate-900">${submittedMprLcs.size} / ${visProjects.length}</div>
-              <div class="mt-1 text-[11px] text-slate-600">${state.mprs.draftMprs.filter(d => d.status !== 'Approved').length} Site Drafts in Review</div>
+              <div class="mt-2 text-xl font-bold text-slate-900">${laDone} / ${laActs.length} <span class="text-xs font-semibold text-sky-600">(${laPct}%)</span></div>
+              <div class="mt-1 text-[11px] text-slate-600">${laAcres} Acres &middot; ${laParcels.length} Parcels</div>
             </div>
           </div>
 
@@ -1190,9 +1324,36 @@
                   <h2 class="font-bold text-slate-900 text-sm">Draft Letters Review Queue</h2>
                   <p class="text-[11px] text-slate-500">Site Engineer submissions awaiting HO approval &amp; OUT numbering</p>
                 </div>
-                <button type="button" onclick="openLetterComposerModal(null, 'DRAFT')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Write / Upload Draft
+                <button type="button" onclick="openReserveQuickDraftModal()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Draft / Reserve Letter
                 </button>
+              </div>
+              <!-- Quick Draft Bar: 1. Date | 2. Next Letter No. | 3. LC Word / Doc File -->
+              <div class="px-4 py-3 bg-sky-50/70 border-b border-sky-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end text-xs">
+                <div class="sm:col-span-3">
+                  <label class="block font-bold text-slate-700 mb-1">1. Date</label>
+                  <input type="date" value="${esc(ovQdDate)}" onchange="session.quickDraftDate=this.value; renderApp();" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-sky-500" />
+                </div>
+                <div class="sm:col-span-5">
+                  <label class="block font-bold text-slate-700 mb-1">2. Next Letter No. (${esc(ovQdLc)})</label>
+                  <div class="flex items-center gap-1">
+                    <div class="flex-1 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-bold text-sky-900 truncate select-all" title="${esc(ovQdNextRef)}">${esc(ovQdNextRef)}</div>
+                    <button type="button" onclick="copyQuickDraftHeader()" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold shrink-0" title="Copy Letter No. &amp; Date"><i data-lucide="copy" class="w-3.5 h-3.5 text-sky-600"></i></button>
+                    <button type="button" onclick="openReserveQuickDraftModal()" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0" title="Reserve Letter No."><i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i></button>
+                  </div>
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block font-bold text-slate-700 mb-1">3. LC Word / Doc File</label>
+                  ${ovQdDocUrl ? `
+                    <a href="${esc(ovQdDocUrl)}" target="_blank" rel="noopener" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center justify-center gap-1 transition">
+                      <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-400"></i> Open ${esc(ovQdLc)} Doc <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </a>
+                  ` : `
+                    <button type="button" onclick="openSetLcDocLinkModal('${esc(ovQdLc)}')" class="w-full px-2.5 py-1.5 rounded-lg border border-dashed border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold inline-flex items-center justify-center gap-1 transition">
+                      <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-amber-600"></i> Link ${esc(ovQdLc)} Doc
+                    </button>
+                  `}
+                </div>
               </div>
               <div class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
                 ${draftLetters.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500">No pending DRAFT letters.</div>` : draftLetters.map(l => `
@@ -1215,7 +1376,7 @@
                     </div>
                     <div class="flex items-center gap-2 pt-1">
                       <button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1">
-                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> View Draft PDF
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Letterhead
                       </button>
                       <button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1">
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Review / Approve
@@ -1246,6 +1407,32 @@
                       <span class="px-2 py-0.5 rounded-full border font-semibold ${st.cls}">${esc(st.label)}</span>
                     </div>`;
                   }).join('')}
+                </div>
+              </div>
+
+              <!-- Statutory LA Deadlines (1-Year Lapse Rule) -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+                  <h2 class="font-bold text-slate-900 text-sm">Statutory LA Deadlines (1-Year Lapse Rule)</h2>
+                  <button type="button" onclick="switchTab('Land Acquisition')" class="text-xs font-semibold text-sky-600 hover:underline">Open LA &rarr;</button>
+                </div>
+                <div class="divide-y divide-slate-100 max-h-36 overflow-y-auto">
+                  ${(() => {
+                    const laAlerts = getLaDeadlineAlerts();
+                    if (!laAlerts.length) return '<div class="p-4 text-xs text-slate-500">No 20A/20E statutory dates configured.</div>';
+                    return laAlerts.map(a => `
+                      <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                          <span class="font-bold text-slate-900">${esc(a.lc)}</span>
+                          <span class="mx-1 text-slate-400">&middot;</span>
+                          <span class="font-medium text-slate-700">${esc(a.rule)}</span>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 rounded-full border font-semibold ${a.rem < 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : (a.rem <= 60 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-sky-50 text-sky-700 border-sky-200')}">
+                          ${a.rem < 0 ? `Lapsed ${Math.abs(a.rem)}d ago` : `${a.rem}d left`} (${formatDateIn(a.due)})
+                        </span>
+                      </div>
+                    `).join('');
+                  })()}
                 </div>
               </div>
 
@@ -1541,7 +1728,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
-                  ${filtered.length === 0 ? `<tr><td colspan="10" class="p-8 text-center text-xs text-slate-500">No correspondence matches the active filters.</td></tr>` : filtered.map(l => {
+                  ${filtered.length === 0 ? `<tr><td colspan="11" class="p-8 text-center text-xs text-slate-500">No correspondence matches the active filters.</td></tr>` : filtered.map(l => {
                     const dirBadge = l.direction === 'IN'
                       ? 'bg-sky-100 text-sky-800'
                       : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800');
@@ -1574,7 +1761,7 @@
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
                           <div class="inline-flex flex-wrap items-center justify-end gap-1">
                             ${(l.replyToId || state.letters.some(x => x.replyToId === l.id)) ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3 h-3"></i> Thread</button>` : ''}
-                            ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3 h-3"></i> A4 PDF</button>` : ''}
+                            ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3 h-3"></i> Print</button>` : ''}
                             ${l.direction === 'IN' ? `<button type="button" onclick="openInLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
                             ${l.direction === 'DRAFT' ? `<button type="button" onclick="openEditDraftDocModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
                             ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Approve</button>` : ''}
@@ -1767,98 +1954,373 @@
     }
 
     // =========================================================================
-    // 13. MPR TRACKER (NO CHARTS, NO PHYSICAL/FINANCIAL %)
+    // 13. LAND ACQUISITION TRACKER (SECTIONS 20A-20L & 20E LAND SCHEDULES)
     // =========================================================================
-    function renderMprTab() {
-      const mMonth = state.mprs.selectedMonth || '2026-11';
-      const drafts = state.mprs.draftMprs.filter(d => d.month === mMonth && matchesSearchAndLc(d.lc, [d.lc, d.title, d.fileName, d.submittedBy, d.status]));
-      const submitted = state.mprs.submittedMprs.filter(s => s.month === mMonth && matchesSearchAndLc(s.lc, [s.lc, s.title, s.coverLetterRef, s.trackingNo]));
+    function getLaData() {
+      if (!state.landAcquisition) state.landAcquisition = { meta: {}, activities: [], parcels: [] };
+      return state.landAcquisition;
+    }
+
+    function laStatusBadgeClass(status) {
+      switch (status) {
+        case 'Completed': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'In Progress': return 'bg-sky-50 text-sky-700 border-sky-200';
+        case 'Delayed': return 'bg-rose-50 text-rose-700 border-rose-200';
+        case 'On Hold': return 'bg-amber-50 text-amber-800 border-amber-200';
+        case 'Not Applicable': return 'bg-slate-100 text-slate-500 border-slate-200';
+        default: return 'bg-slate-50 text-slate-700 border-slate-200';
+      }
+    }
+
+    function renderLandAcquisitionTab() {
+      const la = getLaData();
+      const visProjects = getVisibleProjects();
+      const visLcSet = new Set(visProjects.map(p => p.lc));
+
+      const lcActivities = (la.activities || []).filter(a => visLcSet.has(a.lc));
+      const lcParcels = (la.parcels || []).filter(p => visLcSet.has(p.lc));
+
+      const totalActs = lcActivities.length;
+      const doneActs = lcActivities.filter(a => a.status === 'Completed').length;
+      const inProgActs = lcActivities.filter(a => a.status === 'In Progress').length;
+      const pctDone = totalActs ? ((doneActs / totalActs) * 100).toFixed(1) : '0.0';
+
+      const totalAcres = lcParcels.reduce((s, p) => s + (Number(p.extentAcres) || 0), 0);
+      const govtAcres = lcParcels.filter(p => p.landType === 'GOVERNMENT').reduce((s, p) => s + (Number(p.extentAcres) || 0), 0);
+      const pvtAcres = lcParcels.filter(p => p.landType === 'PRIVATE').reduce((s, p) => s + (Number(p.extentAcres) || 0), 0);
+
+      const activeLcKey = session.globalLc !== 'ALL' ? session.globalLc : (visProjects[0] ? visProjects[0].lc : 'LC-352');
+      const meta = (la.meta && la.meta[activeLcKey]) || {};
+
+      // Section-wise summary
+      const sectionCards = LA_SECTIONS.map(sec => {
+        const items = lcActivities.filter(a => a.section === sec);
+        const done = items.filter(a => a.status === 'Completed').length;
+        const prog = items.filter(a => a.status === 'In Progress').length;
+        const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+        const active = session.laSectionFilter === sec;
+        return `
+          <button type="button" onclick="session.laSectionFilter = (session.laSectionFilter === '${esc(sec)}' ? 'ALL' : '${esc(sec)}'); renderApp();"
+            class="text-left p-3 rounded-xl border transition ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-900'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold truncate">${esc(sec)}</span>
+              <span class="text-[11px] font-bold ${active ? 'text-sky-300' : 'text-sky-700'}">${done}/${items.length}</span>
+            </div>
+            <div class="mt-2 h-1.5 w-full rounded-full ${active ? 'bg-slate-700' : 'bg-slate-100'} overflow-hidden">
+              <div class="h-full rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-sky-500'}" style="width:${pct}%"></div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[10px] ${active ? 'text-slate-300' : 'text-slate-500'}">
+              <span>${pct}% Done</span>
+              ${prog > 0 ? `<span class="${active ? 'text-amber-300' : 'text-sky-600'} font-semibold">${prog} In Prog.</span>` : '<span></span>'}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Filtered Activities
+      const filteredActs = lcActivities.filter(a => {
+        if (session.laSectionFilter !== 'ALL' && a.section !== session.laSectionFilter) return false;
+        if (session.laPartFilter !== 'ALL' && a.part !== session.laPartFilter) return false;
+        if (session.laStatusFilter !== 'ALL' && a.status !== session.laStatusFilter) return false;
+        return matchesSearchAndLc(a.lc, [a.lc, a.section, a.clauseRef, a.title, a.deliverable, a.evidence, a.status]);
+      });
+
+      // Village Abstract for Parcels
+      const villageMap = {};
+      lcParcels.forEach(p => {
+        const v = p.village || 'Unknown';
+        if (!villageMap[v]) villageMap[v] = { village: v, mandal: p.mandal || '', govt: 0, wet: 0, dry: 0, manavari: 0, total: 0, count: 0 };
+        const ext = Number(p.extentAcres) || 0;
+        villageMap[v].total += ext;
+        villageMap[v].count += 1;
+        if (p.landType === 'GOVERNMENT') villageMap[v].govt += ext;
+        else {
+          const cls = (p.classification || '').toLowerCase();
+          if (cls.includes('wet')) villageMap[v].wet += ext;
+          else if (cls.includes('manavari')) villageMap[v].manavari += ext;
+          else villageMap[v].dry += ext;
+        }
+      });
+      const villageRows = Object.values(villageMap);
+      const uniqueVillages = Object.keys(villageMap);
+
+      const filteredParcels = lcParcels.filter(p => {
+        if (session.laParcelTypeFilter !== 'ALL' && p.landType !== session.laParcelTypeFilter) return false;
+        if (session.laVillageFilter !== 'ALL' && p.village !== session.laVillageFilter) return false;
+        return matchesSearchAndLc(p.lc, [p.lc, p.village, p.mandal, p.motherLpm, p.newLpm, p.pattadar, p.classification, p.trees, p.structures, p.laStatus]);
+      });
 
       return `
         <div class="space-y-5">
-          <!-- Month Selector & Upload -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <label class="text-xs font-bold text-slate-700 uppercase">MPR Month:</label>
-              <input type="month" value="${esc(mMonth)}" onchange="state.mprs.selectedMonth=this.value; saveState(); renderApp();" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none" />
+          <!-- KPI & Project LA Header Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>LA Statutory Compliance</span>
+                <i data-lucide="check-square" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="mt-2 text-xl font-bold text-slate-900">${doneActs} / ${totalActs} <span class="text-xs font-semibold text-sky-600">(${pctDone}%)</span></div>
+              <div class="mt-1 text-[11px] text-slate-600">${inProgActs} In Progress &middot; Sections 20A–20L</div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Total Land Proposed</span>
+                <i data-lucide="map" class="w-4 h-4 text-sky-600"></i>
+              </div>
+              <div class="mt-2 text-xl font-bold text-slate-900">${totalAcres.toFixed(2)} Acres</div>
+              <div class="mt-1 text-[11px] text-slate-600">Govt: <b>${govtAcres.toFixed(2)} Ac</b> &middot; Private: <b>${pvtAcres.toFixed(2)} Ac</b> (${lcParcels.length} LPMs)</div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                <span>Current Statutory Stage</span>
+                <i data-lucide="landmark" class="w-4 h-4 text-pink-600"></i>
+              </div>
+              <div class="mt-2 text-sm font-bold text-slate-900">${esc(meta.currentStage || 'Section 20E (Declaration)')}</div>
+              <div class="mt-1 text-[11px] text-slate-600">20A Gazette: <b>${esc(meta.gazette20A || '—')}</b></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+              <div class="text-xs font-semibold text-slate-500">Jurisdiction &amp; Contract</div>
+              <div class="mt-1 text-xs font-bold text-slate-900">${esc(meta.villages || '—')} (${esc(meta.mandal || '—')})</div>
+              <div class="mt-1 text-[11px] text-slate-500 truncate">${esc(meta.district || '')} Dist. &middot; Ref: ${esc(meta.contractRef || '—')}</div>
+              ${isHO() ? `<button type="button" onclick="openEditLaMetaModal('${esc(activeLcKey)}')" class="mt-2 self-start text-[11px] font-semibold text-sky-600 hover:underline">Edit LA Metadata</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Sub-View Switcher & Action Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="session.laSubView='activities'; renderApp();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${session.laSubView === 'activities' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                <i data-lucide="list-checks" class="w-4 h-4"></i> 1. Statutory Stage Tracker (20A–20L)
+              </button>
+              <button type="button" onclick="session.laSubView='parcels'; renderApp();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 ${session.laSubView === 'parcels' ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                <i data-lucide="table-2" class="w-4 h-4"></i> 2. 20E Land Schedules &amp; Parcels (${lcParcels.length})
+              </button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openUploadDraftMprModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                <i data-lucide="upload" class="w-4 h-4"></i> Upload Draft MPR (.doc/.docx/.pdf)
-              </button>
-              ${isHO() ? `
-                <button type="button" onclick="openUploadSubmittedMprModal()" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5">
-                  <i data-lucide="file-check" class="w-4 h-4 text-emerald-700"></i> Upload Past / Submitted MPR
+              ${(lcActivities.length === 0 && lcParcels.length === 0) ? `
+                <button type="button" onclick="loadSeedLaFor352()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="database" class="w-4 h-4"></i> Load LC-352 LA Data (146 Items / 37 Parcels)
+                </button>
+              ` : ''}
+              ${session.laSubView === 'activities' && isHO() ? `
+                <label class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i> Import LA Excel (.xlsx)
+                  <input type="file" accept=".xlsx,.xls" onchange="importLaExcel(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="openAddLaActivityModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Add LA Activity
+                </button>
+              ` : ''}
+              ${session.laSubView === 'parcels' ? `
+                <button type="button" onclick="print20eScheduleA4()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="printer" class="w-4 h-4"></i> Print 20E Schedule
+                </button>
+                <button type="button" onclick="export20eExcel()" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-700"></i> Export 20E Excel
+                </button>
+                <button type="button" onclick="openAddLaParcelModal()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Add Land Parcel
                 </button>
               ` : ''}
             </div>
           </div>
 
-          <!-- Section 1: Draft MPRs Submitted by Site (HO Review Queue) -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <h2 class="font-bold text-slate-900 text-sm">1. Draft MPRs Submitted by Site (HO Review Queue)</h2>
-              <span class="text-xs font-semibold text-slate-500">${drafts.length} file(s)</span>
+          ${session.laSubView === 'activities' ? `
+            <!-- 12-Section Compliance Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              ${sectionCards}
             </div>
-            <div class="divide-y divide-slate-100">
-              ${drafts.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500">No Draft MPRs uploaded for ${esc(mMonth)}.</div>` : drafts.map(d => `
-                <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div class="space-y-1">
-                    <div class="flex items-center gap-2 text-xs">
-                      <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">${esc(d.lc)}</span>
-                      <span class="font-semibold text-slate-700">${esc(d.fileName)}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${d.status === 'Approved' ? 'bg-emerald-50 text-emerald-700' : (d.status === 'Changes Requested' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')}">${esc(d.status)}</span>
-                    </div>
-                    <p class="text-sm font-bold text-slate-900">${esc(d.title)}</p>
-                    <p class="text-xs text-slate-500">Submitted by ${esc(d.submittedBy)} on ${formatDateIn(d.submittedAt)} ${d.hoRemarks ? `&middot; <span class="text-rose-600 font-medium">HO Note: ${esc(d.hoRemarks)}</span>` : ''}</p>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    ${d.fileUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(d.fileName)}','${esc(d.fileUrl)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">View File</button>` : ''}
-                    ${isHO() && d.status !== 'Approved' ? `<button type="button" onclick="openReviewDraftMprModal('${esc(d.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Review / Approve &amp; Cover Letter</button>` : ''}
-                    ${isHO() ? `<button type="button" onclick="deleteMprItem('draftMprs','${esc(d.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
 
-          <!-- Section 2: Submitted MPR PDF Documents -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <h2 class="font-bold text-slate-900 text-sm">2. Submitted MPR PDF Documents</h2>
-              <span class="text-xs font-semibold text-slate-500">${submitted.length} document(s)</span>
+            <!-- Activity Filters -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="session.laSectionFilter=this.value; renderApp();" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="ALL">All 12 Sections</option>
+                  ${LA_SECTIONS.map(s => `<option value="${esc(s)}" ${session.laSectionFilter === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                </select>
+                <select onchange="session.laPartFilter=this.value; renderApp();" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="ALL">All Parts (A &amp; B)</option>
+                  <option value="Part A: Scope of Work" ${session.laPartFilter === 'Part A: Scope of Work' ? 'selected' : ''}>Part A: Scope of Work</option>
+                  <option value="Part B: Schedule & Deliverables" ${session.laPartFilter === 'Part B: Schedule & Deliverables' ? 'selected' : ''}>Part B: Schedule &amp; Deliverables</option>
+                </select>
+                <select onchange="session.laStatusFilter=this.value; renderApp();" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="ALL">All Statuses</option>
+                  ${LA_STATUSES.map(st => `<option value="${esc(st)}" ${session.laStatusFilter === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+                </select>
+              </div>
+              <span class="font-semibold text-slate-500">Showing ${filteredActs.length} of ${totalActs} items</span>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead>
-                  <tr class="bg-slate-50/70 text-slate-500 border-b border-slate-200">
-                    <th class="py-2.5 px-4">LC</th>
-                    <th class="py-2.5 px-3">Title</th>
-                    <th class="py-2.5 px-3">Cover Letter Ref</th>
-                    <th class="py-2.5 px-3">Speed Post Tracking</th>
-                    <th class="py-2.5 px-3">Dispatch Date</th>
-                    <th class="py-2.5 px-3 text-right">PDF / Drive</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${submitted.length === 0 ? `<tr><td colspan="6" class="p-6 text-center text-slate-500">No finalized MPR PDFs for ${esc(mMonth)}.</td></tr>` : submitted.map(s => `
-                    <tr class="hover:bg-slate-50">
-                      <td class="py-2.5 px-4 font-bold text-sky-700">${esc(s.lc)}</td>
-                      <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(s.title)}</td>
-                      <td class="py-2.5 px-3">${esc(s.coverLetterRef)}</td>
-                      <td class="py-2.5 px-3">${esc(s.trackingNo || '—')}</td>
-                      <td class="py-2.5 px-3">${formatDateIn(s.dispatchDate)}</td>
-                      <td class="py-2.5 px-3 text-right space-x-1">
-                        ${s.driveUrl ? `<a href="${esc(s.driveUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-semibold">Drive PDF</a>` : ''}
-                        ${s.pdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(s.pdfName)}','${esc(s.pdfUrl)}')" class="px-2 py-1 rounded bg-slate-100 text-slate-700 font-semibold">View PDF</button>` : `<span class="text-slate-400">${esc(s.pdfName)}</span>`}
-                        ${isHO() ? `<button type="button" onclick="deleteMprItem('submittedMprs','${esc(s.id)}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded align-middle" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>` : ''}
-                      </td>
+
+            <!-- LA Activities Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                      <th class="py-2.5 px-3">LC &amp; Section</th>
+                      <th class="py-2.5 px-3">Part / Ref</th>
+                      <th class="py-2.5 px-3">Activity / Scope of Work Item</th>
+                      <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 px-3">Date</th>
+                      <th class="py-2.5 px-3">Evidence / Remarks</th>
+                      <th class="py-2.5 px-3 text-right">Actions</th>
                     </tr>
-                  `).join('')}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${filteredActs.length === 0 ? `<tr><td colspan="7" class="p-8 text-center text-slate-500">No LA activities match the active filters.</td></tr>` : filteredActs.map(a => {
+                      const drv = safeUrl(a.driveUrl);
+                      return `
+                        <tr class="hover:bg-slate-50/80 align-top">
+                          <td class="py-2.5 px-3 whitespace-nowrap">
+                            <span class="font-bold text-sky-700">${esc(a.lc)}</span><br/>
+                            <span class="text-[11px] font-semibold text-slate-700">${esc(a.section)}</span>
+                          </td>
+                          <td class="py-2.5 px-3 whitespace-nowrap">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">${a.part.startsWith('Part A') ? 'Part A' : 'Part B'} #${a.slNo}</span><br/>
+                            <span class="text-[11px] text-slate-500">${esc(a.clauseRef || '—')}</span>
+                          </td>
+                          <td class="py-2.5 px-3 min-w-[260px] max-w-[460px]">
+                            <div class="font-medium text-slate-900">${esc(a.title)}</div>
+                            ${(a.timeline || a.deliverable) ? `<div class="mt-1 text-[11px] text-slate-500">${a.timeline ? `Timeline: <b>${esc(a.timeline)}</b>` : ''} ${a.deliverable ? `&middot; Deliverable: <b>${esc(a.deliverable)}</b>` : ''}</div>` : ''}
+                          </td>
+                          <td class="py-2.5 px-3 whitespace-nowrap">
+                            <select onchange="updateLaActivityStatus('${esc(a.id)}', this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-semibold outline-none ${laStatusBadgeClass(a.status)}">
+                              ${LA_STATUSES.map(st => `<option value="${esc(st)}" ${a.status === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+                            </select>
+                          </td>
+                          <td class="py-2.5 px-3 whitespace-nowrap text-slate-600">${formatDateIn(a.date)}</td>
+                          <td class="py-2.5 px-3 min-w-[160px] max-w-[260px] text-slate-600">
+                            ${a.evidence ? `<div>${esc(a.evidence)}</div>` : '<span class="text-slate-400">—</span>'}
+                            ${drv ? `<a href="${esc(drv)}" target="_blank" rel="noopener" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Drive PDF</a>` : ''}
+                            ${a.fileUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(a.fileName || a.evidence || a.section)}','${esc(a.fileUrl)}')" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold"><i data-lucide="eye" class="w-3 h-3"></i> View PDF</button>` : ''}
+                          </td>
+                          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="openEditLaActivityModal('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit</button>
+                            ${isHO() ? `<button type="button" onclick="deleteLaActivity('${esc(a.id)}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded align-middle" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>` : ''}
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          ` : `
+            <!-- Village-wise Abstract Summary -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase tracking-wider">Abstract of Land Proposed for Acquisition (Acres)</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="bg-slate-50/60 text-slate-500 border-b border-slate-200">
+                      <th class="py-2 px-4">Village (Mandal)</th>
+                      <th class="py-2 px-3 text-center">Parcels</th>
+                      <th class="py-2 px-3 text-right">Govt. Poramboke (Ac)</th>
+                      <th class="py-2 px-3 text-right">Private Wet (Ac)</th>
+                      <th class="py-2 px-3 text-right">Private Dry (Ac)</th>
+                      <th class="py-2 px-3 text-right">Private Manavari (Ac)</th>
+                      <th class="py-2 px-4 text-right">Total Extent (Ac)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${villageRows.map(v => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-4 font-bold text-slate-900">${esc(v.village)} <span class="text-slate-500 font-normal">(${esc(v.mandal)})</span></td>
+                        <td class="py-2 px-3 text-center font-semibold">${v.count}</td>
+                        <td class="py-2 px-3 text-right">${v.govt.toFixed(2)}</td>
+                        <td class="py-2 px-3 text-right">${v.wet.toFixed(2)}</td>
+                        <td class="py-2 px-3 text-right">${v.dry.toFixed(2)}</td>
+                        <td class="py-2 px-3 text-right">${v.manavari.toFixed(2)}</td>
+                        <td class="py-2 px-4 text-right font-bold text-sky-700">${v.total.toFixed(2)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                  <tfoot>
+                    <tr class="bg-slate-900 text-white font-bold">
+                      <td class="py-2.5 px-4">Total Acquired Land</td>
+                      <td class="py-2.5 px-3 text-center">${lcParcels.length}</td>
+                      <td class="py-2.5 px-3 text-right">${govtAcres.toFixed(2)}</td>
+                      <td class="py-2.5 px-3 text-right">${villageRows.reduce((s, v) => s + v.wet, 0).toFixed(2)}</td>
+                      <td class="py-2.5 px-3 text-right">${villageRows.reduce((s, v) => s + v.dry, 0).toFixed(2)}</td>
+                      <td class="py-2.5 px-3 text-right">${villageRows.reduce((s, v) => s + v.manavari, 0).toFixed(2)}</td>
+                      <td class="py-2.5 px-4 text-right">${totalAcres.toFixed(2)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- Parcel Filters -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="session.laVillageFilter=this.value; renderApp();" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="ALL">All Villages</option>
+                  ${uniqueVillages.map(v => `<option value="${esc(v)}" ${session.laVillageFilter === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+                </select>
+                <select onchange="session.laParcelTypeFilter=this.value; renderApp();" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                  <option value="ALL">All Land Types (Govt &amp; Private)</option>
+                  <option value="GOVERNMENT" ${session.laParcelTypeFilter === 'GOVERNMENT' ? 'selected' : ''}>GOVERNMENT</option>
+                  <option value="PRIVATE" ${session.laParcelTypeFilter === 'PRIVATE' ? 'selected' : ''}>PRIVATE</option>
+                </select>
+              </div>
+              <span class="font-semibold text-slate-500">Showing ${filteredParcels.length} parcel(s)</span>
+            </div>
+
+            <!-- 20E Land Schedules Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
+                      <th class="py-2.5 px-3">Sl.</th>
+                      <th class="py-2.5 px-3">LC &amp; Village</th>
+                      <th class="py-2.5 px-3">Mother LPM / Sy No</th>
+                      <th class="py-2.5 px-3">New LPM / Sy No</th>
+                      <th class="py-2.5 px-3 text-right">Extent (Ac)</th>
+                      <th class="py-2.5 px-3">Classification &amp; Type</th>
+                      <th class="py-2.5 px-3">Pattadar / Enjoyer</th>
+                      <th class="py-2.5 px-3">Trees &amp; Structures</th>
+                      <th class="py-2.5 px-3 text-right">Award (₹) &amp; Payment</th>
+                      <th class="py-2.5 px-3">LA Stage</th>
+                      <th class="py-2.5 px-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${filteredParcels.length === 0 ? `<tr><td colspan="10" class="p-8 text-center text-slate-500">No land parcels match the active filters.</td></tr>` : filteredParcels.map((p, idx) => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 text-slate-500 font-medium">${idx + 1}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap"><b class="text-sky-700">${esc(p.lc)}</b><br/><span class="font-semibold text-slate-800">${esc(p.village)}</span></td>
+                        <td class="py-2.5 px-3 font-semibold">${esc(p.motherLpm)}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${esc(p.newLpm)}</td>
+                        <td class="py-2.5 px-3 text-right font-bold">${(Number(p.extentAcres) || 0).toFixed(2)}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          <span class="font-semibold">${esc(p.classification)}</span><br/>
+                          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${p.landType === 'GOVERNMENT' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-800'}">${esc(p.landType)}</span>
+                        </td>
+                        <td class="py-2.5 px-3 min-w-[180px] font-medium text-slate-800">${esc(p.pattadar)}</td>
+                        <td class="py-2.5 px-3 text-[11px] text-slate-600">Trees: ${esc(p.trees || 'Nil')}<br/>Struct: ${esc(p.structures || 'Nil')}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                          <div class="font-bold text-slate-900">${p.awardAmount ? formatINR(p.awardAmount) : '—'}</div>
+                          <div class="text-[10px] ${p.paymentStatus === 'Disbursed' ? 'text-emerald-700 font-semibold' : 'text-slate-500'}">${esc(p.paymentStatus || 'Pending')}</div>
+                        </td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">${esc(p.laStatus || '20E Submitted')}</span>
+                          ${p.possessionDate ? `<div class="mt-0.5 text-[10px] text-emerald-700">Poss: ${formatDateIn(p.possessionDate)}</div>` : ''}
+                        </td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                          <button type="button" onclick="openEditLaParcelModal('${esc(p.id)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit</button>
+                          ${isHO() ? `<button type="button" onclick="deleteLaParcel('${esc(p.id)}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded align-middle" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>` : ''}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
         </div>
       `;
     }
@@ -2299,8 +2761,12 @@ function doPost(e) {
     if (body.action === 'uploadFile') {
       var folder = body.folderId ? DriveApp.getFolderById(body.folderId) : DriveApp.getRootFolder();
       if (body.lc) {
-        var subIter = folder.getFoldersByName(body.lc);
-        folder = subIter.hasNext() ? subIter.next() : folder.createFolder(body.lc);
+        var lcIter = folder.getFoldersByName(body.lc);
+        folder = lcIter.hasNext() ? lcIter.next() : folder.createFolder(body.lc);
+      }
+      if (body.subFolder) {
+        var subIter = folder.getFoldersByName(body.subFolder);
+        folder = subIter.hasNext() ? subIter.next() : folder.createFolder(body.subFolder);
       }
 
       var origName = (body.fileName || 'document.pdf').replace(/[\\\\/:*?"<>|]/g, '_');
@@ -2444,7 +2910,7 @@ function doPost(e) {
       const files = Array.from(e.target.files || []);
       const lcVal = document.getElementById(lcInputId)?.value || '';
       for (const f of files) {
-        const uploaded = await uploadBinaryFile(f, lcVal);
+        const uploaded = await uploadBinaryFile(f, lcVal, 'Letters');
         tempDraftDocEnclosures.push(uploaded);
       }
       renderDraftDocEnclosuresList();
@@ -2836,7 +3302,7 @@ function doPost(e) {
 
           <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
             <button type="button" onclick="previewComposerA4('${dir}')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold inline-flex items-center gap-1.5">
-              <i data-lucide="eye" class="w-4 h-4 text-sky-600"></i> Preview A4 Letterhead
+              <i data-lucide="printer" class="w-4 h-4 text-sky-600"></i> Print on Letterhead
             </button>
             <div class="flex gap-2">
               <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
@@ -2855,7 +3321,7 @@ function doPost(e) {
     async function handleComposerEnclosures(e) {
       const files = Array.from(e.target.files || []);
       for (const f of files) {
-        const uploaded = await uploadBinaryFile(f, document.getElementById('cmp-lc')?.value || '');
+        const uploaded = await uploadBinaryFile(f, document.getElementById('cmp-lc')?.value || '', 'Letters');
         tempComposerEnclosures.push(uploaded);
       }
       document.getElementById('cmp-enclosures-list').innerHTML = tempComposerEnclosures.map((en, i) =>
@@ -2893,7 +3359,7 @@ function doPost(e) {
 
       const pdfInput = document.getElementById('cmp-main-pdf');
       if (pdfInput && pdfInput.files && pdfInput.files[0]) {
-        const up = await uploadBinaryFile(pdfInput.files[0], lc);
+        const up = await uploadBinaryFile(pdfInput.files[0], lc, 'Letters');
         mainPdfName = up.name;
         mainPdfUrl = up.dataUrl;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
@@ -2987,7 +3453,7 @@ function doPost(e) {
       let mainPdfName = ex ? (ex.mainPdfName || '') : '';
       const f = document.getElementById('old-out-pdf').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f, document.getElementById('old-out-lc').value);
+        const up = await uploadBinaryFile(f, document.getElementById('old-out-lc').value, 'Letters');
         mainPdfUrl = up.dataUrl; mainPdfName = up.name;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
@@ -3072,7 +3538,7 @@ function doPost(e) {
       let mainPdfName = ex ? (ex.mainPdfName || '') : '';
       const f = document.getElementById('in-pdf').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f, document.getElementById('in-lc').value);
+        const up = await uploadBinaryFile(f, document.getElementById('in-lc').value, 'Letters');
         mainPdfUrl = up.dataUrl;
         mainPdfName = up.name;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
@@ -3195,7 +3661,7 @@ function doPost(e) {
       if (!f) return;
       const l = state.letters.find(x => x.id === id);
       if (!l) return;
-      const up = await uploadBinaryFile(f, l.lc);
+      const up = await uploadBinaryFile(f, l.lc, 'Letters');
       l.mainPdfName = up.name;
       l.mainPdfUrl = up.dataUrl;
       if (up.driveUrl) l.driveUrl = up.driveUrl;
@@ -3219,199 +3685,398 @@ function doPost(e) {
       window.open(url, '_blank', 'noopener');
     }
 
-    // --- MPR Upload, Review & Cover Letter + 4-Step Dispatch ---
-    function openUploadSubmittedMprModal() {
-      if (!isHO()) return;
-      const mMonth = state.mprs.selectedMonth || '2026-11';
-      openModal('Upload Past / Already-Submitted MPR', `
-        <form onsubmit="saveSubmittedMpr(event)" class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Project LC</label><select id="smpr-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(session.globalLc !== 'ALL' ? session.globalLc : '')}</select></div>
-            <div><label class="font-semibold">MPR Month</label><input id="smpr-month" type="month" value="${esc(mMonth)}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Title</label><input id="smpr-title" required placeholder="e.g. MPR of LC-352 (2026-10)" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Cover Letter Ref No.</label><input id="smpr-ref" required placeholder="e.g. LC-352/00836100155695/2026/010" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Speed Post Tracking No. (Optional)</label><input id="smpr-track" placeholder="e.g. EO441299011IN" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Dispatch Date</label><input id="smpr-date" type="date" value="${TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Submitted MPR PDF</label><input id="smpr-file" type="file" accept=".pdf" class="mt-1 w-full text-[11px]" /></div>
-            <div><label class="font-semibold">Google Drive Link (Optional)</label><input id="smpr-drive" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save Submitted MPR</button>
-          </div>
-        </form>
-      `);
-    }
-
-    async function saveSubmittedMpr(e) {
-      e.preventDefault();
-      if (!isHO()) return;
-      const lc = document.getElementById('smpr-lc').value;
-      const month = document.getElementById('smpr-month').value;
-      let driveUrl = document.getElementById('smpr-drive').value.trim();
-      let pdfUrl = '', pdfName = '';
-      const f = document.getElementById('smpr-file').files[0];
-      if (f) {
-        const up = await uploadBinaryFile(f, lc);
-        pdfUrl = up.dataUrl; pdfName = up.name;
-        if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
-      }
-      const refNo = document.getElementById('smpr-ref').value.trim();
-      state.mprs.selectedMonth = month;
-      state.mprs.submittedMprs.unshift({
-        id: uid('smpr'),
-        lc,
-        month,
-        title: document.getElementById('smpr-title').value.trim(),
-        coverLetterRef: refNo,
-        trackingNo: document.getElementById('smpr-track').value.trim(),
-        dispatchDate: document.getElementById('smpr-date').value,
-        pdfName: pdfName || `Submitted_MPR_${lc}_${month}.pdf`,
-        pdfUrl,
-        driveUrl,
-        sentViaGmail: false,
-        approvedAt: TODAY_ISO
-      });
-      logAudit('Logged Past MPR', 'MPR Tracker', `${lc} (${month})`, refNo);
+    // --- Land Acquisition Activity, Parcel & Metadata Modals ---
+    function updateLaActivityStatus(actId, newStatus) {
+      const a = getLaData().activities.find(x => x.id === actId);
+      if (!a) return;
+      a.status = newStatus;
+      if (newStatus === 'Completed' && !a.date) a.date = TODAY_ISO;
+      logAudit('Updated LA Status', 'Land Acquisition', `${a.lc} ${a.section}`, `${a.title.slice(0, 40)} -> ${newStatus}`);
       saveState();
-      closeModal();
-      showToast(`Submitted MPR for ${lc} (${month}) saved.`, 'success');
-      renderApp();
-    }
-    function openUploadDraftMprModal() {
-      openModal('Upload Draft MPR (.doc/.docx/.pdf)', `
-        <form onsubmit="saveDraftMpr(event)" class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">LC</label><select id="dmpr-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(session.globalLc !== 'ALL' ? session.globalLc : '')}</select></div>
-            <div><label class="font-semibold">Month</label><input id="dmpr-month" type="month" value="${esc(state.mprs.selectedMonth || '2026-11')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div><label class="font-semibold">Title</label><input id="dmpr-title" required placeholder="e.g. Monthly Progress Report — Nov 2026" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          <div><label class="font-semibold">Draft Word/PDF File</label><input id="dmpr-file" type="file" accept=".doc,.docx,.pdf" required class="mt-1 w-full text-[11px]" /></div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Submit Draft MPR</button>
-          </div>
-        </form>
-      `);
-    }
-
-    async function saveDraftMpr(e) {
-      e.preventDefault();
-      const f = document.getElementById('dmpr-file').files[0];
-      if (!f) return;
-      const up = await uploadBinaryFile(f, document.getElementById('dmpr-lc').value);
-      state.mprs.draftMprs.unshift({
-        id: uid('dmpr'),
-        lc: document.getElementById('dmpr-lc').value,
-        month: document.getElementById('dmpr-month').value,
-        title: document.getElementById('dmpr-title').value.trim(),
-        fileName: up.name,
-        fileUrl: up.dataUrl,
-        driveUrl: up.driveUrl,
-        submittedBy: session.userName,
-        submittedAt: TODAY_ISO,
-        status: 'Pending Review',
-        hoRemarks: '',
-        coverLetterId: ''
-      });
-      saveState();
-      closeModal();
-      showToast('Draft MPR submitted for HO review.', 'success');
       renderApp();
     }
 
-    function openReviewDraftMprModal(draftId) {
-      const d = state.mprs.draftMprs.find(x => x.id === draftId);
-      if (!d || !isHO()) return;
-      openModal(`Review Draft MPR — ${d.lc} (${d.month})`, `
-        <div class="space-y-4 text-xs">
+    function openEditLaActivityModal(actId) {
+      const a = getLaData().activities.find(x => x.id === actId);
+      if (!a) return;
+      openModal(`Edit LA Activity — ${a.lc} (${a.section})`, `
+        <form onsubmit="saveLaActivityEdit(event, '${esc(a.id)}')" class="space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <p class="font-bold text-slate-900">${esc(d.title)}</p>
-            <p class="text-slate-500 mt-0.5">File: ${esc(d.fileName)} &middot; Submitted by ${esc(d.submittedBy)}</p>
+            <div class="font-bold text-slate-900">${esc(a.part)} #${a.slNo} (${esc(a.clauseRef || '—')})</div>
+            <p class="text-slate-700 mt-1">${esc(a.title)}</p>
           </div>
-          <div>
-            <label class="font-semibold text-slate-700">HO Remarks (if requesting changes)</label>
-            <textarea id="mpr-ho-remarks" rows="2" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(d.hoRemarks || '')}</textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-semibold">Status</label><select id="la-act-status" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_STATUSES.map(st => `<option value="${esc(st)}" ${a.status === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">Date of Completion</label><input id="la-act-date" type="date" value="${esc(a.date || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
-          <div class="flex flex-wrap justify-end gap-2">
-            <button type="button" onclick="requestMprChanges('${esc(d.id)}')" class="px-3.5 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 font-semibold">Request Changes</button>
-            <button type="button" onclick="approveMprAndCoverLetter('${esc(d.id)}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Approve MPR &amp; Generate Cover Letter</button>
+          <div><label class="font-semibold">Evidence / Remarks</label><textarea id="la-act-ev" rows="2" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(a.evidence || '')}</textarea></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-semibold">Upload Evidence PDF / Image ${a.fileName ? `(${esc(a.fileName)})` : ''}</label><input id="la-act-file" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
+            <div><label class="font-semibold">Drive / Document Link (Optional)</label><input id="la-act-drv" type="url" value="${esc(a.driveUrl || '')}" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
-        </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Save Activity</button>
+          </div>
+        </form>
       `);
     }
 
-    function requestMprChanges(draftId) {
-      const d = state.mprs.draftMprs.find(x => x.id === draftId);
-      if (!d) return;
-      d.status = 'Changes Requested';
-      d.hoRemarks = document.getElementById('mpr-ho-remarks').value.trim() || 'Please revise and re-upload.';
+    function loadSeedLaFor352() {
+      const seed = buildSeedData().landAcquisition;
+      state.landAcquisition = seed;
+      logAudit('Loaded Seed LA Data', 'Land Acquisition', 'LC-352', '146 items, 37 parcels');
       saveState();
-      closeModal();
-      showToast('Returned Draft MPR for changes.', 'warning');
+      showToast('Loaded LC-352 Land Acquisition Tracker (146 items & 37 parcels).', 'success');
       renderApp();
     }
 
-    function approveMprAndCoverLetter(draftId) {
-      const d = state.mprs.draftMprs.find(x => x.id === draftId);
-      if (!d) return;
-      d.status = 'Approved';
-      const refNo = generateOutRefNo(d.lc, 'MPR & Progress');
-      const subject = `MPR of ${d.lc} (${d.month})`;
-      const rec = state.settings.recipients[0];
-      const coverLetter = {
-        id: uid('ltr'),
-        lc: d.lc,
-        direction: 'OUT',
-        refNo,
-        date: TODAY_ISO,
-        category: 'MPR & Progress',
-        fromText: state.settings.orgName,
-        toRecipientId: rec ? rec.id : '',
-        toText: rec ? rec.name : 'Dy. CE / Con / KUR',
-        toAddress: rec ? rec.address : '',
-        toEmail: rec ? rec.email : '',
-        subject,
-        body: `Please find enclosed herewith the Monthly Progress Report (MPR) for ${d.lc} for the month of ${d.month} (serving as 1st Page Cover Letter).`,
-        signatory: '( N. Kumar )\nManaging Partner\nKrishi Infratech',
-        enclosures: [{ name: d.fileName, dataUrl: d.fileUrl, driveUrl: d.driveUrl, type: 'application/pdf' }],
-        copyTo: [{ id: 'rec_pms', name: 'PMC / Authority Engineer', email: 'pmc.kur.rob@rites.com' }],
-        mainPdfUrl: '', mainPdfName: '', driveUrl: '',
-        submittedBy: session.userName,
-        hoStatus: 'Approved',
-        dispatchMode: 'Speed Post + Gmail',
-        trackingNo: '',
-        dispatchDate: TODAY_ISO,
-        signedChecked: false,
-        linkedMprId: d.id
-      };
-      d.coverLetterId = coverLetter.id;
-      state.letters.unshift(coverLetter);
+    async function saveLaActivityEdit(e, actId) {
+      e.preventDefault();
+      const a = getLaData().activities.find(x => x.id === actId);
+      if (!a) return;
+      a.status = document.getElementById('la-act-status').value;
+      a.date = document.getElementById('la-act-date').value;
+      a.evidence = document.getElementById('la-act-ev').value.trim();
+      let driveUrl = document.getElementById('la-act-drv').value.trim();
+      const fInput = document.getElementById('la-act-file');
+      if (fInput && fInput.files && fInput.files[0]) {
+        const up = await uploadBinaryFile(fInput.files[0], a.lc, 'Land Acquisition');
+        a.fileUrl = up.dataUrl;
+        a.fileName = up.name;
+        if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
+        if (!a.evidence) a.evidence = up.name;
+      }
+      a.driveUrl = driveUrl;
+      logAudit('Edited LA Activity', 'Land Acquisition', `${a.lc} ${a.section}`, a.status);
+      saveState(); closeModal(); showToast('LA Activity updated.', 'success'); renderApp();
+    }
 
-      // Add to Submitted MPR PDF Documents
-      state.mprs.submittedMprs.unshift({
-        id: uid('smpr'),
-        lc: d.lc,
-        month: d.month,
-        title: subject,
-        coverLetterRef: refNo,
-        trackingNo: '',
-        dispatchDate: TODAY_ISO,
-        pdfName: `Signed_MPR_${d.lc}_${d.month}.pdf`,
-        pdfUrl: '',
-        driveUrl: '',
-        sentViaGmail: false,
-        approvedAt: TODAY_ISO
+    function openAddLaActivityModal() {
+      if (!isHO()) return;
+      openModal('Add Land Acquisition Activity', `
+        <form onsubmit="saveNewLaActivity(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="font-semibold">LC</label><select id="nla-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(session.globalLc !== 'ALL' ? session.globalLc : '')}</select></div>
+            <div><label class="font-semibold">Section</label><select id="nla-sec" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_SECTIONS.map(s => `<option>${esc(s)}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">Part</label><select id="nla-part" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option>Part A: Scope of Work</option><option>Part B: Schedule & Deliverables</option></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="font-semibold">Clause / Section Ref</label><input id="nla-ref" placeholder="e.g. 3.2.1 / 20-E(1)" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Status</label><select id="nla-status" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_STATUSES.map(st => `<option>${esc(st)}</option>`).join('')}</select></div>
+          </div>
+          <div><label class="font-semibold">Activity / Scope Description</label><textarea id="nla-title" rows="2" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="font-semibold">Completion Date</label><input id="nla-date" type="date" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Evidence / Remarks</label><input id="nla-ev" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Add Activity</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveNewLaActivity(e) {
+      e.preventDefault();
+      const la = getLaData();
+      const lc = document.getElementById('nla-lc').value;
+      const sec = document.getElementById('nla-sec').value;
+      const part = document.getElementById('nla-part').value;
+      const existingCount = la.activities.filter(a => a.lc === lc && a.section === sec && a.part === part).length;
+      la.activities.push({
+        id: uid('la_act'),
+        lc, section: sec, part,
+        slNo: existingCount + 1,
+        clauseRef: document.getElementById('nla-ref').value.trim(),
+        title: document.getElementById('nla-title').value.trim(),
+        timeline: '', deliverable: '',
+        status: document.getElementById('nla-status').value,
+        date: document.getElementById('nla-date').value,
+        evidence: document.getElementById('nla-ev').value.trim(),
+        driveUrl: ''
       });
-      saveState();
-      showToast(`MPR Approved! Cover Letter ${refNo} created.`, 'success');
-      openDispatchDialog(coverLetter.id);
+      logAudit('Added LA Activity', 'Land Acquisition', `${lc} ${sec}`, '');
+      saveState(); closeModal(); showToast('LA Activity added.', 'success'); renderApp();
+    }
+
+    function deleteLaActivity(actId) {
+      if (!isHO()) return;
+      if (!confirm('Delete this LA activity?')) return;
+      const la = getLaData();
+      la.activities = la.activities.filter(a => a.id !== actId);
+      saveState(); showToast('LA Activity deleted.', 'info'); renderApp();
+    }
+
+    function openAddLaParcelModal() {
+      openEditLaParcelModal(null);
+    }
+
+    function openEditLaParcelModal(parcelId = null) {
+      const la = getLaData();
+      const p = parcelId ? la.parcels.find(x => x.id === parcelId) : null;
+      openModal(p ? `Edit Land Parcel — ${p.village} (${p.newLpm})` : 'Add Land Parcel (20E Schedule)', `
+        <form onsubmit="saveLaParcel(event, '${p ? esc(p.id) : ''}')" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="font-semibold">LC</label><select id="lp-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(p ? p.lc : (session.globalLc !== 'ALL' ? session.globalLc : ''))}</select></div>
+            <div><label class="font-semibold">Mandal</label><input id="lp-mandal" value="${esc(p ? p.mandal : 'Sompeta')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Village</label><input id="lp-village" value="${esc(p ? p.village : '')}" required placeholder="e.g. Korlam" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="font-semibold">Mother LPM / Sy No</label><input id="lp-mother" value="${esc(p ? p.motherLpm : '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">New LPM / Sy No</label><input id="lp-new" value="${esc(p ? p.newLpm : '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Acquired Extent (Acres)</label><input id="lp-ext" type="number" step="0.001" min="0" value="${p ? Number(p.extentAcres) : 0}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="font-semibold">Land Type</label><select id="lp-type" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="PRIVATE" ${p && p.landType === 'PRIVATE' ? 'selected' : ''}>PRIVATE</option><option value="GOVERNMENT" ${p && p.landType === 'GOVERNMENT' ? 'selected' : ''}>GOVERNMENT</option></select></div>
+            <div><label class="font-semibold">Classification</label><select id="lp-cls" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${['Dry', 'Manavari', 'Wet', 'Poramboke'].map(c => `<option ${p && p.classification.toLowerCase() === c.toLowerCase() ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">LA Stage</label><select id="lp-stage" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_PARCEL_STATUSES.map(st => `<option ${p && p.laStatus === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}</select></div>
+          </div>
+          <div><label class="font-semibold">Pattadar / Enjoyer Name</label><input id="lp-pat" value="${esc(p ? p.pattadar : '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="font-semibold">Trees (if any)</label><input id="lp-trees" value="${esc(p ? p.trees : 'Nil')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Structures (if any)</label><input id="lp-struct" value="${esc(p ? p.structures : 'Nil')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div><label class="font-semibold">Award Amount (₹)</label><input id="lp-award" type="number" min="0" value="${p ? (Number(p.awardAmount) || 0) : 0}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" /></div>
+            <div><label class="font-semibold">Payment Status (20H)</label><select id="lp-pay" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_PAYMENT_STATUSES.map(st => `<option ${(p && p.paymentStatus === st) ? 'selected' : ''}>${esc(st)}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">Possession Date (20I)</label><input id="lp-poss" type="date" value="${esc(p ? (p.possessionDate || '') : '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">${p ? 'Update Parcel' : 'Save Parcel'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveLaParcel(e, parcelId = '') {
+      e.preventDefault();
+      const la = getLaData();
+      const ex = parcelId ? la.parcels.find(x => x.id === parcelId) : null;
+      const payload = {
+        id: ex ? ex.id : uid('la_prc'),
+        lc: document.getElementById('lp-lc').value,
+        mandal: document.getElementById('lp-mandal').value.trim(),
+        village: document.getElementById('lp-village').value.trim(),
+        motherLpm: document.getElementById('lp-mother').value.trim(),
+        newLpm: document.getElementById('lp-new').value.trim(),
+        extentAcres: Number(document.getElementById('lp-ext').value) || 0,
+        landType: document.getElementById('lp-type').value,
+        classification: document.getElementById('lp-cls').value,
+        laStatus: document.getElementById('lp-stage').value,
+        pattadar: document.getElementById('lp-pat').value.trim(),
+        trees: document.getElementById('lp-trees').value.trim() || 'Nil',
+        structures: document.getElementById('lp-struct').value.trim() || 'Nil',
+        awardAmount: Number(document.getElementById('lp-award').value) || 0,
+        paymentStatus: document.getElementById('lp-pay').value,
+        possessionDate: document.getElementById('lp-poss').value
+      };
+      if (ex) {
+        Object.assign(ex, payload);
+        logAudit('Edited Land Parcel', 'Land Acquisition', `${payload.village} ${payload.newLpm}`, '');
+        showToast('Land parcel updated.', 'success');
+      } else {
+        la.parcels.push(payload);
+        logAudit('Added Land Parcel', 'Land Acquisition', `${payload.village} ${payload.newLpm}`, '');
+        showToast('Land parcel added.', 'success');
+      }
+      saveState(); closeModal(); renderApp();
+    }
+
+    function deleteLaParcel(parcelId) {
+      if (!isHO()) return;
+      if (!confirm('Delete this land parcel?')) return;
+      const la = getLaData();
+      la.parcels = la.parcels.filter(x => x.id !== parcelId);
+      saveState(); showToast('Land parcel deleted.', 'info'); renderApp();
+    }
+
+    function openEditLaMetaModal(lc) {
+      if (!isHO()) return;
+      const la = getLaData();
+      const m = (la.meta && la.meta[lc]) || {};
+      openModal(`Edit LA Metadata — ${lc}`, `
+        <form onsubmit="saveLaMeta(event, '${esc(lc)}')" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="font-semibold">Contract Ref</label><input id="lm-cref" value="${esc(m.contractRef || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">20A Gazette Ref</label><input id="lm-gaz" value="${esc(m.gazette20A || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">District</label><input id="lm-dist" value="${esc(m.district || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Division / Mandal</label><input id="lm-mandal" value="${esc(m.mandal || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Villages Covered</label><input id="lm-vil" value="${esc(m.villages || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Current Statutory Stage</label><input id="lm-stage" value="${esc(m.currentStage || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">20A Gazette Date (1-Yr 20E Rule)</label><input id="lm-20a-date" type="date" value="${esc(m.gazette20ADate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">20E Gazette Date (1-Yr 20F Rule)</label><input id="lm-20e-date" type="date" value="${esc(m.gazette20EDate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Save Metadata</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveLaMeta(e, lc) {
+      e.preventDefault();
+      const la = getLaData();
+      if (!la.meta) la.meta = {};
+      la.meta[lc] = {
+        ...(la.meta[lc] || {}),
+        contractRef: document.getElementById('lm-cref').value.trim(),
+        gazette20A: document.getElementById('lm-gaz').value.trim(),
+        district: document.getElementById('lm-dist').value.trim(),
+        mandal: document.getElementById('lm-mandal').value.trim(),
+        villages: document.getElementById('lm-vil').value.trim(),
+        currentStage: document.getElementById('lm-stage').value.trim(),
+        gazette20ADate: document.getElementById('lm-20a-date').value,
+        gazette20EDate: document.getElementById('lm-20e-date').value
+      };
+      saveState(); closeModal(); showToast('LA metadata updated.', 'success'); renderApp();
+    }
+
+    function importLaExcel(e) {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel parser library not loaded (check internet connection).', 'error');
+        return;
+      }
+      const targetLc = (session.globalLc !== 'ALL' ? session.globalLc : (state.projects[0] ? state.projects[0].lc : 'LC-352'));
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array', cellDates: true });
+          const imported = [];
+          let counter = 1;
+          wb.SheetNames.forEach(sname => {
+            if (sname.toLowerCase() === 'dashboard') return;
+            const ws = wb.Sheets[sname];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            let part = 'Part A: Scope of Work';
+            rows.forEach(r => {
+              const c0 = r[0];
+              if (typeof c0 === 'string' && c0.toUpperCase().includes('PART A')) { part = 'Part A: Scope of Work'; return; }
+              if (typeof c0 === 'string' && c0.toUpperCase().includes('PART B')) { part = 'Part B: Schedule & Deliverables'; return; }
+              const sl = Number(c0);
+              if (Number.isInteger(sl) && sl > 0 && r[1]) {
+                const fmtD = (v) => {
+                  if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
+                  return String(v || '').trim();
+                };
+                if (part.startsWith('Part A')) {
+                  imported.push({
+                    id: uid('la_act_' + counter++), lc: targetLc, section: sname, part, slNo: sl,
+                    clauseRef: String(r[1] || '').trim(), title: String(r[2] || '').trim(),
+                    timeline: '', deliverable: '', status: String(r[3] || 'Not Started').trim(),
+                    date: fmtD(r[4]), evidence: String(r[5] || '').trim(), driveUrl: ''
+                  });
+                } else {
+                  imported.push({
+                    id: uid('la_act_' + counter++), lc: targetLc, section: sname, part, slNo: sl,
+                    clauseRef: String(r[3] || '').trim(), title: String(r[1] || '').trim(),
+                    timeline: String(r[2] || '').trim(), deliverable: String(r[4] || '').trim(),
+                    status: String(r[5] || 'Not Started').trim(), date: fmtD(r[6]),
+                    evidence: String(r[7] || '').trim(), driveUrl: ''
+                  });
+                }
+              }
+            });
+          });
+          if (!imported.length) {
+            showToast('No LA activity rows recognized in this workbook.', 'warning');
+            return;
+          }
+          const la = getLaData();
+          la.activities = la.activities.filter(a => a.lc !== targetLc).concat(imported);
+          logAudit('Imported LA Excel', 'Land Acquisition', targetLc, `${imported.length} items from ${f.name}`);
+          saveState();
+          showToast(`Imported ${imported.length} LA items for ${targetLc} from ${f.name}.`, 'success');
+          renderApp();
+        } catch (err) {
+          showToast('Failed to parse Excel file: ' + err.message, 'error');
+        }
+      };
+      reader.readAsArrayBuffer(f);
+    }
+
+    function print20eScheduleA4() {
+      const visProjects = getVisibleProjects();
+      const visLcSet = new Set(visProjects.map(p => p.lc));
+      const parcels = (getLaData().parcels || []).filter(p => visLcSet.has(p.lc));
+      const totalAcres = parcels.reduce((s, p) => s + (Number(p.extentAcres) || 0), 0);
+      const htmlContent = `
+        <div style="font-family: Inter, Arial, sans-serif; color:#111; padding:10px; font-size:11px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #008FD5; padding-bottom:8px; margin-bottom:12px;">
+            <div style="font-size:18px; font-weight:800; color:#F5008F;">KRISHI INFRATECH</div>
+            <div style="text-align:right;"><b>SECTION 20E LAND SCHEDULES</b><br/>Total: ${parcels.length} Parcels &middot; ${totalAcres.toFixed(2)} Acres</div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:10px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #cbd5e1; padding:4px;">Sl.</th>
+                <th style="border:1px solid #cbd5e1; padding:4px;">Village</th>
+                <th style="border:1px solid #cbd5e1; padding:4px;">Mother LPM</th>
+                <th style="border:1px solid #cbd5e1; padding:4px;">New LPM</th>
+                <th style="border:1px solid #cbd5e1; padding:4px; text-align:right;">Extent (Ac)</th>
+                <th style="border:1px solid #cbd5e1; padding:4px;">Classification</th>
+                <th style="border:1px solid #cbd5e1; padding:4px;">Type</th>
+                <th style="border:1px solid #cbd5e1; padding:4px;">Pattadar / Enjoyer</th>
+                <th style="border:1px solid #cbd5e1; padding:4px;">Trees / Struct</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${parcels.map((p, i) => `<tr>
+                <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${i + 1}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.village)}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.motherLpm)}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;"><b>${esc(p.newLpm)}</b></td>
+                <td style="border:1px solid #cbd5e1; padding:4px; text-align:right;">${(Number(p.extentAcres) || 0).toFixed(2)}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.classification)}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.landType)}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.pattadar)}</td>
+                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.trees)} / ${esc(p.structures)}</td>
+              </tr>`).join('')}
+            </tbody>
+            <tfoot>
+              <tr style="background:#e2e8f0; font-weight:bold;">
+                <td colspan="4" style="border:1px solid #cbd5e1; padding:5px;">Total Acquired Land Extent</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:right;">${totalAcres.toFixed(2)}</td>
+                <td colspan="4" style="border:1px solid #cbd5e1; padding:5px;"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>`;
+      triggerA4Print(htmlContent, '20E Land Schedules');
+    }
+
+    function export20eExcel() {
+      const visProjects = getVisibleProjects();
+      const visLcSet = new Set(visProjects.map(p => p.lc));
+      const parcels = (getLaData().parcels || []).filter(p => visLcSet.has(p.lc));
+      if (!parcels.length) { showToast('No land parcels to export.', 'warning'); return; }
+      const totalAcres = parcels.reduce((s, p) => s + (Number(p.extentAcres) || 0), 0);
+      const rowsHtml = parcels.map((p, i) => `<tr>
+        <td>${i + 1}</td><td>${esc(p.lc)}</td><td>${esc(p.mandal)}</td><td>${esc(p.village)}</td>
+        <td>${esc(p.motherLpm)}</td><td>${esc(p.newLpm)}</td><td>${(Number(p.extentAcres) || 0).toFixed(2)}</td>
+        <td>${esc(p.classification)}</td><td>${esc(p.landType)}</td><td>${esc(p.pattadar)}</td>
+        <td>${esc(p.trees)}</td><td>${esc(p.structures)}</td><td>${Number(p.awardAmount) || 0}</td><td>${esc(p.paymentStatus || 'Pending')}</td>
+      </tr>`).join('');
+      const xls = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"/></head><body>
+        <table border="1">
+          <tr><th colspan="14">Section 20E Land Schedules (${parcels.length} Parcels — ${totalAcres.toFixed(2)} Acres)</th></tr>
+          <tr><th>Sl.</th><th>LC</th><th>Mandal</th><th>Village</th><th>Mother LPM</th><th>New LPM</th><th>Extent (Ac)</th><th>Classification</th><th>Type</th><th>Pattadar/Enjoyer</th><th>Trees</th><th>Structures</th><th>Award (INR)</th><th>Payment Status</th></tr>
+          ${rowsHtml}
+        </table></body></html>`;
+      const blob = new Blob([xls], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `krishi_rob_20E_land_schedules_${TODAY_ISO}.xls`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      showToast('Exported 20E Land Schedules to Excel.', 'success');
     }
 
     // --- Project Detail Modal (Milestones & BG/CAR) ---
@@ -3607,7 +4272,7 @@ function doPost(e) {
       p.agreementDriveUrl = drv;
       const pdfInput = document.getElementById('ag-pdf');
       if (pdfInput && pdfInput.files && pdfInput.files[0]) {
-        const up = await uploadBinaryFile(pdfInput.files[0], p.lc);
+        const up = await uploadBinaryFile(pdfInput.files[0], p.lc, 'Agreements');
         p.agreementPdfUrl = up.dataUrl;
         p.agreementPdfName = up.name;
         if (up.driveUrl && !p.agreementDriveUrl) p.agreementDriveUrl = up.driveUrl;
@@ -3686,7 +4351,7 @@ function doPost(e) {
       let driveUrl = document.getElementById('dw-drive').value.trim();
       const f = document.getElementById('dw-file').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f, document.getElementById('dw-lc').value);
+        const up = await uploadBinaryFile(f, document.getElementById('dw-lc').value, 'Drawings');
         fileUrl = up.dataUrl; fileName = up.name;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
@@ -3756,7 +4421,7 @@ function doPost(e) {
       c.driveUrl = document.getElementById('clm-drive').value.trim();
       const f = document.getElementById('clm-pdf').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f, c.lc);
+        const up = await uploadBinaryFile(f, c.lc, 'Claims 31(1)');
         c.pdfUrl = up.dataUrl; c.pdfName = up.name;
         if (up.driveUrl) c.driveUrl = up.driveUrl;
       }
@@ -4152,14 +4817,7 @@ function doPost(e) {
       renderApp();
     }
 
-    function deleteMprItem(key, id) {
-      if (!isHO()) return;
-      if (!confirm('Delete this MPR item permanently?')) return;
-      state.mprs[key] = state.mprs[key].filter(x => x.id !== id);
-      saveState();
-      showToast('MPR item deleted.', 'info');
-      renderApp();
-    }
+
 
     // --- Preview & Print ---
     function previewAttachment(type, itemId, idx) {
@@ -4438,7 +5096,7 @@ function doPost(e) {
       const refs = refLine ? refLine.split(/\r?\n/).map(x => x.replace(/^\d+\.\s*/, '').trim()).filter(Boolean) : [];
       const recId = document.getElementById('cmp-to-rec').value;
       const rec = state.settings.recipients.find(r => r.id === recId) || { name: '' };
-      const previewObj = {
+      const printObj = {
         lc: document.getElementById('cmp-lc').value,
         direction: dir,
         refNo: dir === 'OUT' ? '(Auto-assigned on Save)' : '',
@@ -4452,13 +5110,14 @@ function doPost(e) {
         enclosures: tempComposerEnclosures,
         copyTo: tempComposerCopyTo
       };
-      openLetterPreviewModal(previewObj, 'composer');
+      triggerA4Print(buildLetterA4Html(printObj, false), `Letterhead Print — ${printObj.lc}`);
     }
 
     function printLetterA4(letterId) {
       const l = state.letters.find(x => x.id === letterId);
       if (!l) return;
-      openLetterPreviewModal(l, 'saved');
+      const label = l.refNo || l.lc || 'Draft Letter';
+      triggerA4Print(buildLetterA4Html(l, false), `Letterhead Print — ${label}`);
     }
 
     function printAgreementSheet(lc) {
@@ -4484,22 +5143,59 @@ function doPost(e) {
     }
 
     function printExecutivePack() {
-      const pa = document.getElementById('print-area');
-      const totalContract = state.projects.reduce((s, p) => s + p.contractValue, 0);
-      const totalBilled = state.bills.reduce((s, b) => s + b.grossAmount, 0);
-      pa.innerHTML = `
+      const totalContract = state.projects.reduce((s, p) => s + (Number(p.contractValue) || 0), 0);
+      const totalBilled = state.bills.reduce((s, b) => s + (Number(b.grossAmount) || 0), 0);
+      const la = getLaData();
+      const totalLaActs = (la.activities || []).length;
+      const doneLaActs = (la.activities || []).filter(a => a.status === 'Completed').length;
+      const totalLaAcres = (la.parcels || []).reduce((s, p) => s + (Number(p.extentAcres) || 0), 0).toFixed(2);
+      const totalHindDays = state.hindrances.reduce((s, h) => s + (Number(h.impactedDays) || 0), 0);
+      const sheetHtml = `
         <div style="font-family: Inter, sans-serif; color:#111; padding:10px; font-size:11px;">
           <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #008FD5; padding-bottom:10px; margin-bottom:12px;">
-            <img src="data:image/png;base64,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" style="height:36px;" alt="Krishi Infratech" />
+            <div style="font-size:18px; font-weight:800; color:#F5008F;">KRISHI INFRATECH</div>
             <div style="text-align:right;"><b>EXECUTIVE PORTFOLIO PACK (${state.projects.length} ROB LC${state.projects.length === 1 ? '' : 's'})</b><br/>As on ${formatDateIn(TODAY_ISO)}</div>
           </div>
-          <p><b>Total Portfolio Value:</b> ${formatINR(totalContract)} &middot; <b>Total Billed:</b> ${formatINR(totalBilled)}</p>
+          <p style="margin-bottom:10px;">
+            <b>Portfolio Value:</b> ${formatINR(totalContract)} &middot;
+            <b>Total Billed:</b> ${formatINR(totalBilled)} &middot;
+            <b>LA Compliance:</b> ${doneLaActs}/${totalLaActs} (${totalLaAcres} Ac) &middot;
+            <b>Hindrance Impact:</b> ${totalHindDays} Days
+          </p>
           <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:10px;">
-            <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1; padding:5px;">LC</th><th style="border:1px solid #cbd5e1; padding:5px;">Agreement</th><th style="border:1px solid #cbd5e1; padding:5px; text-align:right;">Contract Cost</th><th style="border:1px solid #cbd5e1; padding:5px; text-align:center;">Milestones</th><th style="border:1px solid #cbd5e1; padding:5px; text-align:right;">Billed</th></tr></thead>
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:left;">LC &amp; Section</th>
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:left;">Agreement</th>
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:right;">Contract Cost</th>
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:center;">Letters</th>
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:center;">Claims 31(1)</th>
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:center;">LA (20A–20L)</th>
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:center;">Milestones</th>
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:center;">Hindrance</th>
+                <th style="border:1px solid #cbd5e1; padding:5px; text-align:right;">Billed</th>
+              </tr>
+            </thead>
             <tbody>${state.projects.map(p => {
-              const billed = state.bills.filter(b => b.lc === p.lc).reduce((s, b) => s + b.grossAmount, 0);
+              const billed = state.bills.filter(b => b.lc === p.lc).reduce((s, b) => s + (Number(b.grossAmount) || 0), 0);
               const done = p.milestones.filter(m => m.status === 'Done').length;
-              return `<tr><td style="border:1px solid #cbd5e1; padding:5px;"><b>${esc(p.lc)}</b> (${esc(p.section)})</td><td style="border:1px solid #cbd5e1; padding:5px;">${esc(p.agreementNo)}</td><td style="border:1px solid #cbd5e1; padding:5px; text-align:right;">${formatINR(p.contractValue)}</td><td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${done}/8</td><td style="border:1px solid #cbd5e1; padding:5px; text-align:right;">${formatINR(billed)}</td></tr>`;
+              const pLtr = state.letters.filter(l => l.lc === p.lc).length;
+              const pClmDone = state.claims.filter(c => c.lc === p.lc && c.actualDate).length;
+              const pLa = (la.activities || []).filter(a => a.lc === p.lc);
+              const pLaDone = pLa.filter(a => a.status === 'Completed').length;
+              const pAcres = (la.parcels || []).filter(x => x.lc === p.lc).reduce((s, x) => s + (Number(x.extentAcres) || 0), 0).toFixed(2);
+              const pHind = state.hindrances.filter(h => h.lc === p.lc).reduce((s, h) => s + (Number(h.impactedDays) || 0), 0);
+              return `<tr>
+                <td style="border:1px solid #cbd5e1; padding:5px;"><b>${esc(p.lc)}</b> (${esc(p.section)})</td>
+                <td style="border:1px solid #cbd5e1; padding:5px;">${esc(p.agreementNo)}</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:right;">${formatINR(p.contractValue)}</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${pLtr}</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${pClmDone}/8</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${pLaDone}/${pLa.length} (${pAcres} Ac)</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${done}/8</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${pHind}d</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:right;">${formatINR(billed)}</td>
+              </tr>`;
             }).join('')}</tbody>
           </table>
         </div>
@@ -4637,6 +5333,17 @@ function doPost(e) {
         rows = state.hindrances
           .filter(h => matchesSearchAndLc(h.lc, [h.lc, h.category, h.description, h.letterRefs, h.eotStatus]))
           .map(h => ({ LC: h.lc, Category: h.category, Description: h.description, Start: h.startDate, End: h.endDate, ImpactedDays: h.impactedDays, EOTStatus: h.eotStatus }));
+      } else if (tab === 'Land Acquisition') {
+        const la = getLaData();
+        if (session.laSubView === 'parcels') {
+          rows = (la.parcels || [])
+            .filter(p => matchesSearchAndLc(p.lc, [p.lc, p.village, p.mandal, p.motherLpm, p.newLpm, p.pattadar]))
+            .map((p, i) => ({ SlNo: i + 1, LC: p.lc, Mandal: p.mandal, Village: p.village, MotherLPM: p.motherLpm, NewLPM: p.newLpm, ExtentAcres: p.extentAcres, Classification: p.classification, Type: p.landType, Pattadar: p.pattadar, Trees: p.trees, Structures: p.structures, LAStage: p.laStatus }));
+        } else {
+          rows = (la.activities || [])
+            .filter(a => matchesSearchAndLc(a.lc, [a.lc, a.section, a.clauseRef, a.title, a.evidence]))
+            .map(a => ({ LC: a.lc, Section: a.section, Part: a.part, SlNo: a.slNo, Ref: a.clauseRef, Activity: a.title, Status: a.status, Date: a.date, Evidence: a.evidence }));
+        }
       } else {
         rows = getVisibleProjects()
           .filter(p => matchesSearchAndLc(p.lc, [p.lc, p.name, p.agreementNo, p.loaNo, p.workScope]))
@@ -4739,7 +5446,7 @@ function doPost(e) {
               <p class="font-bold text-slate-900">${esc(item.subject)}</p>
               <p class="text-slate-600">${esc(item.fromText)} &rarr; ${esc(item.toText)}</p>
               <div class="flex gap-2 pt-1">
-                ${item.direction !== 'IN' ? `<button type="button" onclick="printLetterA4('${esc(item.id)}')" class="px-2 py-1 rounded border border-slate-300 bg-white text-[11px] font-semibold">Preview A4</button>` : ''}
+                ${item.direction !== 'IN' ? `<button type="button" onclick="printLetterA4('${esc(item.id)}')" class="px-2 py-1 rounded border border-slate-300 bg-white text-[11px] font-semibold">Print Letterhead</button>` : ''}
                 ${item.driveUrl ? `<a href="${esc(item.driveUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 text-[11px] font-semibold">Drive PDF</a>` : ''}
               </div>
             </div>
@@ -4753,7 +5460,6 @@ function doPost(e) {
       const visLcSet = new Set(visProjects.map(p => p.lc));
       const claimsAlerts = state.claims.filter(c => visLcSet.has(c.lc) && !c.actualDate).filter(c => daysBetween(TODAY_ISO, c.targetDate) <= 15);
       const pendingDraftLetters = state.letters.filter(l => visLcSet.has(l.lc) && l.direction === 'DRAFT');
-      const pendingDraftMprs = state.mprs.draftMprs.filter(d => visLcSet.has(d.lc) && d.status !== 'Approved');
       const bgAlerts = [];
       visProjects.forEach(p => {
         [
@@ -4778,10 +5484,9 @@ function doPost(e) {
         lines.push(`  - ${c.lc} ${c.quarter}: Target ${formatDateIn(c.targetDate)} (${rem < 0 ? 'OVERDUE ' + Math.abs(rem) + 'd' : 'Due in ' + rem + 'd'})`);
       });
 
-      lines.push('', `*2. Pending Site Drafts (${pendingDraftLetters.length} Letters, ${pendingDraftMprs.length} MPRs):*`);
-      if (!pendingDraftLetters.length && !pendingDraftMprs.length) lines.push('  - None');
+      lines.push('', `*2. Pending Site Drafts (${pendingDraftLetters.length} Letters):*`);
+      if (!pendingDraftLetters.length) lines.push('  - None');
       pendingDraftLetters.forEach(l => lines.push(`  - [Draft Letter] ${l.lc}: ${l.subject} (By ${l.submittedBy})`));
-      pendingDraftMprs.forEach(m => lines.push(`  - [Draft MPR] ${m.lc} (${m.month}): ${m.fileName}`));
 
       lines.push('', `*3. BGs & CAR Policies Expiring <=30 Days / Expired (${bgAlerts.length}):*`);
       if (!bgAlerts.length) lines.push('  - None');
