@@ -905,6 +905,7 @@
     }
 
     async function uploadBinaryFile(file, lc = '', subFolder = '') {
+      const targetTabFolder = subFolder || session.activeTab || 'General';
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = async () => {
@@ -920,7 +921,7 @@
                   action: 'uploadFile',
                   folderId: state.settings.driveFolderId,
                   lc: lc || '',
-                  subFolder: subFolder || '',
+                  subFolder: targetTabFolder,
                   fileName: file.name,
                   mimeType: file.type || 'application/pdf',
                   base64
@@ -928,7 +929,7 @@
               });
               const json = await res.json();
               if (json && json.url) {
-                const pathLabel = [lc, subFolder].filter(Boolean).join(' / ');
+                const pathLabel = [lc, targetTabFolder].filter(Boolean).join(' / ');
                 showToast(`Uploaded "${file.name}" to Drive${pathLabel ? ' (' + pathLabel + ')' : ''}.`, 'success');
                 resolve({ name: file.name, type: file.type, dataUrl: '', driveUrl: json.url });
                 return;
@@ -1184,9 +1185,8 @@
       const alerts = [];
       getVisibleProjects().forEach(p => {
         const checks = [
-          { type: 'Performance BG', ref: p.perfBgNo, amount: p.perfBgAmount, expiry: p.perfBgExpiry },
-          { type: 'EMD / Mob BG', ref: p.emdBgNo, amount: p.emdBgAmount, expiry: p.emdBgExpiry },
-          { type: 'CAR Insurance', ref: p.carPolicyNo, amount: p.carAmount, expiry: p.carExpiry }
+          { type: 'PBG (Performance BG)', ref: p.perfBgNo, amount: p.perfBgAmount, expiry: p.perfBgExpiry },
+          { type: 'EMD (EMD / Mob BG)', ref: p.emdBgNo, amount: p.emdBgAmount, expiry: p.emdBgExpiry }
         ];
         checks.forEach(c => {
           if (!c.expiry) return;
@@ -1436,14 +1436,14 @@
                 </div>
               </div>
 
-              <!-- BG & CAR Expiry Alerts Panel -->
+              <!-- PBG & EMD Expiry Alerts Panel -->
               <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-                  <h2 class="font-bold text-slate-900 text-sm">Bank Guarantee &amp; CAR Expiry Alerts (&le;45 Days / Expired)</h2>
+                  <h2 class="font-bold text-slate-900 text-sm">PBG &amp; EMD Expiry Alerts (&le;45 Days / Expired)</h2>
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">${bgAlerts.length} Alerts</span>
                 </div>
                 <div class="divide-y divide-slate-100 max-h-44 overflow-y-auto">
-                  ${bgAlerts.length === 0 ? `<div class="p-4 text-xs text-slate-500">No BG or CAR policies expiring within 45 days.</div>` : bgAlerts.map(a => `
+                  ${bgAlerts.length === 0 ? `<div class="p-4 text-xs text-slate-500">No PBG or EMD guarantees expiring within 45 days.</div>` : bgAlerts.map(a => `
                     <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
                       <div class="min-w-0">
                         <span class="font-bold text-slate-900">${esc(a.lc)}</span>
@@ -1466,7 +1466,7 @@
             <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
               <div>
                 <h2 class="font-bold text-slate-900 text-sm">Portfolio Health Matrix</h2>
-                <p class="text-[11px] text-slate-500">Click any LC row to inspect/update Contract, 8-Stage Milestones &amp; BG/CAR details</p>
+                <p class="text-[11px] text-slate-500">Click any LC row to inspect/update Contract, 8-Stage Milestones &amp; PBG/EMD details</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="copyMonthlyAlertsSummary()" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold inline-flex items-center gap-1.5 transition">
@@ -2385,7 +2385,8 @@
                         <td class="py-2.5 px-3 text-right font-bold ${b.amountReceived > 0 ? 'text-emerald-700' : 'text-amber-700'}">${b.amountReceived > 0 ? formatINR(b.amountReceived) : 'Pending'}</td>
                         <td class="py-2.5 px-3 text-center">${b.turnaroundDays ? `${b.turnaroundDays}d` : '—'}</td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                          ${b.pdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(b.pdfName)}','${esc(b.pdfUrl)}')" class="px-2 py-1 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">PDF</button>` : ''}
+                          ${safeUrl(b.driveUrl) ? `<a href="${esc(safeUrl(b.driveUrl))}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">Drive PDF</a>` : ''}
+                          ${b.pdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(b.pdfName)}','${esc(b.pdfUrl)}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">PDF</button>` : ''}
                           <button type="button" onclick="openEditBillModal('${esc(b.id)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit / Payment</button>
                           <button type="button" onclick="deleteRecord('bills','${esc(b.id)}')" aria-label="Delete bill" class="p-1 text-rose-600 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                         </td>
@@ -2476,17 +2477,27 @@
       const s = state.settings;
       return `
         <div class="space-y-6">
+          <!-- Universal Save Settings Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 sticky top-[118px] z-30">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm">Head Office Settings</h2>
+              <p id="ho-settings-dirty-hint" class="text-xs text-slate-500">Edit organization, numbering, projects, categories, engineers, or recipients below and click Save All Settings.</p>
+            </div>
+            <button type="button" id="universal-save-settings-btn" onclick="saveAllHoSettings()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 transition">
+              <i data-lucide="save" class="w-4 h-4"></i> Save All Settings
+            </button>
+          </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <!-- Org & Email Config -->
             <form onsubmit="saveGeneralSettings(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
               <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">Organization, Gmail &amp; Security</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div><label class="font-semibold text-slate-600">Organization Name</label><input id="set-orgName" value="${esc(s.orgName)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-                <div><label class="font-semibold text-slate-600">HO Gmail</label><input id="set-hoGmail" value="${esc(s.hoGmail)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-                <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Default CC (comma separated)</label><input id="set-defaultCc" value="${esc(s.defaultCc)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-                <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Organization Address</label><input id="set-orgAddress" value="${esc(s.orgAddress)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-                <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Email Signature</label><textarea id="set-emailSig" rows="3" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(s.emailSignature)}</textarea></div>
-                <div><label class="font-semibold text-slate-600">HO PIN</label><input id="set-hoPin" value="${esc(s.hoPin)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+                <div><label class="font-semibold text-slate-600">Organization Name</label><input id="set-orgName" oninput="markHoSettingsDirty()" value="${esc(s.orgName)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+                <div><label class="font-semibold text-slate-600">HO Gmail</label><input id="set-hoGmail" oninput="markHoSettingsDirty()" value="${esc(s.hoGmail)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+                <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Default CC (comma separated)</label><input id="set-defaultCc" oninput="markHoSettingsDirty()" value="${esc(s.defaultCc)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+                <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Organization Address</label><input id="set-orgAddress" oninput="markHoSettingsDirty()" value="${esc(s.orgAddress)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+                <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Email Signature</label><textarea id="set-emailSig" oninput="markHoSettingsDirty()" rows="3" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(s.emailSignature)}</textarea></div>
+                <div><label class="font-semibold text-slate-600">HO PIN</label><input id="set-hoPin" oninput="markHoSettingsDirty()" value="${esc(s.hoPin)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
               </div>
               <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Save Organization Settings</button>
             </form>
@@ -2567,7 +2578,10 @@
                     <b class="text-sky-700">${esc(p.lc)}</b> &middot; <span class="text-slate-700 truncate">${esc(p.section)}</span><br>
                     <span class="text-[11px] text-slate-500">${esc(p.agreementNo)}</span>
                   </div>
-                  ${state.projects.length > 1 ? `<button type="button" onclick="removeProject('${esc(p.lc)}')" class="text-rose-600 hover:underline shrink-0">Remove</button>` : ''}
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openEditAgreementModal('${esc(p.lc)}')" class="text-sky-600 hover:underline font-semibold">Edit</button>
+                    ${state.projects.length > 1 ? `<button type="button" onclick="removeProject('${esc(p.lc)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>` : ''}
+                  </div>
                 </div>
               `).join('')}
             </div>
@@ -2588,7 +2602,7 @@
                   <span class="font-semibold text-slate-800 truncate">${esc(cat)}</span>
                   <div class="flex items-center gap-2 shrink-0">
                     <button type="button" onclick="openCategoryModal(${idx})" class="text-sky-600 hover:underline font-semibold">Edit</button>
-                    ${s.categories.length > 1 ? `<button type="button" onclick="removeCategory(${idx})" class="text-rose-600 hover:underline">Remove</button>` : ''}
+                    ${s.categories.length > 1 ? `<button type="button" onclick="removeCategory(${idx})" class="text-rose-600 hover:underline font-semibold">Delete</button>` : ''}
                   </div>
                 </div>
               `).join('')}
@@ -2623,8 +2637,11 @@
               </div>
               <div class="divide-y divide-slate-100 text-xs max-h-60 overflow-y-auto">
                 ${s.engineers.map(e => `<div class="py-2 flex items-center justify-between gap-2">
-                  <div><b>${esc(e.name)}</b><br><span class="text-slate-500">Scope: ${esc(e.assignedLc)} &middot; Pwd: ${esc(e.password)}</span></div>
-                  <button type="button" onclick="removeEngineer('${esc(e.id)}')" class="text-rose-600 hover:underline">Remove</button>
+                  <div class="min-w-0"><b>${esc(e.name)}</b><br><span class="text-slate-500">Scope: ${esc(e.assignedLc)} &middot; Pwd: ${esc(e.password)}</span></div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openAddEngineerModal('${esc(e.id)}')" class="text-sky-600 hover:underline font-semibold">Edit</button>
+                    ${s.engineers.length > 1 ? `<button type="button" onclick="removeEngineer('${esc(e.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>` : ''}
+                  </div>
                 </div>`).join('')}
               </div>
             </div>
@@ -2636,8 +2653,11 @@
               </div>
               <div class="divide-y divide-slate-100 text-xs max-h-60 overflow-y-auto">
                 ${s.recipients.map(r => `<div class="py-2 flex items-center justify-between gap-2">
-                  <div><b>${esc(r.name)}</b> (${esc(r.email)})<br><span class="text-slate-500">${esc(r.address)}</span></div>
-                  <button type="button" onclick="removeRecipient('${esc(r.id)}')" class="text-rose-600 hover:underline">Remove</button>
+                  <div class="min-w-0"><b>${esc(r.name)}</b> (${esc(r.email)})<br><span class="text-slate-500">${esc(r.address)}</span></div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openAddRecipientModal('${esc(r.id)}')" class="text-sky-600 hover:underline font-semibold">Edit</button>
+                    <button type="button" onclick="removeRecipient('${esc(r.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>
+                  </div>
                 </div>`).join('')}
               </div>
             </div>
@@ -2675,6 +2695,56 @@
       state.settings.driveFolderId = document.getElementById('set-driveFolderId').value.trim();
       saveState();
       showToast('Cloud sync settings saved.', 'success');
+    }
+
+    function markHoSettingsDirty() {
+      const hint = document.getElementById('ho-settings-dirty-hint');
+      const btn = document.getElementById('universal-save-settings-btn');
+      if (hint) {
+        hint.textContent = 'Unsaved changes detected — click Save All Settings to apply & sync.';
+        hint.className = 'text-xs font-semibold text-amber-700';
+      }
+      if (btn) {
+        btn.classList.add('ring-2', 'ring-amber-400', 'ring-offset-1');
+      }
+    }
+
+    function saveAllHoSettings() {
+      const orgNameEl = document.getElementById('set-orgName');
+      if (orgNameEl) state.settings.orgName = orgNameEl.value.trim();
+      const hoGmailEl = document.getElementById('set-hoGmail');
+      if (hoGmailEl) state.settings.hoGmail = hoGmailEl.value.trim();
+      const defaultCcEl = document.getElementById('set-defaultCc');
+      if (defaultCcEl) state.settings.defaultCc = defaultCcEl.value.trim();
+      const orgAddrEl = document.getElementById('set-orgAddress');
+      if (orgAddrEl) state.settings.orgAddress = orgAddrEl.value.trim();
+      const emailSigEl = document.getElementById('set-emailSig');
+      if (emailSigEl) state.settings.emailSignature = emailSigEl.value;
+      const hoPinEl = document.getElementById('set-hoPin');
+      if (hoPinEl) state.settings.hoPin = hoPinEl.value.trim() || '1234';
+
+      const appUrlEl = document.getElementById('set-appsScriptUrl');
+      if (appUrlEl) state.settings.appsScriptUrl = appUrlEl.value.trim();
+      const drvIdEl = document.getElementById('set-driveFolderId');
+      if (drvIdEl) state.settings.driveFolderId = drvIdEl.value.trim();
+
+      state.projects.forEach(p => {
+        const patEl = document.getElementById('num-pat-' + p.lc);
+        const seqEl = document.getElementById('num-seq-' + p.lc);
+        const docEl = document.getElementById('doc-url-' + p.lc);
+        if (patEl && seqEl) {
+          state.settings.lcNumbering[p.lc] = {
+            pattern: patEl.value,
+            seq: Number(seqEl.value) || 1
+          };
+        }
+        if (docEl) p.draftDocUrl = docEl.value.trim();
+      });
+
+      logAudit('Saved All Settings', 'HO Settings', 'Global', 'Organization, Numbering & Cloud Config');
+      saveState();
+      showToast('All HO Settings saved.', 'success');
+      renderApp();
     }
 
     function copyAppsScriptTemplate() {
@@ -4083,7 +4153,7 @@ function doPost(e) {
     function openProjectDetailModal(lc) {
       const p = state.projects.find(x => x.lc === lc);
       if (!p) return;
-      openModal(`${p.lc} — Contract, Milestones & BG/CAR Details`, `
+      openModal(`${p.lc} — Contract, Milestones & PBG/EMD Details`, `
         <div class="space-y-4 text-xs">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
             <div class="font-bold text-slate-900 text-sm">${esc(p.name)}</div>
@@ -4105,11 +4175,10 @@ function doPost(e) {
           </div>
 
           <div>
-            <h4 class="font-bold text-slate-900 mb-2">Bank Guarantees &amp; CAR Policy</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div class="p-2.5 rounded-lg border border-slate-200"><b>Perf. BG:</b> ${esc(p.perfBgNo)}<br>${formatINR(p.perfBgAmount)}<br>Exp: <input type="date" value="${esc(p.perfBgExpiry)}" onchange="updateProjectField('${esc(p.lc)}','perfBgExpiry',this.value)" class="mt-1 border rounded px-1.5 py-0.5" /></div>
+            <h4 class="font-bold text-slate-900 mb-2">Performance BG (PBG) &amp; EMD</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="p-2.5 rounded-lg border border-slate-200"><b>Perf. BG (PBG):</b> ${esc(p.perfBgNo)}<br>${formatINR(p.perfBgAmount)}<br>Exp: <input type="date" value="${esc(p.perfBgExpiry)}" onchange="updateProjectField('${esc(p.lc)}','perfBgExpiry',this.value)" class="mt-1 border rounded px-1.5 py-0.5" /></div>
               <div class="p-2.5 rounded-lg border border-slate-200"><b>EMD BG:</b> ${esc(p.emdBgNo)}<br>${formatINR(p.emdBgAmount)}<br>Exp: <input type="date" value="${esc(p.emdBgExpiry)}" onchange="updateProjectField('${esc(p.lc)}','emdBgExpiry',this.value)" class="mt-1 border rounded px-1.5 py-0.5" /></div>
-              <div class="p-2.5 rounded-lg border border-slate-200"><b>CAR Policy:</b> ${esc(p.carPolicyNo)}<br>${formatINR(p.carAmount)}<br>Exp: <input type="date" value="${esc(p.carExpiry)}" onchange="updateProjectField('${esc(p.lc)}','carExpiry',this.value)" class="mt-1 border rounded px-1.5 py-0.5" /></div>
             </div>
           </div>
         </div>
@@ -4191,7 +4260,7 @@ function doPost(e) {
           </div>
 
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="font-bold text-slate-800">Performance BG, EMD / Mob BG &amp; CAR Insurance</div>
+            <div class="font-bold text-slate-800">Performance BG &amp; EMD / Mob BG</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div><label class="text-slate-600 font-semibold">Perf. BG No.</label><input id="ag-pbg-no" value="${esc(p.perfBgNo)}" class="mt-1 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white" /></div>
               <div><label class="text-slate-600 font-semibold">Perf. BG Amount (₹)</label><input id="ag-pbg-amt" type="number" value="${Number(p.perfBgAmount) || 0}" class="mt-1 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white" /></div>
@@ -4199,9 +4268,6 @@ function doPost(e) {
               <div><label class="text-slate-600 font-semibold">EMD / Mob BG No.</label><input id="ag-ebg-no" value="${esc(p.emdBgNo)}" class="mt-1 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white" /></div>
               <div><label class="text-slate-600 font-semibold">EMD BG Amount (₹)</label><input id="ag-ebg-amt" type="number" value="${Number(p.emdBgAmount) || 0}" class="mt-1 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white" /></div>
               <div><label class="text-slate-600 font-semibold">EMD BG Expiry</label><input id="ag-ebg-exp" type="date" value="${esc(p.emdBgExpiry)}" class="mt-1 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white" /></div>
-              <div><label class="text-slate-600 font-semibold">CAR Policy No.</label><input id="ag-car-no" value="${esc(p.carPolicyNo)}" class="mt-1 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white" /></div>
-              <div><label class="text-slate-600 font-semibold">CAR Sum Insured (₹)</label><input id="ag-car-amt" type="number" value="${Number(p.carAmount) || 0}" class="mt-1 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white" /></div>
-              <div><label class="text-slate-600 font-semibold">CAR Expiry</label><input id="ag-car-exp" type="date" value="${esc(p.carExpiry)}" class="mt-1 w-full px-2.5 py-1.5 rounded border border-slate-300 bg-white" /></div>
             </div>
           </div>
 
@@ -4254,9 +4320,7 @@ function doPost(e) {
       p.emdBgNo = document.getElementById('ag-ebg-no').value.trim();
       p.emdBgAmount = Number(document.getElementById('ag-ebg-amt').value) || 0;
       p.emdBgExpiry = document.getElementById('ag-ebg-exp').value;
-      p.carPolicyNo = document.getElementById('ag-car-no').value.trim();
-      p.carAmount = Number(document.getElementById('ag-car-amt').value) || 0;
-      p.carExpiry = document.getElementById('ag-car-exp').value;
+
 
       p.workScope = document.getElementById('ag-scope').value.trim();
       p.tenderDrawings = document.getElementById('ag-dwgs').value.split(',').map(x => x.trim()).filter(Boolean);
@@ -4351,7 +4415,7 @@ function doPost(e) {
       let driveUrl = document.getElementById('dw-drive').value.trim();
       const f = document.getElementById('dw-file').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f, document.getElementById('dw-lc').value, 'Drawings');
+        const up = await uploadBinaryFile(f, document.getElementById('dw-lc').value, 'Design & Drawings');
         fileUrl = up.dataUrl; fileName = up.name;
         if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
       }
@@ -4476,6 +4540,10 @@ function doPost(e) {
             <div><label class="font-semibold">Amount Received (₹)</label><input id="bl-rec" type="number" value="0" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="font-semibold">Received Date</label><input id="bl-recdate" type="date" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300" /></div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div><label class="font-semibold">Bill Copy PDF (Optional)</label><input id="bl-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
+            <div><label class="font-semibold">Drive URL (Optional)</label><input id="bl-drive" type="url" placeholder="https://drive.google.com/..." class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
           <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Save Bill</button></div>
         </form>
       `);
@@ -4495,6 +4563,10 @@ function doPost(e) {
             <div><label class="font-semibold">Received Date</label><input id="eb-recdate" type="date" value="${esc(b.receivedDate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div><label class="font-semibold">Remarks</label><input id="eb-rem" value="${esc(b.remarks || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="font-semibold">Upload Bill Copy PDF ${b.pdfName ? `(${esc(b.pdfName)})` : ''}</label><input id="eb-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
+            <div><label class="font-semibold">Drive URL (Optional)</label><input id="eb-drive" type="url" value="${esc(b.driveUrl || '')}" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
           <div class="flex justify-end gap-2 pt-1">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
             <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Update Bill</button>
@@ -4503,7 +4575,7 @@ function doPost(e) {
       `);
     }
 
-    function saveEditBill(e, billId) {
+    async function saveEditBill(e, billId) {
       e.preventDefault();
       if (!isHO()) return;
       const b = state.bills.find(x => x.id === billId);
@@ -4512,12 +4584,22 @@ function doPost(e) {
       b.receivedDate = document.getElementById('eb-recdate').value;
       b.remarks = document.getElementById('eb-rem').value.trim();
       b.turnaroundDays = b.receivedDate ? Math.max(0, daysBetween(b.billDate, b.receivedDate)) : 0;
+      let driveUrl = document.getElementById('eb-drive').value.trim();
+      const f = document.getElementById('eb-pdf').files[0];
+      if (f) {
+        const up = await uploadBinaryFile(f, b.lc, 'Bill Copies');
+        b.pdfUrl = up.dataUrl;
+        b.pdfName = up.name;
+        if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
+      }
+      b.driveUrl = driveUrl;
       logAudit('Updated Payment', 'Bill Copies', b.billNo, `${b.lc} Received: ${formatINR(b.amountReceived)}`);
-      saveState(); closeModal(); showToast('Bill payment updated.', 'success'); renderApp();
+      saveState(); closeModal(); showToast('Bill updated.', 'success'); renderApp();
     }
 
-    function saveNewBill(e) {
+    async function saveNewBill(e) {
       e.preventDefault();
+      const lc = document.getElementById('bl-lc').value;
       const baseAmount = Number(document.getElementById('bl-base').value) || 0;
       const pvcAmount = Number(document.getElementById('bl-pvc').value) || 0;
       const grossAmount = baseAmount + pvcAmount;
@@ -4531,16 +4613,27 @@ function doPost(e) {
       const receivedDate = document.getElementById('bl-recdate').value;
       const turnaroundDays = receivedDate ? Math.max(0, daysBetween(billDate, receivedDate)) : 0;
 
-      logAudit('Created', 'Bill Copies', document.getElementById('bl-no').value.trim(), document.getElementById('bl-lc').value);
+      let pdfUrl = '';
+      let pdfName = '';
+      let driveUrl = document.getElementById('bl-drive').value.trim();
+      const f = document.getElementById('bl-pdf').files[0];
+      if (f) {
+        const up = await uploadBinaryFile(f, lc, 'Bill Copies');
+        pdfUrl = up.dataUrl;
+        pdfName = up.name;
+        if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
+      }
+
+      logAudit('Created', 'Bill Copies', document.getElementById('bl-no').value.trim(), lc);
       state.bills.unshift({
         id: uid('bil'),
-        lc: document.getElementById('bl-lc').value,
+        lc,
         billNo: document.getElementById('bl-no').value.trim(),
         billType: document.getElementById('bl-type').value,
         billDate, baseAmount, pvcAmount, grossAmount,
         recoveries: { sd, it, igst: 0, sgst, royalty: oth, labourCess: 0, advances: 0 },
         netPayable, amountReceived, receivedDate, turnaroundDays,
-        pdfName: '', pdfUrl: '', driveUrl: '', remarks: ''
+        pdfName, pdfUrl, driveUrl, remarks: ''
       });
       saveState(); closeModal(); showToast('Bill saved.', 'success'); renderApp();
     }
@@ -4744,59 +4837,90 @@ function doPost(e) {
       renderApp();
     }
 
-    function openAddEngineerModal() {
-      openModal('Add Site Engineer', `
-        <form onsubmit="saveNewEngineer(event)" class="space-y-3 text-xs">
-          <div><label class="font-semibold">Name &amp; Designation</label><input id="ne-name" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+    function openAddEngineerModal(engId = null) {
+      const ex = engId ? state.settings.engineers.find(x => x.id === engId) : null;
+      openModal(ex ? `Edit Site Engineer — ${ex.name}` : 'Add Site Engineer', `
+        <form onsubmit="saveNewEngineer(event, '${ex ? esc(ex.id) : ''}')" class="space-y-3 text-xs">
+          <div><label class="font-semibold">Name &amp; Designation</label><input id="ne-name" value="${ex ? esc(ex.name) : ''}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="font-semibold">Assigned LC</label><select id="ne-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><option value="ALL">ALL (${state.projects.length} LCs)</option>${state.projects.map(p => `<option value="${esc(p.lc)}">${esc(p.lc)}</option>`).join('')}</select></div>
-            <div><label class="font-semibold">Password</label><input id="ne-pwd" value="site1234" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Assigned LC</label><select id="ne-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><option value="ALL" ${ex && ex.assignedLc === 'ALL' ? 'selected' : ''}>ALL (${state.projects.length} LCs)</option>${state.projects.map(p => `<option value="${esc(p.lc)}" ${ex && ex.assignedLc === p.lc ? 'selected' : ''}>${esc(p.lc)}</option>`).join('')}</select></div>
+            <div><label class="font-semibold">Password</label><input id="ne-pwd" value="${ex ? esc(ex.password) : 'site1234'}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
-          <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Add Engineer</button></div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">${ex ? 'Update Engineer' : 'Add Engineer'}</button>
+          </div>
         </form>
       `);
     }
 
-    function saveNewEngineer(e) {
+    function saveNewEngineer(e, engId = '') {
       e.preventDefault();
-      state.settings.engineers.push({
-        id: uid('eng'),
+      const ex = engId ? state.settings.engineers.find(x => x.id === engId) : null;
+      const payload = {
+        id: ex ? ex.id : uid('eng'),
         name: document.getElementById('ne-name').value.trim(),
         assignedLc: document.getElementById('ne-lc').value,
         password: document.getElementById('ne-pwd').value,
-        phone: ''
-      });
+        phone: ex ? (ex.phone || '') : ''
+      };
+      if (ex) {
+        Object.assign(ex, payload);
+        logAudit('Edited Engineer', 'HO Settings', ex.name, ex.assignedLc);
+        showToast('Site Engineer updated.', 'success');
+      } else {
+        state.settings.engineers.push(payload);
+        logAudit('Added Engineer', 'HO Settings', payload.name, payload.assignedLc);
+        showToast('Site Engineer added.', 'success');
+      }
       saveState(); closeModal(); renderApp();
     }
 
     function removeEngineer(id) {
-      if (!confirm('Remove this Site Engineer?')) return;
+      if (!confirm('Delete this Site Engineer?')) return;
+      const ex = state.settings.engineers.find(x => x.id === id);
       state.settings.engineers = state.settings.engineers.filter(x => x.id !== id);
-      saveState(); renderApp();
+      if (ex) logAudit('Deleted Engineer', 'HO Settings', ex.name, '');
+      saveState(); showToast('Site Engineer deleted.', 'info'); renderApp();
     }
 
-    function openAddRecipientModal() {
-      openModal('Add Railway / Govt. Recipient', `
-        <form onsubmit="saveNewRecipient(event)" class="space-y-3 text-xs">
+    function openAddRecipientModal(recId = null) {
+      const ex = recId ? state.settings.recipients.find(x => x.id === recId) : null;
+      openModal(ex ? `Edit Recipient — ${ex.name}` : 'Add Railway / Govt. Recipient', `
+        <form onsubmit="saveNewRecipient(event, '${ex ? esc(ex.id) : ''}')" class="space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="font-semibold">Short Name</label><input id="nr-name" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Email</label><input id="nr-email" type="email" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Short Name</label><input id="nr-name" value="${ex ? esc(ex.name) : ''}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Email</label><input id="nr-email" type="email" value="${ex ? esc(ex.email) : ''}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
-          <div><label class="font-semibold">Office Address</label><input id="nr-addr" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Add Recipient</button></div>
+          <div><label class="font-semibold">Office Address</label><input id="nr-addr" value="${ex ? esc(ex.address) : ''}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">${ex ? 'Update Recipient' : 'Add Recipient'}</button>
+          </div>
         </form>
       `);
     }
 
-    function saveNewRecipient(e) {
+    function saveNewRecipient(e, recId = '') {
       e.preventDefault();
-      state.settings.recipients.push({
-        id: uid('rec'),
+      const ex = recId ? state.settings.recipients.find(x => x.id === recId) : null;
+      const payload = {
+        id: ex ? ex.id : uid('rec'),
         name: document.getElementById('nr-name').value.trim(),
-        designation: '', office: '',
+        designation: ex ? (ex.designation || '') : '',
+        office: ex ? (ex.office || '') : '',
         address: document.getElementById('nr-addr').value.trim(),
         email: document.getElementById('nr-email').value.trim()
-      });
+      };
+      if (ex) {
+        Object.assign(ex, payload);
+        logAudit('Edited Recipient', 'HO Settings', ex.name, ex.email);
+        showToast('Recipient updated.', 'success');
+      } else {
+        state.settings.recipients.push(payload);
+        logAudit('Added Recipient', 'HO Settings', payload.name, payload.email);
+        showToast('Recipient added.', 'success');
+      }
       saveState(); closeModal(); renderApp();
     }
 
@@ -5116,8 +5240,19 @@ function doPost(e) {
     function printLetterA4(letterId) {
       const l = state.letters.find(x => x.id === letterId);
       if (!l) return;
-      const label = l.refNo || l.lc || 'Draft Letter';
-      triggerA4Print(buildLetterA4Html(l, false), `Letterhead Print — ${label}`);
+      const proj = state.projects.find(p => p.lc === l.lc);
+      const wordUrl = safeUrl(l.driveUrl) || safeUrl(proj ? proj.draftDocUrl : '');
+      if (wordUrl) {
+        window.open(wordUrl, '_blank', 'noopener');
+        return;
+      }
+      if ((l.body || '').trim().length > 0) {
+        const label = l.refNo || l.lc || 'Draft Letter';
+        triggerA4Print(buildLetterA4Html(l, false), `Letterhead Print — ${label}`);
+        return;
+      }
+      showToast(`No Word / Doc link set for ${l.lc} yet. Please add the link.`, 'warning');
+      openSetLcDocLinkModal(l.lc);
     }
 
     function printAgreementSheet(lc) {
@@ -5463,9 +5598,8 @@ function doPost(e) {
       const bgAlerts = [];
       visProjects.forEach(p => {
         [
-          { type: 'Performance BG', ref: p.perfBgNo, expiry: p.perfBgExpiry },
-          { type: 'EMD / Mob BG', ref: p.emdBgNo, expiry: p.emdBgExpiry },
-          { type: 'CAR Insurance', ref: p.carPolicyNo, expiry: p.carExpiry }
+          { type: 'PBG (Performance BG)', ref: p.perfBgNo, expiry: p.perfBgExpiry },
+          { type: 'EMD (EMD / Mob BG)', ref: p.emdBgNo, expiry: p.emdBgExpiry }
         ].forEach(c => {
           if (!c.expiry) return;
           const rem = daysBetween(TODAY_ISO, c.expiry);
@@ -5488,7 +5622,7 @@ function doPost(e) {
       if (!pendingDraftLetters.length) lines.push('  - None');
       pendingDraftLetters.forEach(l => lines.push(`  - [Draft Letter] ${l.lc}: ${l.subject} (By ${l.submittedBy})`));
 
-      lines.push('', `*3. BGs & CAR Policies Expiring <=30 Days / Expired (${bgAlerts.length}):*`);
+      lines.push('', `*3. PBG & EMD Expiring <=30 Days / Expired (${bgAlerts.length}):*`);
       if (!bgAlerts.length) lines.push('  - None');
       else bgAlerts.forEach(a => lines.push(`  - ${a.lc} ${a.type} (${a.ref}): ${a.rem < 0 ? 'EXPIRED ' + Math.abs(a.rem) + 'd ago' : 'Expires in ' + a.rem + 'd'} (${formatDateIn(a.expiry)})`));
 
