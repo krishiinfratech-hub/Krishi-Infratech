@@ -1594,6 +1594,12 @@
     // =========================================================================
     // 9. LETTERS & CORRESPONDENCE TRACKER (NO CHARTS)
     // =========================================================================
+    function compareLettersDesc(a, b) {
+      const dateCmp = (b.date || '').localeCompare(a.date || '');
+      if (dateCmp !== 0) return dateCmp;
+      return (b.refNo || '').localeCompare(a.refNo || '', undefined, { numeric: true, sensitivity: 'base' });
+    }
+
     function renderLettersTab() {
       const visProjects = getVisibleProjects();
       const visLcSet = new Set(visProjects.map(p => p.lc));
@@ -1615,7 +1621,7 @@
         if (session.letterDirFilter !== 'ALL' && l.direction !== session.letterDirFilter) return false;
         if (session.letterCatFilter !== 'ALL' && l.category !== session.letterCatFilter) return false;
         return matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]);
-      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      }).sort(compareLettersDesc);
 
       const qdLcList = isLcLocked() ? state.projects.filter(p => p.lc === session.assignedLc) : state.projects;
       const defaultQdLc = (session.quickDraftLc && qdLcList.some(p => p.lc === session.quickDraftLc))
@@ -5417,7 +5423,7 @@ function doPost(e) {
         if (session.letterDirFilter !== 'ALL' && l.direction !== session.letterDirFilter) return false;
         if (session.letterCatFilter !== 'ALL' && l.category !== session.letterCatFilter) return false;
         return matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]);
-      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      }).sort(compareLettersDesc);
 
       if (!rows.length) {
         showToast('No letters match the current project/filter to export.', 'warning');
@@ -5501,7 +5507,7 @@ function doPost(e) {
           .filter(l => (session.letterDirFilter === 'ALL' || l.direction === session.letterDirFilter) &&
                        (session.letterCatFilter === 'ALL' || l.category === session.letterCatFilter) &&
                        matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]))
-          .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+          .sort(compareLettersDesc)
           .map((l, idx) => ({
             'Sl. No.': idx + 1,
             'Project LC': l.lc,
