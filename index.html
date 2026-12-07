@@ -188,7 +188,7 @@
           <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
             <div class="relative flex-1 min-w-[200px] max-w-md">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="global-search" type="text" oninput="onGlobalSearch(this.value)" placeholder="Search LC, subject, letter/drawing/agmt/bill no., remarks..." class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
+              <input id="global-search" type="text" oninput="onGlobalSearch(this.value)" placeholder="Search LC, subject, letter/drawing/agmt/bill no., remarks... (/ or Ctrl+K)" class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" />
               <button type="button" id="clear-search-btn" onclick="clearGlobalSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
@@ -732,6 +732,8 @@
       cloudConfigUnlocked: false,
       letterDirFilter: 'ALL',
       letterCatFilter: 'ALL',
+      letterPage: 1,
+      letterPageSize: 25,
       quickDraftLc: '',
       quickDraftDate: TODAY_ISO,
       laSubView: 'activities',
@@ -1193,14 +1195,19 @@
       renderApp();
     }
 
+    let searchDebounceTimer = null;
     function onGlobalSearch(val) {
       session.searchQuery = val;
+      session.letterPage = 1;
       document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
-      renderApp();
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => renderApp(), 180);
     }
 
     function clearGlobalSearch() {
+      clearTimeout(searchDebounceTimer);
       session.searchQuery = '';
+      session.letterPage = 1;
       document.getElementById('global-search').value = '';
       document.getElementById('clear-search-btn').classList.add('hidden');
       renderApp();
@@ -1603,28 +1610,42 @@
       return (b.refNo || '').localeCompare(a.refNo || '', undefined, { numeric: true, sensitivity: 'base' });
     }
 
+    function resetLetterFilters() {
+      session.letterDirFilter = 'ALL';
+      session.letterCatFilter = 'ALL';
+      session.letterPage = 1;
+      clearGlobalSearch();
+    }
+
     function renderLettersTab() {
       const visProjects = getVisibleProjects();
       const visLcSet = new Set(visProjects.map(p => p.lc));
       const baseLetters = state.letters.filter(l => visLcSet.has(l.lc));
 
-      // Work Category breakdown table
-      const catRows = state.settings.categories.map(cat => {
-        const subset = baseLetters.filter(l => l.category === cat);
-        return {
-          cat,
-          inC: subset.filter(l => l.direction === 'IN').length,
-          outC: subset.filter(l => l.direction === 'OUT').length,
-          drC: subset.filter(l => l.direction === 'DRAFT').length,
-          tot: subset.length
-        };
-      });
-
-      const filtered = baseLetters.filter(l => {
-        if (session.letterDirFilter !== 'ALL' && l.direction !== session.letterDirFilter) return false;
+      // Live counts for direction pills (scoped by search + category + LC)
+      const scopedForCounts = baseLetters.filter(l => {
         if (session.letterCatFilter !== 'ALL' && l.category !== session.letterCatFilter) return false;
         return matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]);
-      }).sort(compareLettersDesc);
+      });
+      const dirCounts = {
+        ALL: scopedForCounts.length,
+        IN: scopedForCounts.filter(l => l.direction === 'IN').length,
+        OUT: scopedForCounts.filter(l => l.direction === 'OUT').length,
+        DRAFT: scopedForCounts.filter(l => l.direction === 'DRAFT').length
+      };
+
+      const filtered = scopedForCounts
+        .filter(l => session.letterDirFilter === 'ALL' || l.direction === session.letterDirFilter)
+        .sort(compareLettersDesc);
+
+      const pageSize = session.letterPageSize === 'ALL' ? Math.max(1, filtered.length) : (Number(session.letterPageSize) || 25);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      if (session.letterPage > totalPages) session.letterPage = totalPages;
+      if (session.letterPage < 1) session.letterPage = 1;
+      const startIdx = (session.letterPage - 1) * pageSize;
+      const pagedLetters = session.letterPageSize === 'ALL' ? filtered : filtered.slice(startIdx, startIdx + pageSize);
+
+      const hasActiveFilters = session.letterDirFilter !== 'ALL' || session.letterCatFilter !== 'ALL' || (session.searchQuery || '').trim() !== '';
 
       const qdLcList = isLcLocked() ? state.projects.filter(p => p.lc === session.assignedLc) : state.projects;
       const defaultQdLc = (session.quickDraftLc && qdLcList.some(p => p.lc === session.quickDraftLc))
@@ -1638,7 +1659,7 @@
       const qdDocUrl = safeUrl(qdProj ? qdProj.draftDocUrl : '');
 
       return `
-        <div class="space-y-5">
+        <div class="space-y-4">
           <!-- 4-Step LC Master Word / Doc Letter Drafting Panel -->
           <div class="bg-gradient-to-r from-sky-50 via-white to-indigo-50 rounded-2xl border border-sky-200 p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1696,68 +1717,106 @@
           </div>
 
           <!-- Action & Filter Header -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
               ${['ALL', 'IN', 'OUT', 'DRAFT'].map(dir => {
                 const act = session.letterDirFilter === dir;
-                return `<button type="button" onclick="session.letterDirFilter='${dir}'; renderApp();" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${act ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${dir}</button>`;
+                return `<button type="button" onclick="session.letterDirFilter='${dir}'; session.letterPage=1; renderApp();" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5 ${act ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                  <span>${dir}</span>
+                  <span class="px-1.5 py-0.2 rounded-full text-[10px] ${act ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}">${dirCounts[dir]}</span>
+                </button>`;
               }).join('')}
-              <select onchange="session.letterCatFilter=this.value; renderApp();" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white outline-none">
+              <select onchange="session.letterCatFilter=this.value; session.letterPage=1; renderApp();" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white outline-none">
                 <option value="ALL">All Categories</option>
                 ${state.settings.categories.map(c => `<option value="${esc(c)}" ${session.letterCatFilter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
               </select>
+              ${hasActiveFilters ? `<button type="button" onclick="resetLetterFilters()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">Reset</button>` : ''}
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="exportLettersExcelWithLinks()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-700"></i> Export Excel (with Links)
-              </button>
               <button type="button" onclick="openInLetterModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
-                <i data-lucide="inbox" class="w-3.5 h-3.5 text-sky-600"></i> Log IN Letter
+                <i data-lucide="inbox" class="w-3.5 h-3.5 text-sky-600"></i> Log IN
               </button>
               ${isHO() ? `
                 <button type="button" onclick="openOldOutLetterModal()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
-                  <i data-lucide="archive" class="w-3.5 h-3.5 text-emerald-600"></i> Log Past OUT Letter
+                  <i data-lucide="archive" class="w-3.5 h-3.5 text-emerald-600"></i> Log Past OUT
                 </button>
               ` : ''}
+              <button type="button" onclick="exportLettersExcelWithLinks()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-700"></i> Export Excel
+              </button>
             </div>
           </div>
 
-          <!-- Work Category Breakdown Table (No Charts) -->
+          <!-- Correspondence Register Table (Optimized 7-Column Layout) -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase tracking-wider">Work Category Correspondence Breakdown</div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs">
-                <thead>
-                  <tr class="bg-slate-50/50 text-slate-500 border-b border-slate-200">
-                    <th class="py-2 px-4">Work Category</th>
-                    <th class="py-2 px-3 text-center">IN</th>
-                    <th class="py-2 px-3 text-center">OUT</th>
-                    <th class="py-2 px-3 text-center">DRAFT</th>
-                    <th class="py-2 px-3 text-center">Total</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${catRows.map(r => `
-                    <tr class="hover:bg-slate-50">
-                      <td class="py-2 px-4 font-medium text-slate-800">${esc(r.cat)}</td>
-                      <td class="py-2 px-3 text-center text-sky-700 font-semibold">${r.inC}</td>
-                      <td class="py-2 px-3 text-center text-emerald-700 font-semibold">${r.outC}</td>
-                      <td class="py-2 px-3 text-center text-pink-700 font-semibold">${r.drC}</td>
-                      <td class="py-2 px-3 text-center font-bold text-slate-900">${r.tot}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Correspondence Register Table -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Correspondence Register (${filtered.length})</span>
+              <div class="flex items-center gap-2 text-xs text-slate-600">
+                <span>Rows:</span>
+                <select onchange="session.letterPageSize=this.value; session.letterPage=1; renderApp();" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold outline-none">
+                  ${[25, 50, 100, 'ALL'].map(sz => `<option value="${sz}" ${String(session.letterPageSize) === String(sz) ? 'selected' : ''}>${sz}</option>`).join('')}
+                </select>
+              </div>
             </div>
-            <div class="overflow-x-auto">
+            <!-- Mobile Card View (md:hidden) -->
+            <div class="md:hidden divide-y divide-slate-200">
+              ${pagedLetters.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500">No correspondence matches the active filters.</div>` : pagedLetters.map((l, idx) => {
+                const dirBadge = l.direction === 'IN'
+                  ? 'bg-sky-100 text-sky-800'
+                  : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800');
+                const drvUrl = safeUrl(l.driveUrl);
+                const hasThread = l.replyToId || state.letters.some(x => x.replyToId === l.id);
+                return `
+                  <div class="p-3.5 space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] text-slate-400 font-semibold">#${startIdx + idx + 1}</span>
+                        <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-bold">${esc(l.lc)}</span>
+                        <span class="px-2 py-0.5 rounded font-bold text-[10px] ${dirBadge}">${esc(l.direction)}</span>
+                        ${l.direction === 'DRAFT' && l.hoStatus ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">${esc(l.hoStatus)}</span>` : ''}
+                      </div>
+                      <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${formatDateIn(l.date)}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-bold text-slate-900">${l.refNo ? esc(l.refNo) : (l.direction === 'DRAFT' ? '<span class="text-slate-400 italic font-normal">Unnumbered Draft</span>' : '—')}</span>
+                      ${l.trackingNo ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">SP: ${esc(l.trackingNo)}</span>` : ''}
+                    </div>
+                    <p class="font-semibold text-slate-900 leading-snug">${esc(l.subject)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">${esc(l.category)}</span>
+                      ${hasThread ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">Threaded</span>` : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-600 bg-slate-50 rounded-lg p-2 space-y-0.5">
+                      <div><span class="font-semibold text-slate-700">From:</span> ${esc(l.fromText)}</div>
+                      <div><span class="font-semibold text-slate-800">To:</span> ${esc(l.toText)}</div>
+                      ${l.copyTo && l.copyTo.length ? `<div class="text-slate-500">CC: ${l.copyTo.map(c => esc(c.name)).join(', ')}</div>` : ''}
+                    </div>
+                    ${(drvUrl || (l.enclosures || []).length) ? `
+                      <div class="flex flex-wrap items-center gap-1">
+                        ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> ${l.direction === 'DRAFT' ? 'Word / Doc' : 'Drive PDF'}</a>` : ''}
+                        ${(l.enclosures || []).map((en, eIdx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${eIdx})" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
+                      </div>
+                    ` : ''}
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                      ${hasThread ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3 h-3"></i> Thread</button>` : ''}
+                      ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3 h-3"></i> Print</button>` : ''}
+                      ${l.direction === 'IN' ? `<button type="button" onclick="openInLetterModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
+                      ${l.direction === 'DRAFT' ? `<button type="button" onclick="${(l.body || '').trim() ? `openLetterComposerModal('${esc(l.id)}', 'DRAFT')` : `openEditDraftDocModal('${esc(l.id)}')`}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
+                      ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Approve</button>` : ''}
+                      ${l.direction === 'OUT' && isHO() ? (l.isPastOut
+                        ? `<button type="button" onclick="openOldOutLetterModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>`
+                        : (!(l.body || '').trim()
+                          ? `<button type="button" onclick="openEditDraftDocModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`
+                          : `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'OUT')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`)) : ''}
+                      ${isHO() ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" aria-label="Delete letter" class="ml-auto p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 whitespace-nowrap">
@@ -1774,42 +1833,44 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
-                  ${filtered.length === 0 ? `<tr><td colspan="11" class="p-8 text-center text-xs text-slate-500">No correspondence matches the active filters.</td></tr>` : filtered.map(l => {
+                  ${pagedLetters.length === 0 ? `<tr><td colspan="10" class="p-8 text-center text-xs text-slate-500">No correspondence matches the active filters.</td></tr>` : pagedLetters.map(l => {
                     const dirBadge = l.direction === 'IN'
                       ? 'bg-sky-100 text-sky-800'
                       : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800');
                     const drvUrl = safeUrl(l.driveUrl);
+                    const hasThread = l.replyToId || state.letters.some(x => x.replyToId === l.id);
                     return `
-                      <tr class="hover:bg-slate-50/80 align-top">
+                      <tr class="hover:bg-slate-50/80 align-top transition-colors">
                         <td class="py-2.5 px-3 border-r border-slate-100 font-bold text-sky-700 whitespace-nowrap">${esc(l.lc)}</td>
                         <td class="py-2.5 px-3 border-r border-slate-100 text-center whitespace-nowrap">
-                          <span class="px-2 py-0.5 rounded font-bold ${dirBadge}">${esc(l.direction)}</span>
+                          <span class="px-2 py-0.5 rounded font-bold text-[10px] ${dirBadge}">${esc(l.direction)}</span>
+                          ${l.direction === 'DRAFT' && l.hoStatus ? `<div class="mt-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">${esc(l.hoStatus)}</div>` : ''}
                         </td>
-                        <td class="py-2.5 px-3 border-r border-slate-100 font-semibold text-slate-800 whitespace-nowrap">
-                          <div>${l.refNo ? esc(l.refNo) : (l.direction === 'DRAFT' ? 'Unnumbered Draft' : '—')}</div>
+                        <td class="py-2.5 px-3 border-r border-slate-100 font-semibold text-slate-900 min-w-[255px] max-w-[280px] break-words leading-snug">
+                          <div>${l.refNo ? esc(l.refNo) : (l.direction === 'DRAFT' ? '<span class="text-slate-400 italic font-normal">Unnumbered Draft</span>' : '—')}</div>
                           ${l.trackingNo ? `<div class="mt-0.5 text-[10px] font-medium text-indigo-700">SP: ${esc(l.trackingNo)}</div>` : ''}
                         </td>
                         <td class="py-2.5 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">${formatDateIn(l.date)}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 whitespace-nowrap">${esc(l.category)}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 min-w-[140px]">${esc(l.fromText)}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 min-w-[150px]">
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 max-w-[120px] break-words">${esc(l.category)}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 min-w-[110px] max-w-[170px] break-words">${esc(l.fromText)}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-700 min-w-[120px] max-w-[180px] break-words">
                           <div>${esc(l.toText)}</div>
                           ${l.copyTo && l.copyTo.length ? `<div class="mt-0.5 text-[10px] text-slate-500">CC: ${l.copyTo.map(c => esc(c.name)).join(', ')}</div>` : ''}
                         </td>
-                        <td class="py-2.5 px-3 border-r border-slate-100 font-medium text-slate-900 min-w-[220px] max-w-[340px]">${esc(l.subject)}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-100 min-w-[180px] max-w-[260px]">
+                        <td class="py-2.5 px-3 border-r border-slate-100 font-medium text-slate-900 min-w-[180px] max-w-[280px] break-words">${esc(l.subject)}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 min-w-[130px] max-w-[190px]">
                           <div class="flex flex-wrap items-center gap-1">
                             ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> ${l.direction === 'DRAFT' ? 'Word / Doc' : 'Drive PDF'}</a>` : ''}
-                            ${(l.enclosures || []).map((en, idx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${idx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
+                            ${(l.enclosures || []).map((en, eIdx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${eIdx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
                             ${!drvUrl && !(l.enclosures || []).length ? '<span class="text-slate-400">—</span>' : ''}
                           </div>
                         </td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
                           <div class="inline-flex flex-wrap items-center justify-end gap-1">
-                            ${(l.replyToId || state.letters.some(x => x.replyToId === l.id)) ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3 h-3"></i> Thread</button>` : ''}
+                            ${hasThread ? `<button type="button" onclick="openLetterThreadModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="git-branch" class="w-3 h-3"></i> Thread</button>` : ''}
                             ${(l.direction !== 'IN' && !l.isPastOut && (l.body || '').trim().length > 0) ? `<button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="printer" class="w-3 h-3"></i> Print</button>` : ''}
                             ${l.direction === 'IN' ? `<button type="button" onclick="openInLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
-                            ${l.direction === 'DRAFT' ? `<button type="button" onclick="openEditDraftDocModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
+                            ${l.direction === 'DRAFT' ? `<button type="button" onclick="${(l.body || '').trim() ? `openLetterComposerModal('${esc(l.id)}', 'DRAFT')` : `openEditDraftDocModal('${esc(l.id)}')`}" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
                             ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Approve</button>` : ''}
                             ${l.direction === 'OUT' && isHO() ? (l.isPastOut
                               ? `<button type="button" onclick="openOldOutLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>`
@@ -1825,6 +1886,18 @@
                 </tbody>
               </table>
             </div>
+            ${filtered.length > 0 ? `
+              <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <span>Showing <b>${startIdx + 1}</b>–<b>${Math.min(startIdx + pagedLetters.length, filtered.length)}</b> of <b>${filtered.length}</b> letters</span>
+                ${totalPages > 1 ? `
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" ${session.letterPage <= 1 ? 'disabled' : ''} onclick="session.letterPage=Math.max(1, session.letterPage-1); renderApp();" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold">Prev</button>
+                    <span class="px-2 font-semibold text-slate-800">Page ${session.letterPage} / ${totalPages}</span>
+                    <button type="button" ${session.letterPage >= totalPages ? 'disabled' : ''} onclick="session.letterPage=Math.min(${totalPages}, session.letterPage+1); renderApp();" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold">Next</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
           </div>
         </div>
       `;
@@ -1846,7 +1919,30 @@
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="md:hidden divide-y divide-slate-200">
+              ${list.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500">No hindrances match the active filters.</div>` : list.map(h => `
+                <div class="p-3.5 space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-bold">${esc(h.lc)}</span>
+                      <span class="font-semibold text-slate-800">${esc(h.category)}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">${esc(h.eotStatus)}</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">${h.impactedDays}d</span>
+                  </div>
+                  <p class="font-medium text-slate-900 leading-snug">${esc(h.description)}</p>
+                  <div class="text-[11px] text-slate-600 bg-slate-50 rounded-lg p-2 space-y-0.5">
+                    <div>Period: <b>${formatDateIn(h.startDate)} &rarr; ${formatDateIn(h.endDate)}</b> &middot; EOT Claimed: <b>${h.eotClaimedDays}d</b></div>
+                    <div>Refs: ${esc(h.letterRefs || '—')}</div>
+                  </div>
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button type="button" onclick="openEditHindranceModal('${esc(h.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-semibold">Edit</button>
+                    ${isHO() ? `<button type="button" onclick="deleteRecord('hindrances','${esc(h.id)}')" aria-label="Delete hindrance" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
                   <tr class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
@@ -2202,9 +2298,45 @@
               <span class="font-semibold text-slate-500">Showing ${filteredActs.length} of ${totalActs} items</span>
             </div>
 
-            <!-- LA Activities Table -->
+            <!-- LA Activities Table & Mobile Cards -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div class="overflow-x-auto">
+              <div class="md:hidden divide-y divide-slate-200">
+                ${filteredActs.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500">No LA activities match the active filters.</div>` : filteredActs.map(a => {
+                  const drv = safeUrl(a.driveUrl);
+                  return `
+                    <div class="p-3.5 space-y-2 text-xs">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-bold">${esc(a.lc)}</span>
+                          <span class="font-bold text-slate-800">${esc(a.section)}</span>
+                          <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">${a.part.startsWith('Part A') ? 'Part A' : 'Part B'} #${a.slNo}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-500">${esc(a.clauseRef || '—')}</span>
+                      </div>
+                      <p class="font-medium text-slate-900 leading-snug">${esc(a.title)}</p>
+                      ${(a.timeline || a.deliverable) ? `<div class="text-[11px] text-slate-500">${a.timeline ? `Timeline: <b>${esc(a.timeline)}</b>` : ''} ${a.deliverable ? `&middot; Deliverable: <b>${esc(a.deliverable)}</b>` : ''}</div>` : ''}
+                      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <select onchange="updateLaActivityStatus('${esc(a.id)}', this.value)" class="px-2 py-1 rounded-lg border text-[11px] font-semibold outline-none ${laStatusBadgeClass(a.status)}">
+                          ${LA_STATUSES.map(st => `<option value="${esc(st)}" ${a.status === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+                        </select>
+                        <span class="text-[11px] text-slate-500">${formatDateIn(a.date)}</span>
+                      </div>
+                      ${(a.evidence || drv || a.fileUrl) ? `
+                        <div class="text-[11px] text-slate-600 bg-slate-50 rounded-lg p-2 flex flex-wrap items-center gap-1.5">
+                          ${a.evidence ? `<span>${esc(a.evidence)}</span>` : ''}
+                          ${drv ? `<a href="${esc(drv)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Drive PDF</a>` : ''}
+                          ${a.fileUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(a.fileName || a.evidence || a.section)}','${esc(a.fileUrl)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 text-[10px] font-semibold"><i data-lucide="eye" class="w-3 h-3"></i> View PDF</button>` : ''}
+                        </div>
+                      ` : ''}
+                      <div class="flex items-center justify-end gap-1.5 pt-0.5">
+                        <button type="button" onclick="openEditLaActivityModal('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-semibold">Edit</button>
+                        ${isHO() ? `<button type="button" onclick="deleteLaActivity('${esc(a.id)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
@@ -2317,9 +2449,43 @@
               <span class="font-semibold text-slate-500">Showing ${filteredParcels.length} parcel(s)</span>
             </div>
 
-            <!-- 20E Land Schedules Table -->
+            <!-- 20E Land Schedules Table & Mobile Cards -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div class="overflow-x-auto">
+              <div class="md:hidden divide-y divide-slate-200">
+                ${filteredParcels.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500">No land parcels match the active filters.</div>` : filteredParcels.map((p, idx) => `
+                  <div class="p-3.5 space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] text-slate-400 font-semibold">#${idx + 1}</span>
+                        <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-bold">${esc(p.lc)}</span>
+                        <span class="font-bold text-slate-900">${esc(p.village)}</span>
+                      </div>
+                      <span class="font-bold text-sky-700 whitespace-nowrap">${(Number(p.extentAcres) || 0).toFixed(2)} Ac</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                      <span>Mother LPM: <b>${esc(p.motherLpm)}</b></span>
+                      <span>New LPM: <b class="text-slate-900">${esc(p.newLpm)}</b></span>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${p.landType === 'GOVERNMENT' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-800'}">${esc(p.landType)} (${esc(p.classification)})</span>
+                    </div>
+                    <div class="font-medium text-slate-800">${esc(p.pattadar)}</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 bg-slate-50 rounded-lg p-2">
+                      <div>Trees: ${esc(p.trees || 'Nil')} &middot; Struct: ${esc(p.structures || 'Nil')}</div>
+                      <div class="font-semibold">${p.awardAmount ? formatINR(p.awardAmount) : 'Award —'} (${esc(p.paymentStatus || 'Pending')})</div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">${esc(p.laStatus || '20E Submitted')}</span>
+                        ${p.possessionDate ? `<span class="text-[10px] text-emerald-700 font-medium">Poss: ${formatDateIn(p.possessionDate)}</span>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button type="button" onclick="openEditLaParcelModal('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-[11px] font-semibold">Edit</button>
+                        ${isHO() ? `<button type="button" onclick="deleteLaParcel('${esc(p.id)}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr class="bg-slate-100 text-slate-600 uppercase text-[10px] tracking-wider border-b border-slate-200">
@@ -5849,6 +6015,41 @@ function doPost(e) {
       const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(state.settings.defaultCc || '')}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       window.open(url, '_blank', 'noopener');
     }
+
+    // Keyboard Shortcuts: Esc closes modals, '/' or Ctrl+K focuses search
+    document.addEventListener('keydown', (e) => {
+      const previewRoot = document.getElementById('preview-modal-root');
+      const modalRoot = document.getElementById('modal-root');
+      const previewOpen = previewRoot && !previewRoot.classList.contains('hidden');
+      const modalOpen = modalRoot && !modalRoot.classList.contains('hidden');
+
+      if (e.key === 'Escape') {
+        if (previewOpen) {
+          closeLetterPreviewModal();
+          return;
+        }
+        if (modalOpen) {
+          closeModal();
+          return;
+        }
+      }
+
+      if (!session.loggedIn || previewOpen || modalOpen) return;
+
+      const isCtrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+      const ae = document.activeElement;
+      const inField = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
+      const isSlash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !inField;
+
+      if (isCtrlK || isSlash) {
+        const searchEl = document.getElementById('global-search');
+        if (searchEl) {
+          e.preventDefault();
+          searchEl.focus();
+          searchEl.select();
+        }
+      }
+    });
 
     // Boot
     window.addEventListener('DOMContentLoaded', () => {
