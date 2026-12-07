@@ -1187,6 +1187,9 @@
     function setGlobalLc(lc) {
       if (isLcLocked()) return;
       session.globalLc = lc;
+      if (lc && lc !== 'ALL') {
+        session.quickDraftLc = lc;
+      }
       renderApp();
     }
 
@@ -1808,9 +1811,11 @@
                             ${l.direction === 'IN' ? `<button type="button" onclick="openInLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
                             ${l.direction === 'DRAFT' ? `<button type="button" onclick="openEditDraftDocModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>` : ''}
                             ${l.direction === 'DRAFT' && isHO() ? `<button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Approve</button>` : ''}
-                            ${l.direction === 'OUT' && isHO() ? ((l.isPastOut || (l.hoStatus === 'Dispatched' && !(l.body || '').trim()))
+                            ${l.direction === 'OUT' && isHO() ? (l.isPastOut
                               ? `<button type="button" onclick="openOldOutLetterModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button>`
-                              : `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'OUT')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`) : ''}
+                              : (!(l.body || '').trim()
+                                ? `<button type="button" onclick="openEditDraftDocModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`
+                                : `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'OUT')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`)) : ''}
                             ${isHO() ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" aria-label="Delete letter" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
                           </div>
                         </td>
@@ -3167,7 +3172,7 @@ function doPost(e) {
       const wordUrl = safeUrl(ex.driveUrl || (proj ? proj.draftDocUrl : ''));
       tempDraftDocEnclosures = Array.isArray(ex.enclosures) ? ex.enclosures.map(e => ({ ...e })) : [];
 
-      openModal(`Edit DRAFT Letter — ${ex.refNo || ex.lc}`, `
+      openModal(`Edit ${ex.direction} Letter — ${ex.refNo || ex.lc}`, `
         <form onsubmit="saveEditDraftDocModal(event, '${esc(ex.id)}')" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
@@ -3251,10 +3256,10 @@ function doPost(e) {
       ex.enclosures = tempDraftDocEnclosures.slice();
       ex.driveUrl = document.getElementById('ddoc-word-url').value.trim();
 
-      logAudit('Edited DRAFT', 'Letters', ex.refNo || ex.lc, ex.subject);
+      logAudit('Edited ' + ex.direction, 'Letters', ex.refNo || ex.lc, ex.subject);
       saveState();
       closeModal();
-      showToast('DRAFT letter updated.', 'success');
+      showToast(`${ex.direction} letter updated.`, 'success');
       renderApp();
     }
 
