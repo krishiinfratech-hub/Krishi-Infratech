@@ -101,8 +101,8 @@
             <select id="login-engineer-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password <span class="text-slate-400 font-normal lowercase">(default: site1234)</span></label>
-            <input id="login-site-password" type="password" value="site1234" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" placeholder="Enter site engineer password" />
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+            <input id="login-site-password" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none" placeholder="Enter site engineer password" />
           </div>
           <div id="site-login-scope-hint" class="text-xs text-slate-600 bg-sky-50 border border-sky-200 rounded-xl p-3 flex items-start gap-2">
             <i data-lucide="shield-check" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i>
@@ -116,8 +116,8 @@
         <!-- Head Office Login -->
         <form id="ho-login-form" onsubmit="handleHoLogin(event)" class="space-y-4 hidden">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Head Office PIN <span class="text-slate-400 font-normal lowercase">(default: 1234)</span></label>
-            <input id="login-ho-pin" type="password" value="1234" maxlength="12" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none" placeholder="Enter HO PIN" />
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Head Office PIN</label>
+            <input id="login-ho-pin" type="password" maxlength="12" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none" placeholder="Enter HO PIN" />
           </div>
           <div class="text-xs text-slate-600 bg-pink-50 border border-pink-200 rounded-xl p-3 flex items-start gap-2">
             <i data-lucide="key-round" class="w-4 h-4 text-pink-600 shrink-0 mt-0.5"></i>
@@ -345,6 +345,81 @@
       return /^https?:\/\//i.test(s) ? s : '';
     }
 
+    function sha256Hex(ascii) {
+      function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      let hash = sha256Hex.h = sha256Hex.h || [];
+      const k = sha256Hex.k = sha256Hex.k || [];
+      let primeCounter = k.length;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        if (j >> 8) return '';
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = (asciiBitLength);
+      hash = hash.slice(0, 8);
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.length = 8;
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function hashSecret(str) {
+      const bytes = unescape(encodeURIComponent('ki_rob_pmis:' + String(str || '')));
+      return sha256Hex(bytes);
+    }
+
+    function migrateSecretsToHashes(target) {
+      if (!target || !target.settings) return target;
+      if (target.settings.hoPin) {
+        if (!target.settings.hoPinHash) target.settings.hoPinHash = hashSecret(target.settings.hoPin);
+        delete target.settings.hoPin;
+      }
+      if (!target.settings.hoPinHash) target.settings.hoPinHash = hashSecret('1234');
+      if (Array.isArray(target.settings.engineers)) {
+        target.settings.engineers.forEach(e => {
+          if (e.password) {
+            if (!e.passwordHash) e.passwordHash = hashSecret(e.password);
+            delete e.password;
+          }
+          if (!e.passwordHash) e.passwordHash = hashSecret('site1234');
+        });
+      }
+      return target;
+    }
+
     function esc(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -510,8 +585,8 @@
       ];
 
       const engineers = [
-        { id: 'eng_all', name: 'R. K. Mohapatra (Sr. Project Coordinator)', assignedLc: 'ALL', password: 'site1234', phone: '9437011200' },
-        { id: 'eng_352', name: 'M. K. Sahoo (Site Engineer — LC-352)', assignedLc: 'LC-352', password: 'site1234', phone: '9437011204' }
+        { id: 'eng_all', name: 'R. K. Mohapatra (Sr. Project Coordinator)', assignedLc: 'ALL', passwordHash: hashSecret('site1234'), phone: '9437011200' },
+        { id: 'eng_352', name: 'M. K. Sahoo (Site Engineer — LC-352)', assignedLc: 'LC-352', passwordHash: hashSecret('site1234'), phone: '9437011204' }
       ];
 
       const categories = [
@@ -694,7 +769,7 @@
           hoGmail: 'krishiinfratech@gmail.com',
           defaultCc: 'contracts@krishiinfratech.in, billing.kur@krishiinfratech.in',
           emailSignature: 'Thanks & Regards,\nProject Control Cell (HO)\nM/s. Krishi Infratech\nBhubaneswar | Khurdha Road ROB Division',
-          hoPin: '1234',
+          hoPinHash: hashSecret('1234'),
           appsScriptUrl: 'https://script.google.com/macros/s/AKfycbyr1bWIC0JHFQbPaje5EePetPXxxvjNVRqmZp515fnS9iW314EBp3d6H2pM7uxWtnagIQ/exec',
           driveFolderId: '1dk3arBUjrEiAv0YQCus9OI0D1IrTvoOg',
           lastSyncAt: '',
@@ -758,7 +833,7 @@
             if (!parsed.landAcquisition || !Array.isArray(parsed.landAcquisition.activities)) {
               parsed.landAcquisition = buildSeedData().landAcquisition;
             }
-            return parsed;
+            return migrateSecretsToHashes(parsed);
           }
         }
       } catch (e) { /* ignore storage errors */ }
@@ -781,6 +856,7 @@
     }
 
     function saveState(skipCloud = false) {
+      migrateSecretsToHashes(state);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
@@ -819,7 +895,7 @@
         const data = await res.json();
         if (typeof data.revision === 'number') session.serverRevision = data.revision;
         if (data && data.snapshot && data.snapshot.projects) {
-          state = data.snapshot;
+          state = migrateSecretsToHashes(data.snapshot);
           if (!state.landAcquisition || !Array.isArray(state.landAcquisition.activities) || state.landAcquisition.activities.length === 0) {
             state.landAcquisition = buildSeedData().landAcquisition;
           }
@@ -1017,7 +1093,8 @@
       const pwd = document.getElementById('login-site-password').value;
       const eng = state.settings.engineers.find(x => x.id === engId);
       const errEl = document.getElementById('login-error');
-      if (!eng || pwd !== (eng.password || 'site1234')) {
+      const expectedPwdHash = eng ? (eng.passwordHash || (eng.password ? hashSecret(eng.password) : hashSecret('site1234'))) : '';
+      if (!eng || !pwd || hashSecret(pwd) !== expectedPwdHash) {
         errEl.textContent = 'Invalid password for selected Site Engineer.';
         errEl.classList.remove('hidden');
         return;
@@ -1038,7 +1115,8 @@
       e.preventDefault();
       const pin = document.getElementById('login-ho-pin').value;
       const errEl = document.getElementById('login-error');
-      if (pin !== (state.settings.hoPin || '1234')) {
+      const expectedHoHash = state.settings.hoPinHash || (state.settings.hoPin ? hashSecret(state.settings.hoPin) : hashSecret('1234'));
+      if (!pin || hashSecret(pin) !== expectedHoHash) {
         errEl.textContent = 'Incorrect Head Office PIN.';
         errEl.classList.remove('hidden');
         return;
@@ -1068,6 +1146,8 @@
 
     function logoutToLogin() {
       session.loggedIn = false;
+      const sp = document.getElementById('login-site-password'); if (sp) sp.value = '';
+      const hp = document.getElementById('login-ho-pin'); if (hp) hp.value = '';
       session.hoSettingsUnlocked = false;
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
@@ -1809,7 +1889,7 @@
                         : (!(l.body || '').trim()
                           ? `<button type="button" onclick="openEditDraftDocModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`
                           : `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'OUT')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`)) : ''}
-                      ${isHO() ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" aria-label="Delete letter" class="ml-auto p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                      ${(isHO() || l.direction === 'IN' || l.direction === 'DRAFT') ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" aria-label="Delete letter" class="ml-auto p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
                     </div>
                   </div>
                 `;
@@ -1877,7 +1957,7 @@
                               : (!(l.body || '').trim()
                                 ? `<button type="button" onclick="openEditDraftDocModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`
                                 : `<button type="button" onclick="openLetterComposerModal('${esc(l.id)}', 'OUT')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3 h-3 text-sky-600"></i> Edit</button><button type="button" onclick="openEditRefNoModal('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="hash" class="w-3 h-3"></i> Ref</button><button type="button" onclick="openDispatchDialog('${esc(l.id)}')" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="send" class="w-3 h-3"></i> Dispatch</button>`)) : ''}
-                            ${isHO() ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" aria-label="Delete letter" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                            ${(isHO() || l.direction === 'IN' || l.direction === 'DRAFT') ? `<button type="button" onclick="deleteRecord('letters','${esc(l.id)}')" aria-label="Delete letter" class="p-1 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
                           </div>
                         </td>
                       </tr>
@@ -2682,7 +2762,7 @@
             <h2 class="font-bold text-slate-900 text-base">HO Settings — PIN Verification</h2>
             <p class="text-xs text-slate-500">Enter Head Office PIN to modify organization config, OUT numbering, engineers, or Google Apps Script sync.</p>
             <form onsubmit="unlockHoSettings(event)" class="space-y-3">
-              <input id="settings-pin-input" type="password" value="1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-sm tracking-widest outline-none focus:ring-2 focus:ring-pink-500" placeholder="HO PIN" required />
+              <input id="settings-pin-input" type="password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-center text-sm tracking-widest outline-none focus:ring-2 focus:ring-pink-500" placeholder="Enter HO PIN" required />
               <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Unlock HO Settings</button>
             </form>
           </div>
@@ -2711,7 +2791,7 @@
                 <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Default CC (comma separated)</label><input id="set-defaultCc" oninput="markHoSettingsDirty()" value="${esc(s.defaultCc)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
                 <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Organization Address</label><input id="set-orgAddress" oninput="markHoSettingsDirty()" value="${esc(s.orgAddress)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
                 <div class="sm:col-span-2"><label class="font-semibold text-slate-600">Email Signature</label><textarea id="set-emailSig" oninput="markHoSettingsDirty()" rows="3" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(s.emailSignature)}</textarea></div>
-                <div><label class="font-semibold text-slate-600">HO PIN</label><input id="set-hoPin" oninput="markHoSettingsDirty()" value="${esc(s.hoPin)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+                <div><label class="font-semibold text-slate-600">Change HO PIN</label><input id="set-hoPin" type="password" oninput="markHoSettingsDirty()" value="" placeholder="Leave blank to keep current PIN" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
               </div>
               <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Save Organization Settings</button>
             </form>
@@ -2851,7 +2931,7 @@
               </div>
               <div class="divide-y divide-slate-100 text-xs max-h-60 overflow-y-auto">
                 ${s.engineers.map(e => `<div class="py-2 flex items-center justify-between gap-2">
-                  <div class="min-w-0"><b>${esc(e.name)}</b><br><span class="text-slate-500">Scope: ${esc(e.assignedLc)} &middot; Pwd: ${esc(e.password)}</span></div>
+                  <div class="min-w-0"><b>${esc(e.name)}</b><br><span class="text-slate-500">Scope: ${esc(e.assignedLc)} &middot; Pwd: &bull;&bull;&bull;&bull;&bull;&bull;</span></div>
                   <div class="flex items-center gap-2 shrink-0">
                     <button type="button" onclick="openAddEngineerModal('${esc(e.id)}')" class="text-sky-600 hover:underline font-semibold">Edit</button>
                     ${s.engineers.length > 1 ? `<button type="button" onclick="removeEngineer('${esc(e.id)}')" class="text-rose-600 hover:underline font-semibold">Delete</button>` : ''}
@@ -2883,7 +2963,8 @@
     function unlockHoSettings(e) {
       e.preventDefault();
       const val = document.getElementById('settings-pin-input').value;
-      if (val === (state.settings.hoPin || '1234')) {
+      const expectedHoHash = state.settings.hoPinHash || (state.settings.hoPin ? hashSecret(state.settings.hoPin) : hashSecret('1234'));
+      if (val && hashSecret(val) === expectedHoHash) {
         session.hoSettingsUnlocked = true;
         renderApp();
       } else {
@@ -2898,7 +2979,9 @@
       state.settings.defaultCc = document.getElementById('set-defaultCc').value.trim();
       state.settings.orgAddress = document.getElementById('set-orgAddress').value.trim();
       state.settings.emailSignature = document.getElementById('set-emailSig').value;
-      state.settings.hoPin = document.getElementById('set-hoPin').value.trim() || '1234';
+      const newPin = document.getElementById('set-hoPin').value.trim();
+      if (newPin) state.settings.hoPinHash = hashSecret(newPin);
+      delete state.settings.hoPin;
       saveState();
       showToast('Organization settings saved.', 'success');
       renderApp();
@@ -2935,7 +3018,8 @@
       const emailSigEl = document.getElementById('set-emailSig');
       if (emailSigEl) state.settings.emailSignature = emailSigEl.value;
       const hoPinEl = document.getElementById('set-hoPin');
-      if (hoPinEl) state.settings.hoPin = hoPinEl.value.trim() || '1234';
+      if (hoPinEl && hoPinEl.value.trim()) state.settings.hoPinHash = hashSecret(hoPinEl.value.trim());
+      delete state.settings.hoPin;
 
       const appUrlEl = document.getElementById('set-appsScriptUrl');
       if (appUrlEl) state.settings.appsScriptUrl = appUrlEl.value.trim();
@@ -5080,7 +5164,7 @@ function doPost(e) {
           <div><label class="font-semibold">Name &amp; Designation</label><input id="ne-name" value="${ex ? esc(ex.name) : ''}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="font-semibold">Assigned LC</label><select id="ne-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><option value="ALL" ${ex && ex.assignedLc === 'ALL' ? 'selected' : ''}>ALL (${state.projects.length} LCs)</option>${state.projects.map(p => `<option value="${esc(p.lc)}" ${ex && ex.assignedLc === p.lc ? 'selected' : ''}>${esc(p.lc)}</option>`).join('')}</select></div>
-            <div><label class="font-semibold">Password</label><input id="ne-pwd" value="${ex ? esc(ex.password) : 'site1234'}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Password</label><input id="ne-pwd" type="password" value="" ${ex ? '' : 'required'} placeholder="${ex ? 'Leave blank to keep current' : 'Enter password'}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div class="flex justify-end gap-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
@@ -5093,13 +5177,18 @@ function doPost(e) {
     function saveNewEngineer(e, engId = '') {
       e.preventDefault();
       const ex = engId ? state.settings.engineers.find(x => x.id === engId) : null;
+      const pwdVal = document.getElementById('ne-pwd').value;
+      const passwordHash = pwdVal
+        ? hashSecret(pwdVal)
+        : (ex ? (ex.passwordHash || (ex.password ? hashSecret(ex.password) : hashSecret('site1234'))) : hashSecret('site1234'));
       const payload = {
         id: ex ? ex.id : uid('eng'),
         name: document.getElementById('ne-name').value.trim(),
         assignedLc: document.getElementById('ne-lc').value,
-        password: document.getElementById('ne-pwd').value,
+        passwordHash,
         phone: ex ? (ex.phone || '') : ''
       };
+      if (ex && ex.password) delete ex.password;
       if (ex) {
         Object.assign(ex, payload);
         logAudit('Edited Engineer', 'HO Settings', ex.name, ex.assignedLc);
@@ -5169,9 +5258,15 @@ function doPost(e) {
     }
 
     function deleteRecord(collection, id) {
-      if (!isHO()) return;
+      const targetObj = (state[collection] || []).find(x => x.id === id);
+      if (!isHO()) {
+        const canSiteDelete = collection === 'letters'
+          && targetObj
+          && (targetObj.direction === 'IN' || targetObj.direction === 'DRAFT')
+          && (!isLcLocked() || targetObj.lc === session.assignedLc);
+        if (!canSiteDelete) return;
+      }
       openConfirmModal('Confirm Delete', 'Delete this record permanently?', () => {
-        const targetObj = (state[collection] || []).find(x => x.id === id);
         logAudit('Deleted', collection, targetObj ? (targetObj.refNo || targetObj.drawingNo || targetObj.billNo || targetObj.lc || id) : id, targetObj ? (targetObj.subject || targetObj.title || targetObj.description || '') : '');
         state[collection] = state[collection].filter(x => x.id !== id);
         saveState();
@@ -5196,11 +5291,29 @@ function doPost(e) {
         showToast(`"${name}" is a sample placeholder — upload a file or link Drive to preview.`, 'info');
         return;
       }
-      const isImg = dataUrl.startsWith('data:image');
-      openModal(`Preview — ${name}`, isImg
-        ? `<img src="${dataUrl}" alt="${esc(name)}" class="max-w-full h-auto mx-auto rounded-lg" />`
-        : `<iframe src="${dataUrl}" class="w-full h-[68vh] rounded-lg border border-slate-200"></iframe>`
-      );
+      const val = String(dataUrl).trim();
+      const isSafeImg = /^data:image\/(png|jpe?g|gif|webp|bmp|avif)(?:;[^,]*)?;base64,/i.test(val);
+      const isSafePdf = /^data:application\/pdf(?:;[^,]*)?;base64,/i.test(val);
+      if (isSafeImg) {
+        openModal(`Preview — ${name}`, `<img src="${esc(val)}" alt="${esc(name)}" class="max-w-full h-auto mx-auto rounded-lg" />`);
+        return;
+      }
+      if (isSafePdf) {
+        openModal(`Preview — ${name}`, `<iframe src="${esc(val)}" class="w-full h-[68vh] rounded-lg border border-slate-200"></iframe>`);
+        return;
+      }
+      if (/^data:/i.test(val)) {
+        openModal(`Download — ${name}`, `
+          <div class="space-y-3 text-xs">
+            <p class="text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Inline preview is disabled for this file type for security. Download the file to inspect it locally.</p>
+            <a href="${esc(val)}" download="${esc(name || 'attachment')}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">
+              <i data-lucide="download" class="w-4 h-4"></i> Download ${esc(name || 'File')}
+            </a>
+          </div>
+        `);
+        return;
+      }
+      showToast('Invalid or unsupported attachment URL.', 'error');
     }
 
     let activePreviewLetterObj = null;
