@@ -3149,6 +3149,25 @@ function doPost(e) {
       return jsonOut({ ok: true, url: file.getUrl(), id: file.getId(), fileName: uniqueName });
     }
 
+    if (body.action === 'createGmailDraft') {
+      var attachments = [];
+      if (body.driveUrl) {
+        var m = String(body.driveUrl).match(/\/d\/([^/?#]+)/) || String(body.driveUrl).match(/[?&]id=([^&#]+)/);
+        if (m && m[1]) {
+          attachments.push(DriveApp.getFileById(m[1]).getBlob());
+        }
+      }
+      if (!attachments.length && body.base64) {
+        var pdfBytes = Utilities.base64Decode(body.base64);
+        attachments.push(Utilities.newBlob(pdfBytes, body.mimeType || 'application/pdf', body.fileName || 'Signed_Letter.pdf'));
+      }
+      var opts = {};
+      if (body.cc) opts.cc = body.cc;
+      if (attachments.length) opts.attachments = attachments;
+      var draft = GmailApp.createDraft(body.to || '', body.subject || '', body.body || '', opts);
+      return jsonOut({ ok: true, draftId: draft.getId(), attachedCount: attachments.length });
+    }
+
     return jsonOut({ ok: false, error: 'Unknown action' });
   } catch (err) {
     return jsonOut({ ok: false, error: err.message });
@@ -4005,12 +4024,18 @@ function doPost(e) {
           </div>
 
           <!-- Step 4 -->
-          <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50 space-y-2">
-            <div class="font-bold text-sky-900">Step 4: Open Pre-filled Gmail Compose</div>
-            <p class="text-slate-600">Pre-populates To, Default CC + Copy To emails, Subject, Speed Post tracking, and Shared Drive link.</p>
-            <button type="button" onclick="launchLetterGmail('${esc(l.id)}')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold inline-flex items-center gap-2">
-              <i data-lucide="mail" class="w-4 h-4"></i> Open Pre-filled Gmail
-            </button>
+          <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50 space-y-2.5">
+            <div class="font-bold text-sky-900">Step 4: Send / Draft in Gmail with PDF Attached</div>
+            <p class="text-slate-600">Creates a Gmail Draft with the PDF file directly attached (via Apps Script), or opens Gmail Compose for manual attach. Speed Post tracking is omitted unless entered.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="dsp-draft-btn-${esc(l.id)}" onclick="createLetterGmailDraft('${esc(l.id)}')" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold inline-flex items-center gap-2">
+                <i data-lucide="paperclip" class="w-4 h-4"></i> Create Gmail Draft (PDF Attached)
+              </button>
+              <button type="button" onclick="launchLetterGmail('${esc(l.id)}')" class="px-3.5 py-2 rounded-xl border border-sky-300 bg-white hover:bg-sky-100 text-sky-900 font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="mail" class="w-4 h-4"></i> Open Compose (Manual Attach)
+              </button>
+              ${(l.driveUrl || l.mainPdfUrl) ? `<button type="button" onclick="downloadLetterPdfForEmail('${esc(l.id)}')" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold inline-flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF</button>` : ''}
+            </div>
           </div>
         </div>
       `, `<button type="button" onclick="closeModal(); renderApp();" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Done</button>`);
@@ -4039,17 +4064,116 @@ function doPost(e) {
       if (st) st.textContent = up.driveUrl ? 'Uploaded to Shared Drive' : 'Saved Locally: ' + up.name;
     }
 
+    function buildLetterEmailContent(l) {
+      const to = (l.toEmail || '').trim();
+      const toLower = to.toLowerCase();
+      const seen = new Set(toLower ? [toLower] : []);
+      const ccList = [];
+      const addCc = (raw) => {
+        String(raw || '').split(',').map(x => x.trim()).filter(Boolean).forEach(addr => {
+          const low = addr.toLowerCase();
+          if (!seen.has(low)) {
+            seen.add(low);
+            ccList.push(addr);
+          }
+        });
+      };
+      addCc(state.settings.defaultCc);
+      (l.copyTo || []).forEach(c => addCc(c.email));
+      const cc = ccList.join(', ');
+      const subject = `[${l.lc}] ${l.refNo} — ${l.subject}`;
+      const lines = [
+        'Dear Sir/Madam,',
+        '',
+        'Please find attached our correspondence:',
+        `Ref No: ${l.refNo} dated ${formatDateIn(l.date)}`,
+        `Subject: ${l.subject}`,
+        `Dispatch Mode: ${l.dispatchMode || 'Speed Post'}`
+      ];
+      if ((l.trackingNo || '').trim()) {
+        lines.push(`Speed Post Tracking No: ${l.trackingNo.trim()}`);
+      }
+      lines.push('', state.settings.emailSignature || '');
+      return { to, cc, subject, body: lines.join('\n') };
+    }
+
+    function downloadLetterPdfForEmail(id) {
+      const l = state.letters.find(x => x.id === id);
+      if (!l) return;
+      if (l.mainPdfUrl) {
+        const a = document.createElement('a');
+        a.href = l.mainPdfUrl;
+        a.download = l.mainPdfName || `${(l.refNo || l.lc).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return;
+      }
+      const dlUrl = toDriveDownloadUrl(l.driveUrl);
+      if (dlUrl) window.open(dlUrl, '_blank', 'noopener');
+    }
+
+    async function createLetterGmailDraft(id) {
+      const l = state.letters.find(x => x.id === id);
+      if (!l) return;
+      const url = (state.settings.appsScriptUrl || '').trim();
+      if (!url) {
+        showToast('Apps Script URL not configured. Opening Gmail Compose instead (attach PDF manually).', 'warning');
+        launchLetterGmail(id);
+        return;
+      }
+      const btn = document.getElementById('dsp-draft-btn-' + id);
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating Gmail Draft...'; }
+      const mail = buildLetterEmailContent(l);
+      let base64 = '';
+      if (!l.driveUrl && l.mainPdfUrl && l.mainPdfUrl.includes(',')) {
+        base64 = l.mainPdfUrl.split(',')[1] || '';
+      }
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'createGmailDraft',
+            to: mail.to,
+            cc: mail.cc,
+            subject: mail.subject,
+            body: mail.body,
+            driveUrl: l.driveUrl || '',
+            fileName: l.mainPdfName || `${(l.refNo || l.lc).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`,
+            mimeType: 'application/pdf',
+            base64
+          })
+        });
+        const json = await res.json();
+        if (json && json.ok) {
+          showToast(`Gmail Draft created${json.attachedCount ? ' with PDF attached' : ''}! Opening Gmail Drafts...`, 'success');
+          window.open('https://mail.google.com/mail/#drafts', '_blank', 'noopener');
+        } else {
+          const msg = (json && json.error) || 'Failed';
+          if (msg === 'Unknown action') {
+            showToast('Update your Apps Script from HO Settings -> Copy Apps Script Template to enable direct PDF attachments.', 'warning');
+          } else {
+            showToast('Could not create Gmail Draft: ' + msg, 'error');
+          }
+        }
+      } catch (err) {
+        showToast('Apps Script request failed — opening Gmail Compose for manual attach.', 'warning');
+        launchLetterGmail(id);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="paperclip" class="w-4 h-4"></i> Create Gmail Draft (PDF Attached)';
+          lucide.createIcons();
+        }
+      }
+    }
+
     function launchLetterGmail(id) {
       const l = state.letters.find(x => x.id === id);
       if (!l) return;
-      const to = l.toEmail || '';
-      const ccParts = [];
-      if (state.settings.defaultCc) ccParts.push(state.settings.defaultCc);
-      (l.copyTo || []).forEach(c => { if (c.email) ccParts.push(c.email); });
-      const cc = ccParts.join(',');
-      const subject = `[${l.lc}] ${l.refNo} — ${l.subject}`;
-      const body = `Dear Sir/Madam,\n\nPlease find attached/linked our correspondence:\nRef No: ${l.refNo} dated ${formatDateIn(l.date)}\nSubject: ${l.subject}\nDispatch Mode: ${l.dispatchMode || 'Speed Post'}\nSpeed Post Tracking No: ${l.trackingNo || 'N/A'}\nScanned Signed PDF Link: ${l.driveUrl || '[Attach local PDF: ' + (l.mainPdfName || 'Signed_Letter.pdf') + ']'}\n\n${state.settings.emailSignature}`;
-      const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&cc=${encodeURIComponent(cc)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const mail = buildLetterEmailContent(l);
+      const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(mail.to)}&cc=${encodeURIComponent(mail.cc)}&su=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.body)}`;
       window.open(url, '_blank', 'noopener');
     }
 
