@@ -4221,9 +4221,10 @@ function doPost(e) {
             <div><label class="font-semibold">Date</label><input id="in-date" type="date" value="${ex ? esc(ex.date) : TODAY_ISO}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="font-semibold">Category</label><select id="in-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.categories.map(c => `<option ${ex && ex.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div><label class="font-semibold">Letter Ref No.</label><input id="in-ref" value="${ex ? esc(ex.refNo) : ''}" required placeholder="e.g. ECoR/KUR/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="font-semibold">From (Department / Officer)</label><input id="in-from" value="${ex ? esc(ex.fromText) : ''}" required placeholder="e.g. Dy. CE / Con / KUR" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">To (Addressed To)</label><input id="in-to" value="${ex ? esc(ex.toText) : esc(state.settings.orgName)}" required placeholder="e.g. M/s. Krishi Infratech / Site Engineer" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div><label class="font-semibold">Subject</label><input id="in-subj" value="${ex ? esc(ex.subject) : ''}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -4254,6 +4255,7 @@ function doPost(e) {
       const refNo = document.getElementById('in-ref').value.trim();
       const subj = document.getElementById('in-subj').value.trim();
       const fromText = document.getElementById('in-from').value.trim();
+      const toText = (document.getElementById('in-to') ? document.getElementById('in-to').value.trim() : '') || state.settings.orgName;
       const payload = {
         id: ex ? ex.id : uid('ltr'),
         lc: document.getElementById('in-lc').value,
@@ -4262,7 +4264,7 @@ function doPost(e) {
         date: document.getElementById('in-date').value,
         category: document.getElementById('in-cat').value,
         fromText,
-        toText: state.settings.orgName,
+        toText,
         toAddress: state.settings.orgAddress,
         toEmail: state.settings.hoGmail,
         subject: subj,
