@@ -1956,9 +1956,9 @@
                       <div><span class="font-semibold text-slate-800">To:</span> ${esc(l.toText)}</div>
                       ${l.copyTo && l.copyTo.length ? `<div class="text-slate-500">CC: ${l.copyTo.map(c => esc(c.name)).join(', ')}</div>` : ''}
                     </div>
-                    ${(drvUrl || (l.enclosures || []).length) ? `
+                    ${(drvUrl || l.mainPdfUrl || (l.enclosures || []).length) ? `
                       <div class="flex flex-wrap items-center gap-1">
-                        ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Drive PDF</a>` : ''}
+                        ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Signed PDF</a>` : (l.mainPdfUrl && !(l.enclosures || []).some(e => e.name === l.mainPdfName) ? `<button type="button" onclick="previewLetterMainPdf('${esc(l.id)}')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="file-check" class="w-3 h-3 shrink-0"></i> <span>${esc(l.mainPdfName || 'Signed PDF')}</span></button>` : '')}
                         ${(l.enclosures || []).map((en, eIdx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${eIdx})" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
                       </div>
                     ` : ''}
@@ -1994,7 +1994,7 @@
                     <th class="py-2.5 px-3 border-r border-slate-200">From</th>
                     <th class="py-2.5 px-3 border-r border-slate-200">To</th>
                     <th class="py-2.5 px-3 border-r border-slate-200">Subject</th>
-                    <th class="py-2.5 px-3 border-r border-slate-200">Enclosures</th>
+                    <th class="py-2.5 px-3 border-r border-slate-200">Acknowledgement</th>
                     <th class="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -2026,9 +2026,9 @@
                         <td class="py-2.5 px-3 border-r border-slate-100 font-medium text-slate-900 min-w-[180px] max-w-[280px] break-words">${esc(l.subject)}</td>
                         <td class="py-2.5 px-3 border-r border-slate-100 min-w-[130px] max-w-[190px]">
                           <div class="flex flex-wrap items-center gap-1">
-                            ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Drive PDF</a>` : ''}
+                            ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Signed PDF</a>` : (l.mainPdfUrl && !(l.enclosures || []).some(e => e.name === l.mainPdfName) ? `<button type="button" onclick="previewLetterMainPdf('${esc(l.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold text-left break-all"><i data-lucide="file-check" class="w-3 h-3 shrink-0"></i> <span>${esc(l.mainPdfName || 'Signed PDF')}</span></button>` : '')}
                             ${(l.enclosures || []).map((en, eIdx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${eIdx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
-                            ${!drvUrl && !(l.enclosures || []).length ? '<span class="text-slate-400">—</span>' : ''}
+                            ${!drvUrl && !l.mainPdfUrl && !(l.enclosures || []).length ? '<span class="text-slate-400">—</span>' : ''}
                           </div>
                         </td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
@@ -3743,8 +3743,19 @@ function doPost(e) {
             <div id="ddoc-enclosures-list" class="flex flex-wrap gap-1.5 text-[11px] text-slate-500"></div>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div>
+              <label class="font-semibold text-emerald-900">Upload Signed &amp; Sealed PDF ${ex.mainPdfName ? `(${esc(ex.mainPdfName)})` : ''}</label>
+              <input id="ddoc-signed-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" />
+            </div>
+            <div>
+              <label class="font-semibold text-emerald-900">Signed PDF Drive Link (Optional)</label>
+              <input id="ddoc-pdf-drive" type="url" value="${esc(getPdfDriveUrl(ex))}" placeholder="Auto-filled on Drive upload or paste PDF link" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+            </div>
+          </div>
+
           <div>
-            <label class="font-semibold text-slate-700">Word / Doc Link</label>
+            <label class="font-semibold text-slate-700">Word / Doc Link (Drafting File)</label>
             <div class="mt-1 flex items-center gap-2">
               <input id="ddoc-word-url" type="url" value="${esc(wordUrl)}" placeholder="https://docs.google.com/document/d/... or OneDrive/Drive link" class="flex-1 px-3 py-2 rounded-lg border border-slate-300" />
               ${wordUrl ? `<a href="${esc(wordUrl)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-semibold shrink-0 inline-flex items-center gap-1"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open</a>` : ''}
@@ -3760,7 +3771,7 @@ function doPost(e) {
       renderDraftDocEnclosuresList();
     }
 
-    function saveEditDraftDocModal(e, letterId) {
+    async function saveEditDraftDocModal(e, letterId) {
       e.preventDefault();
       const ex = state.letters.find(x => x.id === letterId);
       if (!ex) return;
@@ -3778,6 +3789,22 @@ function doPost(e) {
       ex.subject = document.getElementById('ddoc-subj').value.trim();
       ex.enclosures = tempDraftDocEnclosures.slice();
       ex.wordDocUrl = document.getElementById('ddoc-word-url').value.trim();
+
+      let pdfDrive = (document.getElementById('ddoc-pdf-drive')?.value || '').trim();
+      if (isWordOrDocUrl(pdfDrive, ex.lc)) pdfDrive = '';
+      const signedFile = document.getElementById('ddoc-signed-pdf')?.files?.[0];
+      if (signedFile) {
+        const up = await uploadBinaryFile(signedFile, ex.lc, 'Letters');
+        ex.mainPdfUrl = up.dataUrl;
+        ex.mainPdfName = up.name;
+        if (up.driveUrl) pdfDrive = up.driveUrl;
+        if (!ex.enclosures.some(item => item.name === up.name)) {
+          ex.enclosures.unshift({ name: up.name, dataUrl: up.dataUrl, driveUrl: up.driveUrl || '', type: signedFile.type || 'application/pdf' });
+        }
+        ex.signedChecked = true;
+        if (ex.direction === 'OUT') ex.hoStatus = 'Dispatched';
+      }
+      ex.driveUrl = pdfDrive;
       if (isWordOrDocUrl(ex.driveUrl, ex.lc)) ex.driveUrl = '';
 
       logAudit('Edited ' + ex.direction, 'Letters', ex.refNo || ex.lc, ex.subject);
@@ -4004,7 +4031,7 @@ function doPost(e) {
         const up = await uploadBinaryFile(pdfInput.files[0], lc, 'Letters');
         mainPdfName = up.name;
         mainPdfUrl = up.dataUrl;
-        if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
+        if (up.driveUrl) driveUrl = up.driveUrl;
       }
 
       const refNo = ex ? (ex.refNo || '') : (dir === 'OUT' ? generateOutRefNo(lc, category) : '');
@@ -4058,8 +4085,7 @@ function doPost(e) {
       if (!isHO()) return;
       const ex = letterId ? state.letters.find(x => x.id === letterId) : null;
       const targetLc = ex ? ex.lc : (session.globalLc !== 'ALL' ? session.globalLc : (state.projects[0] ? state.projects[0].lc : ''));
-      const proj = state.projects.find(p => p.lc === targetLc);
-      const defaultLink = (ex ? ex.driveUrl : '') || (proj ? proj.draftDocUrl || '' : '');
+      const defaultLink = ex ? getPdfDriveUrl(ex) : '';
       openModal(ex ? `Edit Past OUT Letter — ${ex.refNo}` : 'Log Past / Already-Submitted OUT Letter', `
         <form onsubmit="saveOldOutLetter(event, '${ex ? esc(ex.id) : ''}')" class="space-y-3 text-xs">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -4074,7 +4100,7 @@ function doPost(e) {
           <div><label class="font-semibold">Subject</label><input id="old-out-subj" value="${ex ? esc(ex.subject) : ''}" required placeholder="Subject of the submitted letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div><label class="font-semibold">Upload Scanned Signed PDF ${ex && ex.mainPdfName ? `(${esc(ex.mainPdfName)})` : ''}</label><input id="old-out-pdf" type="file" accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
-            <div><label class="font-semibold">Word / Google Drive Link (Optional)</label><input id="old-out-drive" value="${esc(defaultLink)}" placeholder="https://docs.google.com/... or Drive link" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Signed PDF Drive Link (Optional)</label><input id="old-out-drive" value="${esc(defaultLink)}" placeholder="Auto-filled on PDF upload or paste PDF Drive link" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
@@ -4090,14 +4116,20 @@ function doPost(e) {
       const ex = letterId ? state.letters.find(x => x.id === letterId) : null;
       const recId = document.getElementById('old-out-to').value;
       const rec = state.settings.recipients.find(r => r.id === recId) || { name: '', address: '', email: '' };
+      const targetLcVal = document.getElementById('old-out-lc').value;
       let driveUrl = document.getElementById('old-out-drive').value.trim();
+      let wordDocUrl = ex ? (ex.wordDocUrl || '') : '';
+      if (isWordOrDocUrl(driveUrl, targetLcVal)) {
+        wordDocUrl = driveUrl;
+        driveUrl = '';
+      }
       let mainPdfUrl = ex ? (ex.mainPdfUrl || '') : '';
       let mainPdfName = ex ? (ex.mainPdfName || '') : '';
       const f = document.getElementById('old-out-pdf').files[0];
       if (f) {
-        const up = await uploadBinaryFile(f, document.getElementById('old-out-lc').value, 'Letters');
+        const up = await uploadBinaryFile(f, targetLcVal, 'Letters');
         mainPdfUrl = up.dataUrl; mainPdfName = up.name;
-        if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
+        if (up.driveUrl) driveUrl = up.driveUrl;
       }
       const refNo = document.getElementById('old-out-ref').value.trim();
       const letterDate = document.getElementById('old-out-date').value;
@@ -4118,9 +4150,9 @@ function doPost(e) {
         refs: ex ? (ex.refs || []) : [],
         body: ex ? (ex.body || '') : '',
         signatory: '( N. Kumar )\nManaging Partner\nKrishi Infratech',
-        enclosures: mainPdfName ? [{ name: mainPdfName, dataUrl: mainPdfUrl, driveUrl, type: 'application/pdf' }] : (ex ? (ex.enclosures || []) : []),
+        enclosures: mainPdfName ? [{ name: mainPdfName, dataUrl: mainPdfUrl, driveUrl: isWordOrDocUrl(driveUrl, targetLcVal) ? '' : driveUrl, type: 'application/pdf' }] : (ex ? (ex.enclosures || []) : []),
         copyTo: [],
-        mainPdfUrl, mainPdfName, driveUrl,
+        mainPdfUrl, mainPdfName, driveUrl, wordDocUrl,
         submittedBy: ex ? ex.submittedBy : session.userName,
         hoStatus: 'Dispatched',
         hoRemarks: '',
@@ -4184,7 +4216,7 @@ function doPost(e) {
         const up = await uploadBinaryFile(f, document.getElementById('in-lc').value, 'Letters');
         mainPdfUrl = up.dataUrl;
         mainPdfName = up.name;
-        if (up.driveUrl && !driveUrl) driveUrl = up.driveUrl;
+        if (up.driveUrl) driveUrl = up.driveUrl;
       }
       const refNo = document.getElementById('in-ref').value.trim();
       const subj = document.getElementById('in-subj').value.trim();
@@ -4332,7 +4364,16 @@ function doPost(e) {
       const up = await uploadBinaryFile(f, l.lc, 'Letters');
       l.mainPdfName = up.name;
       l.mainPdfUrl = up.dataUrl;
-      if (up.driveUrl) l.driveUrl = up.driveUrl;
+      if (up.driveUrl) {
+        l.driveUrl = up.driveUrl;
+      } else if (isWordOrDocUrl(l.driveUrl, l.lc)) {
+        l.wordDocUrl = l.driveUrl;
+        l.driveUrl = '';
+      }
+      if (!Array.isArray(l.enclosures)) l.enclosures = [];
+      if (!l.enclosures.some(item => item.name === up.name)) {
+        l.enclosures.unshift({ name: up.name, dataUrl: up.dataUrl, driveUrl: up.driveUrl || '', type: f.type || 'application/pdf' });
+      }
       l.hoStatus = 'Dispatched';
       saveState();
       const st = document.getElementById('dsp-scan-status');
@@ -5667,12 +5708,20 @@ function doPost(e) {
 
 
     // --- Preview & Print ---
+    function previewLetterMainPdf(letterId) {
+      const l = state.letters.find(x => x.id === letterId);
+      if (!l) return;
+      const pdfDrv = getPdfDriveUrl(l);
+      if (pdfDrv) { window.open(pdfDrv, '_blank', 'noopener'); return; }
+      previewRawDataUrl(l.mainPdfName || (l.refNo || l.lc) + '.pdf', l.mainPdfUrl);
+    }
+
     function previewAttachment(type, itemId, idx) {
       const l = state.letters.find(x => x.id === itemId);
       if (!l || !l.enclosures || !l.enclosures[idx]) return;
       const en = l.enclosures[idx];
-      if (en.driveUrl) { window.open(en.driveUrl, '_blank', 'noopener'); return; }
-      previewRawDataUrl(en.name, en.dataUrl);
+      if (en.driveUrl && !isWordOrDocUrl(en.driveUrl, l.lc)) { window.open(en.driveUrl, '_blank', 'noopener'); return; }
+      previewRawDataUrl(en.name, en.dataUrl || l.mainPdfUrl);
     }
 
     function previewRawDataUrl(name, dataUrl) {
@@ -6158,7 +6207,7 @@ function doPost(e) {
             <tr><td colspan="10" style="font-size:13pt; font-weight:bold; background:#e0f2fe; color:#0f172a;">${esc(state.settings.orgName)} — Correspondence Register (${esc(scopeLabel)}) &middot; Exported ${formatDateIn(TODAY_ISO)}</td></tr>
             <tr>
               <th>Sl. No.</th><th>Project LC</th><th>Direction</th><th>Letter Ref No.</th><th>Date</th>
-              <th>Work Category</th><th>From</th><th>To</th><th>Subject</th><th>Enclosures</th>
+              <th>Work Category</th><th>From</th><th>To</th><th>Subject</th><th>Acknowledgement</th>
             </tr>
             ${trHtml}
           </table>
@@ -6201,7 +6250,7 @@ function doPost(e) {
             'From': l.fromText,
             'To': l.toText,
             'Subject': l.subject,
-            'Enclosures': (l.enclosures || []).map(e => (e.name || '').replace(/\.[^/.]+$/, '')).join(', ') || (l.driveUrl || '—')
+            'Acknowledgement': (l.enclosures || []).map(e => (e.name || '').replace(/\.[^/.]+$/, '')).join(', ') || (l.driveUrl || '—')
           }));
       } else if (tab === 'Design & Drawings') {
         rows = state.drawings
@@ -6377,7 +6426,7 @@ function doPost(e) {
             const iFrom = idxOf('from');
             const iTo = idxOf('to');
             const iSub = idxOf('subject', 'sub');
-            const iEnc = idxOf('enclosure', 'letters link');
+            const iEnc = idxOf('acknowledgement', 'acknoladgement', 'enclosure', 'letters link');
             const iDrv = idxOf('drive link', 'drive url');
 
             if (iRef === -1 || iSub === -1) {
