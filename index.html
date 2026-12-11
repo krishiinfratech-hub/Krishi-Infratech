@@ -937,7 +937,17 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        showToast('Local storage quota nearly full — consider configuring Google Drive upload for large PDFs.', 'warning');
+        try {
+          const slim = JSON.parse(JSON.stringify(state));
+          (slim.letters || []).forEach(l => {
+            if (l.mainPdfUrl && l.mainPdfUrl.length > 200000) l.mainPdfUrl = '';
+            (l.enclosures || []).forEach(en => { if (en.dataUrl && en.dataUrl.length > 200000) en.dataUrl = ''; });
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+          showToast('Large PDF omitted from local cache (saved metadata only). Configure/use Google Drive for large PDFs.', 'warning');
+        } catch (e2) {
+          showToast('Local storage quota full — configure Google Drive upload for large PDFs.', 'warning');
+        }
       }
       if (!skipCloud && state.settings.appsScriptUrl) {
         pushToCloud(true);
@@ -1097,13 +1107,25 @@
       await pushToCloud(false);
     }
 
+    function registerLocalFileUrl(fileName, fileObj) {
+      if (!session.localFileUrls) session.localFileUrls = {};
+      try {
+        const key = String(fileName || fileObj?.name || '').trim();
+        if (key && fileObj) {
+          session.localFileUrls[key] = URL.createObjectURL(fileObj);
+        }
+      } catch (e) {}
+    }
+
     async function uploadBinaryFile(file, lc = '', subFolder = '') {
       const targetTabFolder = subFolder || session.activeTab || 'General';
+      registerLocalFileUrl(file.name, file);
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = async () => {
-          const dataUrl = reader.result;
+          const dataUrl = reader.result || '';
           const url = (state.settings.appsScriptUrl || '').trim();
+          let driveError = '';
           if (url && state.settings.driveFolderId) {
             try {
               const base64 = dataUrl.split(',')[1] || '';
@@ -1120,16 +1142,32 @@
                   base64
                 })
               });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
               const json = await res.json();
-              if (json && json.url) {
+              const uploadedUrl = json && (json.url || json.fileUrl || json.webViewLink || json.viewUrl || (json.id ? 'https://drive.google.com/file/d/' + json.id + '/view' : ''));
+              if (uploadedUrl) {
                 const pathLabel = [lc, targetTabFolder].filter(Boolean).join(' / ');
                 showToast(`Uploaded "${file.name}" to Drive${pathLabel ? ' (' + pathLabel + ')' : ''}.`, 'success');
-                resolve({ name: file.name, type: file.type, dataUrl: '', driveUrl: json.url });
+                resolve({ name: file.name, type: file.type, dataUrl: '', driveUrl: uploadedUrl });
                 return;
               }
-            } catch (e) { /* fall back gracefully */ }
+              driveError = (json && json.error) ? json.error : 'No Drive URL returned by Apps Script';
+            } catch (e) {
+              driveError = (e && e.message) ? e.message : 'Network/Apps Script error';
+            }
           }
-          resolve({ name: file.name, type: file.type, dataUrl, driveUrl: '' });
+          // Avoid storing multi-MB base64 dataUrl in state/localStorage (>1.5MB base64 ~ 1.1MB file)
+          const safeDataUrl = dataUrl.length <= 1500000 ? dataUrl : '';
+          if (driveError) {
+            showToast(`Drive upload failed for "${file.name}" (${driveError}).${safeDataUrl ? ' Saved locally.' : ' File too large for local storage — please paste Drive link or retry.'}`, 'warning');
+          } else if (!safeDataUrl) {
+            showToast(`"${file.name}" is too large for browser local storage. Configure Google Drive upload or paste the Drive link.`, 'warning');
+          }
+          resolve({ name: file.name, type: file.type, dataUrl: safeDataUrl, driveUrl: '' });
+        };
+        reader.onerror = () => {
+          showToast(`Failed to read "${file.name}".`, 'error');
+          resolve({ name: file.name, type: file.type, dataUrl: '', driveUrl: '' });
         };
         reader.readAsDataURL(file);
       });
@@ -1956,9 +1994,9 @@
                       <div><span class="font-semibold text-slate-800">To:</span> ${esc(l.toText)}</div>
                       ${l.copyTo && l.copyTo.length ? `<div class="text-slate-500">CC: ${l.copyTo.map(c => esc(c.name)).join(', ')}</div>` : ''}
                     </div>
-                    ${(drvUrl || l.mainPdfUrl || (l.enclosures || []).length) ? `
+                    ${(drvUrl || l.mainPdfUrl || l.mainPdfName || (l.enclosures || []).length) ? `
                       <div class="flex flex-wrap items-center gap-1">
-                        ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Signed PDF</a>` : (l.mainPdfUrl && !(l.enclosures || []).some(e => e.name === l.mainPdfName) ? `<button type="button" onclick="previewLetterMainPdf('${esc(l.id)}')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="file-check" class="w-3 h-3 shrink-0"></i> <span>${esc(l.mainPdfName || 'Signed PDF')}</span></button>` : '')}
+                        ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Signed PDF</a>` : ((l.mainPdfUrl || l.mainPdfName) && !(l.enclosures || []).some(e => e.name === l.mainPdfName) ? `<button type="button" onclick="previewLetterMainPdf('${esc(l.id)}')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="file-check" class="w-3 h-3 shrink-0"></i> <span>${esc(l.mainPdfName || 'Signed PDF')}</span></button>` : '')}
                         ${(l.enclosures || []).map((en, eIdx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${eIdx})" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
                       </div>
                     ` : ''}
@@ -2026,9 +2064,9 @@
                         <td class="py-2.5 px-3 border-r border-slate-100 font-medium text-slate-900 min-w-[180px] max-w-[280px] break-words">${esc(l.subject)}</td>
                         <td class="py-2.5 px-3 border-r border-slate-100 min-w-[130px] max-w-[190px]">
                           <div class="flex flex-wrap items-center gap-1">
-                            ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Signed PDF</a>` : (l.mainPdfUrl && !(l.enclosures || []).some(e => e.name === l.mainPdfName) ? `<button type="button" onclick="previewLetterMainPdf('${esc(l.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold text-left break-all"><i data-lucide="file-check" class="w-3 h-3 shrink-0"></i> <span>${esc(l.mainPdfName || 'Signed PDF')}</span></button>` : '')}
+                            ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Signed PDF</a>` : ((l.mainPdfUrl || l.mainPdfName) && !(l.enclosures || []).some(e => e.name === l.mainPdfName) ? `<button type="button" onclick="previewLetterMainPdf('${esc(l.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold text-left break-all"><i data-lucide="file-check" class="w-3 h-3 shrink-0"></i> <span>${esc(l.mainPdfName || 'Signed PDF')}</span></button>` : '')}
                             ${(l.enclosures || []).map((en, eIdx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${eIdx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] text-left break-all"><i data-lucide="paperclip" class="w-3 h-3 shrink-0"></i> <span>${esc(en.name)}</span></button>`).join('')}
-                            ${!drvUrl && !l.mainPdfUrl && !(l.enclosures || []).length ? '<span class="text-slate-400">—</span>' : ''}
+                            ${!drvUrl && !l.mainPdfUrl && !l.mainPdfName && !(l.enclosures || []).length ? '<span class="text-slate-400">—</span>' : ''}
                           </div>
                         </td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
@@ -3548,10 +3586,15 @@ function doPost(e) {
 
     async function handleDraftDocEnclosures(e, lcInputId) {
       const files = Array.from(e.target.files || []);
+      if (!files.length) return;
       const lcVal = document.getElementById(lcInputId)?.value || '';
+      const listEl = document.getElementById('ddoc-enclosures-list');
+      if (listEl) listEl.innerHTML = `<span class="text-sky-700 font-semibold">Uploading ${files.length} file(s) to Drive...</span>`;
       for (const f of files) {
         const uploaded = await uploadBinaryFile(f, lcVal, 'Letters');
-        tempDraftDocEnclosures.push(uploaded);
+        const existingIdx = tempDraftDocEnclosures.findIndex(item => item.name === uploaded.name);
+        if (existingIdx >= 0) tempDraftDocEnclosures[existingIdx] = uploaded;
+        else tempDraftDocEnclosures.push(uploaded);
       }
       renderDraftDocEnclosuresList();
     }
@@ -3775,43 +3818,52 @@ function doPost(e) {
       e.preventDefault();
       const ex = state.letters.find(x => x.id === letterId);
       if (!ex) return;
-      const recId = document.getElementById('ddoc-to').value;
-      const rec = state.settings.recipients.find(r => r.id === recId) || { name: '', address: '', email: '' };
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const origBtnText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
+      try {
+        const recId = document.getElementById('ddoc-to').value;
+        const rec = state.settings.recipients.find(r => r.id === recId) || { name: '', address: '', email: '' };
 
-      ex.lc = document.getElementById('ddoc-lc').value;
-      ex.refNo = document.getElementById('ddoc-ref').value.trim();
-      ex.date = document.getElementById('ddoc-date').value;
-      ex.category = document.getElementById('ddoc-cat').value;
-      ex.toRecipientId = recId;
-      ex.toText = rec.name;
-      ex.toAddress = rec.address;
-      ex.toEmail = rec.email;
-      ex.subject = document.getElementById('ddoc-subj').value.trim();
-      ex.enclosures = tempDraftDocEnclosures.slice();
-      ex.wordDocUrl = document.getElementById('ddoc-word-url').value.trim();
+        ex.lc = document.getElementById('ddoc-lc').value;
+        ex.refNo = document.getElementById('ddoc-ref').value.trim();
+        ex.date = document.getElementById('ddoc-date').value;
+        ex.category = document.getElementById('ddoc-cat').value;
+        ex.toRecipientId = recId;
+        ex.toText = rec.name;
+        ex.toAddress = rec.address;
+        ex.toEmail = rec.email;
+        ex.subject = document.getElementById('ddoc-subj').value.trim();
+        ex.enclosures = tempDraftDocEnclosures.slice();
+        ex.wordDocUrl = document.getElementById('ddoc-word-url').value.trim();
 
-      let pdfDrive = (document.getElementById('ddoc-pdf-drive')?.value || '').trim();
-      if (isWordOrDocUrl(pdfDrive, ex.lc)) pdfDrive = '';
-      const signedFile = document.getElementById('ddoc-signed-pdf')?.files?.[0];
-      if (signedFile) {
-        const up = await uploadBinaryFile(signedFile, ex.lc, 'Letters');
-        ex.mainPdfUrl = up.dataUrl;
-        ex.mainPdfName = up.name;
-        if (up.driveUrl) pdfDrive = up.driveUrl;
-        if (!ex.enclosures.some(item => item.name === up.name)) {
-          ex.enclosures.unshift({ name: up.name, dataUrl: up.dataUrl, driveUrl: up.driveUrl || '', type: signedFile.type || 'application/pdf' });
+        let pdfDrive = (document.getElementById('ddoc-pdf-drive')?.value || '').trim();
+        if (isWordOrDocUrl(pdfDrive, ex.lc)) pdfDrive = '';
+        const signedFile = document.getElementById('ddoc-signed-pdf')?.files?.[0];
+        if (signedFile) {
+          if (submitBtn) submitBtn.textContent = 'Uploading PDF...';
+          const up = await uploadBinaryFile(signedFile, ex.lc, 'Letters');
+          ex.mainPdfUrl = up.dataUrl;
+          ex.mainPdfName = up.name;
+          if (up.driveUrl) pdfDrive = up.driveUrl;
+          const encObj = { name: up.name, dataUrl: up.dataUrl, driveUrl: up.driveUrl || '', type: signedFile.type || 'application/pdf' };
+          const idx = ex.enclosures.findIndex(item => item.name === up.name);
+          if (idx >= 0) ex.enclosures[idx] = encObj;
+          else ex.enclosures.unshift(encObj);
+          ex.signedChecked = true;
+          if (ex.direction === 'OUT') ex.hoStatus = 'Dispatched';
         }
-        ex.signedChecked = true;
-        if (ex.direction === 'OUT') ex.hoStatus = 'Dispatched';
-      }
-      ex.driveUrl = pdfDrive;
-      if (isWordOrDocUrl(ex.driveUrl, ex.lc)) ex.driveUrl = '';
+        ex.driveUrl = pdfDrive;
+        if (isWordOrDocUrl(ex.driveUrl, ex.lc)) ex.driveUrl = '';
 
-      logAudit('Edited ' + ex.direction, 'Letters', ex.refNo || ex.lc, ex.subject);
-      saveState();
-      closeModal();
-      showToast(`${ex.direction} letter updated.`, 'success');
-      renderApp();
+        logAudit('Edited ' + ex.direction, 'Letters', ex.refNo || ex.lc, ex.subject);
+        saveState();
+        closeModal();
+        showToast(`${ex.direction} letter updated.`, 'success');
+        renderApp();
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
+      }
     }
 
     function openEditRefNoModal(letterId) {
@@ -4125,11 +4177,15 @@ function doPost(e) {
       }
       let mainPdfUrl = ex ? (ex.mainPdfUrl || '') : '';
       let mainPdfName = ex ? (ex.mainPdfName || '') : '';
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const origBtnText = submitBtn ? submitBtn.textContent : '';
       const f = document.getElementById('old-out-pdf').files[0];
       if (f) {
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Uploading PDF...'; }
         const up = await uploadBinaryFile(f, targetLcVal, 'Letters');
         mainPdfUrl = up.dataUrl; mainPdfName = up.name;
         if (up.driveUrl) driveUrl = up.driveUrl;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
       }
       const refNo = document.getElementById('old-out-ref').value.trim();
       const letterDate = document.getElementById('old-out-date').value;
@@ -4211,12 +4267,16 @@ function doPost(e) {
       let driveUrl = document.getElementById('in-drive').value.trim();
       let mainPdfUrl = ex ? (ex.mainPdfUrl || '') : '';
       let mainPdfName = ex ? (ex.mainPdfName || '') : '';
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const origBtnText = submitBtn ? submitBtn.textContent : '';
       const f = document.getElementById('in-pdf').files[0];
       if (f) {
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Uploading PDF...'; }
         const up = await uploadBinaryFile(f, document.getElementById('in-lc').value, 'Letters');
         mainPdfUrl = up.dataUrl;
         mainPdfName = up.name;
         if (up.driveUrl) driveUrl = up.driveUrl;
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origBtnText; }
       }
       const refNo = document.getElementById('in-ref').value.trim();
       const subj = document.getElementById('in-subj').value.trim();
@@ -4361,6 +4421,8 @@ function doPost(e) {
       if (!f) return;
       const l = state.letters.find(x => x.id === id);
       if (!l) return;
+      const st = document.getElementById('dsp-scan-status');
+      if (st) st.textContent = 'Uploading PDF...';
       const up = await uploadBinaryFile(f, l.lc, 'Letters');
       l.mainPdfName = up.name;
       l.mainPdfUrl = up.dataUrl;
@@ -4371,13 +4433,14 @@ function doPost(e) {
         l.driveUrl = '';
       }
       if (!Array.isArray(l.enclosures)) l.enclosures = [];
-      if (!l.enclosures.some(item => item.name === up.name)) {
-        l.enclosures.unshift({ name: up.name, dataUrl: up.dataUrl, driveUrl: up.driveUrl || '', type: f.type || 'application/pdf' });
-      }
+      const encObj = { name: up.name, dataUrl: up.dataUrl, driveUrl: up.driveUrl || '', type: f.type || 'application/pdf' };
+      const idx = l.enclosures.findIndex(item => item.name === up.name);
+      if (idx >= 0) l.enclosures[idx] = encObj;
+      else l.enclosures.unshift(encObj);
       l.hoStatus = 'Dispatched';
       saveState();
-      const st = document.getElementById('dsp-scan-status');
-      if (st) st.textContent = up.driveUrl ? 'Uploaded to Shared Drive' : 'Saved Locally: ' + up.name;
+      if (st) st.textContent = up.driveUrl ? 'Uploaded to Shared Drive' : 'Saved: ' + up.name;
+      renderApp();
     }
 
     function buildLetterEmailContent(l) {
@@ -5713,6 +5776,8 @@ function doPost(e) {
       if (!l) return;
       const pdfDrv = getPdfDriveUrl(l);
       if (pdfDrv) { window.open(pdfDrv, '_blank', 'noopener'); return; }
+      const blobUrl = session.localFileUrls && l.mainPdfName ? session.localFileUrls[l.mainPdfName] : '';
+      if (blobUrl) { window.open(blobUrl, '_blank', 'noopener'); return; }
       previewRawDataUrl(l.mainPdfName || (l.refNo || l.lc) + '.pdf', l.mainPdfUrl);
     }
 
@@ -5721,6 +5786,8 @@ function doPost(e) {
       if (!l || !l.enclosures || !l.enclosures[idx]) return;
       const en = l.enclosures[idx];
       if (en.driveUrl && !isWordOrDocUrl(en.driveUrl, l.lc)) { window.open(en.driveUrl, '_blank', 'noopener'); return; }
+      const blobUrl = session.localFileUrls && en.name ? session.localFileUrls[en.name] : '';
+      if (blobUrl) { window.open(blobUrl, '_blank', 'noopener'); return; }
       previewRawDataUrl(en.name, en.dataUrl || l.mainPdfUrl);
     }
 
