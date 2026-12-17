@@ -172,6 +172,16 @@
             <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Switch Role</span>
           </button>
+
+          <button type="button" id="ho-settings-top-btn" onclick="switchTab('HO Settings')" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition" title="Head Office Settings">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">HO Settings</span>
+          </button>
+
+          <button type="button" id="logout-top-btn" onclick="logoutToLogin(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition" title="Log Out">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Log Out</span>
+          </button>
         </div>
       </div>
 
@@ -548,21 +558,6 @@
       const lcSpecs = [
         ['LC-352', 'ROB in lieu of LC-352 (Baruva – Mandasa Road)', 'HWH–VSKP', 'Km 654/14-16', 'Srikakulam', 'AP', 'ECoR/ECORC/Civil/2026/0039', '00836100155695', '2026-04-21', 456493932, '2028-04-21', 4]
       ];
-      const _unusedSpecs = [
-        ['LC-364', 'ROB in lieu of LC-364 (Barang – Cuttack)', 'CTC–BRAG', 'Km 418/11-13', 'Cuttack', 'Odisha', 'ECoR/KUR/ROB/2024/364', 'KUR/ENGG/LOA/24/364', '2024-03-15', 426500000, '2026-12-31', 7],
-        ['LC-337', 'ROB in lieu of LC-337 (Khurda Rd – Retang)', 'KUR–BBS', 'Km 446/07-09', 'Khordha', 'Odisha', 'ECoR/KUR/ROB/2024/337', 'KUR/ENGG/LOA/24/337', '2024-04-02', 398000000, '2027-01-31', 6],
-        ['LC-335', 'ROB in lieu of LC-335 (Tapang – Nirakarpur)', 'KUR–PSA', 'Km 472/19-21', 'Khordha', 'Odisha', 'ECoR/KUR/ROB/2024/335', 'KUR/ENGG/LOA/24/335', '2024-04-18', 412000000, '2027-02-28', 5],
-        ['LC-333', 'ROB in lieu of LC-333 (Kalupadaghat – Kuhuri)', 'KUR–PSA', 'Km 494/05-07', 'Khordha', 'Odisha', 'ECoR/KUR/ROB/2024/333', 'KUR/ENGG/LOA/24/333', '2024-05-10', 445000000, '2027-03-31', 5],
-        ['LC-339', 'ROB in lieu of LC-339 (Balugaon – Chilka)', 'KUR–PSA', 'Km 512/13-15', 'Khordha', 'Odisha', 'ECoR/KUR/ROB/2024/339', 'KUR/ENGG/LOA/24/339', '2024-05-24', 389000000, '2027-03-31', 4],
-        ['LC-336', 'ROB in lieu of LC-336 (Rambha – Humma)', 'KUR–PSA', 'Km 541/21-23', 'Ganjam', 'Odisha', 'ECoR/KUR/ROB/2024/336', 'KUR/ENGG/LOA/24/336', '2024-06-11', 458000000, '2027-04-30', 5],
-        ['LC-342', 'ROB in lieu of LC-342 (Chatrapur – Jagannathpur)', 'KUR–PSA', 'Km 574/09-11', 'Ganjam', 'Odisha', 'ECoR/KUR/ROB/2024/342', 'KUR/ENGG/LOA/24/342', '2024-07-14', 431000000, '2027-05-31', 4],
-        ['LC-356', 'ROB in lieu of LC-356 (Brahmapur – Golanthara)', 'KUR–PSA', 'Km 596/15-17', 'Ganjam', 'Odisha', 'ECoR/KUR/ROB/2024/356', 'KUR/ENGG/LOA/24/356', '2024-08-01', 492000000, '2027-06-30', 6],
-        ['LC-350', 'ROB in lieu of LC-350 (Ichchapuram – Sompeta)', 'PSA–VSKP', 'Km 618/03-05', 'Srikakulam', 'AP', 'SCoR/KUR/ROB/2024/350', 'KUR/ENGG/LOA/24/350', '2024-08-19', 415000000, '2027-06-30', 4],
-        ['LC-340', 'ROB in lieu of LC-340 (Baruva – Mandasa Road)', 'PSA–VSKP', 'Km 639/11-13', 'Srikakulam', 'AP', 'SCoR/KUR/ROB/2024/340', 'KUR/ENGG/LOA/24/340', '2024-09-05', 426800000, '2027-07-31', 3],
-        ['LC-338', 'ROB in lieu of LC-338 (Palasa – Pundi)', 'PSA–VSKP', 'Km 648/17-19', 'Srikakulam', 'AP', 'SCoR/KUR/ROB/2024/338', 'KUR/ENGG/LOA/24/338', '2024-09-22', 404000000, '2027-08-31', 3],
-        ['LC-361', 'ROB in lieu of LC-361 (Naupada – Kotabommali)', 'PSA–VSKP', 'Km 652/09-11', 'Srikakulam', 'AP', 'SCoR/KUR/ROB/2024/361', 'KUR/ENGG/LOA/24/361', '2024-10-10', 395000000, '2027-09-30', 3],
-        ['LC-362', 'ROB in lieu of LC-362 (Patrapuram – Srikakulam)', 'HWH–VSKP', 'Km 655/25-27', 'Srikakulam', 'AP', 'SCoR/KUR/ROB/2024/362', 'KUR/ENGG/LOA/24/362', '2024-10-28', 462000000, '2027-10-31', 2]
-      ];
 
       const projects = lcSpecs.map((s, idx) => {
         const [lc, name, section, rlyKm, district, state, agreementNo, loaNo, loaDate, contractValue, targetDate, doneCount] = s;
@@ -805,7 +800,7 @@
           }
         },
         activities: [{"id": "la_ms_1", "lc": "LC-352", "slNo": 1, "section": "20A(1)", "clauseRef": "20A(1)", "title": "Issuance of Notification (declaration of intent to acquire land)", "status": "Completed", "date": "24-03-2026", "details": "Draft Gazette Notification under Section 20A(1) prepared, Land Survey Report and Public Purpose Justification Report submitted and notification approved/issued by the competent authority for 10.89 Acres across Korlam (2.599 Ac) & Palavalsa (1.123 Ac) villages, Sompeta Mandal.", "evidence": "Copy of Gazette notification", "driveUrl": ""}, {"id": "la_ms_2", "lc": "LC-352", "slNo": 2, "section": "20A(4)", "clauseRef": "20A(4)", "title": "Publication of Substance of Notification (newspapers)", "status": "Completed", "date": "18-04-2026/02-07-2026", "details": "Substance of the Gazette Notification published in two local newspapers (including one vernacular publication) covering both villages; The same has been republished with due correction on 02-07-2026.", "evidence": "The newspaper cuttings/proof of publication compiled with copy to CALA.", "driveUrl": ""}, {"id": "la_ms_3", "lc": "LC-352", "slNo": 3, "section": "20B", "clauseRef": "20B", "title": "Facilitation of Survey (Power to Enter)", "status": "Completed", "date": "07-08-2026", "details": "Joint survey conducted with CALA/Revenue officials across both villages — boundary marking, measurement and valuation completed.", "evidence": "Survey completion report", "driveUrl": ""}, {"id": "la_ms_4", "lc": "LC-352", "slNo": 4, "section": "20D", "clauseRef": "20D", "title": "Invitation & Management of Objections (30-day window)", "status": "Completed", "date": "07-08-2026", "details": "30-day objection period completed for both villages; objections (if any) logged and processed with the Competent Authority.", "evidence": "No Objections registered", "driveUrl": ""}, {"id": "la_ms_5", "lc": "LC-352", "slNo": 5, "section": "20D(2)", "clauseRef": "20D(2)", "title": "Hearing of Objections - Final Order", "status": "Completed", "date": "25-08-2026", "details": "Final order under Section 20D(2) issued, confirming acquisition proceedings for Korlam and Palavalsa villages.", "evidence": "No Objections registered", "driveUrl": ""}, {"id": "la_ms_6", "lc": "LC-352", "slNo": 6, "section": "20E(1)", "clauseRef": "20E(1)", "title": "Declaration of Land Acquisition", "status": "Completed", "date": "08-09-2026", "details": "Land Acquisition Plan and Declaration Notification under Section 20E(1) with Central Government approval;", "evidence": "20 E Gazette Published", "driveUrl": ""}, {"id": "la_ms_7", "lc": "LC-352", "slNo": 7, "section": "20F(4&5)", "clauseRef": "20F(4&5)", "title": "Public Notice & Claim Management (Compensation)", "status": "In Progress", "date": "-", "details": "Section 20E declaration has been published and one-year timeline compliance is underway.", "evidence": "Land Valuation and Compensation are in progress", "driveUrl": ""}, {"id": "la_ms_8", "lc": "LC-352", "slNo": 8, "section": "20F(6)", "clauseRef": "20F(6)", "title": "Arbitration Support (if required)", "status": "Not Started", "date": "-", "details": "No Arbitration till now. Only, if disputes arise, post compensation award, the same will be initiated.", "evidence": "-", "driveUrl": ""}, {"id": "la_ms_9", "lc": "LC-352", "slNo": 9, "section": "20H(2)", "clauseRef": "20H(2)", "title": "Disbursement of Compensation", "status": "Not Started", "date": "-", "details": "Pending; compensation disbursement to commence after award determination under Section 20F.", "evidence": "Land Valuation and Compensation are in progress", "driveUrl": ""}, {"id": "la_ms_10", "lc": "LC-352", "slNo": 10, "section": "20J", "clauseRef": "20J", "title": "Entry and Operational Access", "status": "Not Started", "date": "-", "details": "Pending; entry to acquired land to be facilitated post land vesting under Section 20E.", "evidence": "-", "driveUrl": ""}],
-        matrix: {"LC-364": {"20A(1)": "Completed", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-337": {"20A(1)": "In Progress", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-335": {"20A(1)": "Not Started", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-333": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-339": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-336": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-352": {"20A(1)": "Completed", "20A(4)": "Completed", "20B": "Completed", "20D": "Completed", "20D(2)": "Completed", "20E(1)": "Completed", "20F(4&5)": "In Progress", "20F(6)": "Not Started", "20H(2)": "Not Started", "20J": "Not Started", "Remarks": ""}, "LC-342": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-356": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-350": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-340": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-338": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-361": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}, "LC-362": {"20A(1)": "", "20A(4)": "", "20B": "", "20D": "", "20D(2)": "", "20E(1)": "", "20F(4&5)": "", "20F(6)": "", "20H(2)": "", "20J": "", "Remarks": ""}},
+        matrix: {"LC-352": {"20A(1)": "Completed", "20A(4)": "Completed", "20B": "Completed", "20D": "Completed", "20D(2)": "Completed", "20E(1)": "Completed", "20F(4&5)": "In Progress", "20F(6)": "Not Started", "20H(2)": "Not Started", "20J": "Not Started", "Remarks": ""}},
         parcels: []
       };
 
@@ -874,10 +869,53 @@
       laStatusFilter: 'ALL',
       laParcelTypeFilter: 'ALL',
       laVillageFilter: 'ALL',
+      agreementsFilter: 'ALL',
+      agreementsInlineEdit: false,
+      pbgFilter: 'ALL',
+      pbgInlineEdit: false,
       serverRevision: null,
       syncConflict: false,
-      cloudSnapshot: null
+      cloudSnapshot: null,
+      hoSettingsDirty: false
     };
+
+    const SESSION_UI_KEY = 'krishi_rob_pmis_session_ui_v1';
+    function saveSessionUi() {
+      try {
+        if (!session.loggedIn) {
+          sessionStorage.removeItem(SESSION_UI_KEY);
+          return;
+        }
+        sessionStorage.setItem(SESSION_UI_KEY, JSON.stringify({
+          role: session.role,
+          engineerId: session.engineerId,
+          userName: session.userName,
+          assignedLc: session.assignedLc,
+          activeTab: session.activeTab,
+          globalLc: session.globalLc,
+          letterDirFilter: session.letterDirFilter,
+          letterCatFilter: session.letterCatFilter
+        }));
+      } catch (e) {}
+    }
+    function restoreSessionUi() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_UI_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || (saved.role !== 'HO' && saved.role !== 'SITE')) return false;
+        session.loggedIn = true;
+        session.role = saved.role;
+        session.engineerId = saved.engineerId || null;
+        session.userName = saved.userName || (saved.role === 'HO' ? 'Head Office Admin' : 'Site Engineer');
+        session.assignedLc = saved.assignedLc || 'ALL';
+        session.activeTab = saved.activeTab || (saved.role === 'HO' ? 'Overview' : 'Letters');
+        session.globalLc = saved.globalLc || (session.assignedLc !== 'ALL' ? session.assignedLc : 'ALL');
+        session.letterDirFilter = saved.letterDirFilter || 'ALL';
+        session.letterCatFilter = saved.letterCatFilter || 'ALL';
+        return true;
+      } catch (e) { return false; }
+    }
 
     function loadState() {
       try {
@@ -1260,14 +1298,25 @@
       renderApp();
     }
 
-    function logoutToLogin() {
+    function logoutToLogin(showMsg = false) {
       session.loggedIn = false;
+      session.engineerId = null;
+      session.hoSettingsUnlocked = false;
+      session.hoSettingsDirty = false;
+      session.searchQuery = '';
+      session.globalLc = 'ALL';
+      session.letterDirFilter = 'ALL';
+      session.letterCatFilter = 'ALL';
+      const gs = document.getElementById('global-search'); if (gs) gs.value = '';
+      const clr = document.getElementById('clear-search-btn'); if (clr) clr.classList.add('hidden');
       const sp = document.getElementById('login-site-password'); if (sp) sp.value = '';
       const hp = document.getElementById('login-ho-pin'); if (hp) hp.value = '';
-      session.hoSettingsUnlocked = false;
+      if (typeof closeModal === 'function') closeModal();
+      saveSessionUi();
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       initLoginScreen();
+      if (showMsg && typeof showToast === 'function') showToast('Logged out successfully.', 'info');
     }
 
     function isHO() { return session.role === 'HO'; }
@@ -1300,8 +1349,7 @@
           { id: 'PBG Tracker', label: 'PBG Tracker', icon: 'shield-check' },
           { id: 'Claims 31(1)', label: 'Claims 31(1)', icon: 'alert-circle' },
           { id: 'Land Acquisition', label: 'Land Acquisition', icon: 'landmark' },
-          { id: 'Bill Copies', label: 'Bill Copies', icon: 'indian-rupee' },
-          { id: 'HO Settings', label: 'HO Settings', icon: 'settings' }
+          { id: 'Bill Copies', label: 'Bill Copies', icon: 'indian-rupee' }
         ];
       }
       return [
@@ -1326,9 +1374,27 @@
         badge.innerHTML = `<i data-lucide="hard-hat" class="w-3.5 h-3.5"></i><span class="truncate max-w-[140px]">${esc(session.userName.split('(')[0].trim())} (${esc(scope)})</span>`;
       }
 
+      // Toggle & style top-right HO Settings button
+      const hoSettingsBtn = document.getElementById('ho-settings-top-btn');
+      if (hoSettingsBtn) {
+        if (isHO()) {
+          const settingsActive = session.activeTab === 'HO Settings';
+          hoSettingsBtn.className = settingsActive
+            ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-900 bg-slate-900 text-white shadow-sm transition'
+            : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition';
+          const dotHtml = session.hoSettingsDirty
+            ? '<span class="w-2 h-2 rounded-full bg-amber-400" title="Unsaved settings changes"></span>'
+            : (session.hoSettingsUnlocked ? '<span class="w-2 h-2 rounded-full bg-emerald-400" title="HO Settings unlocked"></span>' : '');
+          hoSettingsBtn.innerHTML = `<i data-lucide="settings" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">HO Settings</span>${dotHtml}`;
+        } else {
+          hoSettingsBtn.className = 'hidden';
+        }
+      }
+      saveSessionUi();
+
       // Render Tabs
       const tabs = getAllowedTabs();
-      if (!tabs.some(t => t.id === session.activeTab)) {
+      if (!tabs.some(t => t.id === session.activeTab) && !(isHO() && session.activeTab === 'HO Settings')) {
         session.activeTab = tabs[0].id;
       }
       document.getElementById('main-tabs').innerHTML = tabs.map(t => {
@@ -1378,6 +1444,7 @@
 
     function switchTab(tabId) {
       session.activeTab = tabId;
+      saveSessionUi();
       renderApp();
     }
 
@@ -1387,6 +1454,7 @@
       if (lc && lc !== 'ALL') {
         session.quickDraftLc = lc;
       }
+      saveSessionUi();
       renderApp();
     }
 
@@ -1413,17 +1481,15 @@
     // =========================================================================
     function getClaimStatus(claim) {
       if (claim.actualDate) {
-        const diff = daysBetween(claim.targetDate, claim.actualDate);
-        if (diff <= 0) return { label: 'Submitted On-Time', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', code: 'ontime' };
-        return { label: 'Submitted Late', cls: 'bg-amber-50 text-amber-700 border-amber-200', code: 'late' };
+        return { label: 'Submitted', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', code: 'submitted' };
       }
       const rem = daysBetween(TODAY_ISO, claim.targetDate);
-      if (rem < 0) return { label: `Overdue (${Math.abs(rem)}d)`, cls: 'bg-rose-50 text-rose-700 border-rose-200', code: 'overdue', days: rem };
-      if (rem <= 15) return { label: `Due Soon (${rem}d)`, cls: 'bg-amber-50 text-amber-800 border-amber-300', code: 'duesoon', days: rem };
-      return { label: `Upcoming (${rem}d)`, cls: 'bg-slate-100 text-slate-600 border-slate-200', code: 'upcoming', days: rem };
+      if (rem < 0) return { label: 'Not Submitted', cls: 'bg-rose-50 text-rose-700 border-rose-200', code: 'overdue', days: rem };
+      if (rem <= 15) return { label: 'Not Submitted', cls: 'bg-amber-50 text-amber-800 border-amber-300', code: 'duesoon', days: rem };
+      return { label: 'Not Submitted', cls: 'bg-slate-100 text-slate-600 border-slate-200', code: 'upcoming', days: rem };
     }
 
-    function getExpiryAlerts() {
+    function getExpiryAlerts(daysThreshold = 45) {
       const alerts = [];
       getVisibleProjects().forEach(p => {
         const checks = [
@@ -1432,7 +1498,7 @@
         checks.forEach(c => {
           if (!c.expiry || c.status === 'Released') return;
           const rem = daysBetween(TODAY_ISO, c.expiry);
-          if (rem <= 45) {
+          if (rem <= daysThreshold) {
             alerts.push({ lc: p.lc, ...c, rem });
           }
         });
@@ -1444,7 +1510,7 @@
       if (!iso || iso.length !== 10) return '';
       const d = new Date(iso + 'T00:00:00');
       d.setFullYear(d.getFullYear() + 1);
-      return d.toISOString().slice(0, 10);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function getLaDeadlineAlerts() {
@@ -1528,7 +1594,7 @@
       const totalReceived = visBills.reduce((s, b) => s + (Number(b.amountReceived) || 0), 0);
       const billedPct = totalContract > 0 ? ((totalBilled / totalContract) * 100).toFixed(1) : '0.0';
 
-      const bgAlerts = getExpiryAlerts();
+      const bgAlerts = getExpiryAlerts(45);
       const ovQdLc = (session.quickDraftLc && visProjects.some(p => p.lc === session.quickDraftLc))
         ? session.quickDraftLc
         : (session.globalLc !== 'ALL' && visProjects.some(p => p.lc === session.globalLc) ? session.globalLc : (visProjects[0] ? visProjects[0].lc : ''));
@@ -1591,15 +1657,15 @@
 
           <!-- Draft Queue + Claims & BG/CAR Panels -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-            <!-- Draft Letters Review Queue -->
-            <div class="xl:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <!-- Draft Letters Review Queue (Full Width) -->
+            <div class="xl:col-span-12 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
               <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
                 <div>
                   <h2 class="font-bold text-slate-900 text-sm">Draft Letters Review Queue</h2>
-                  <p class="text-[11px] text-slate-500">Site Engineer submissions awaiting HO approval &amp; OUT numbering</p>
+                  <p class="text-[11px] text-slate-500">Unnumbered drafts awaiting HO approval — OUT letter number is assigned on approval</p>
                 </div>
                 <button type="button" onclick="openReserveQuickDraftModal()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Draft / Reserve Letter
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Draft Letter
                 </button>
               </div>
               <!-- Quick Draft Bar: 1. Date | 2. Next Letter No. | 3. LC Word / Doc File -->
@@ -1609,11 +1675,10 @@
                   <input type="date" value="${esc(ovQdDate)}" onchange="session.quickDraftDate=this.value; renderApp();" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900 outline-none focus:ring-2 focus:ring-sky-500" />
                 </div>
                 <div class="sm:col-span-5">
-                  <label class="block font-bold text-slate-700 mb-1">2. Next Letter No. (${esc(ovQdLc)})</label>
+                  <label class="block font-bold text-slate-700 mb-1">2. Next OUT No. <span class="font-normal text-slate-500">(on HO approval)</span></label>
                   <div class="flex items-center gap-1">
-                    <div class="flex-1 px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-bold text-sky-900 truncate select-all" title="${esc(ovQdNextRef)}">${esc(ovQdNextRef)}</div>
-                    <button type="button" onclick="copyQuickDraftHeader()" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold shrink-0" title="Copy Letter No. &amp; Date"><i data-lucide="copy" class="w-3.5 h-3.5 text-sky-600"></i></button>
-                    <button type="button" onclick="openReserveQuickDraftModal()" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0" title="Reserve Letter No."><i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i></button>
+                    <div class="flex-1 px-2.5 py-1.5 rounded-lg border border-sky-200 bg-sky-50/70 font-semibold text-sky-900 truncate select-all" title="Assigned after HO approval: ${esc(ovQdNextRef)}">${esc(ovQdNextRef)}</div>
+                    <button type="button" onclick="openReserveQuickDraftModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0 inline-flex items-center gap-1" title="Log unnumbered draft for HO approval"><i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i></button>
                   </div>
                 </div>
                 <div class="sm:col-span-4">
@@ -1629,56 +1694,85 @@
                   `}
                 </div>
               </div>
-              <div class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
-                ${draftLetters.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500">No pending DRAFT letters.</div>` : draftLetters.map(l => `
-                  <div class="p-4 hover:bg-slate-50/80 transition space-y-2">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                      <div class="flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-xs font-bold">${esc(l.lc)}</span>
-                        <span class="text-xs text-slate-500">${formatDateIn(l.date)}</span>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${l.hoStatus === 'Changes Requested' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${esc(l.hoStatus || 'Pending Review')}</span>
-                      </div>
-                      <span class="text-[11px] text-slate-500">By: ${esc(l.submittedBy)}</span>
-                    </div>
-                    <p class="text-sm font-semibold text-slate-900">${esc(l.subject)}</p>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      ${(l.enclosures || []).map((encItem, eIdx) => `
-                        <button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${eIdx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium">
-                          <i data-lucide="paperclip" class="w-3 h-3"></i> ${esc(encItem.name)}
-                        </button>
-                      `).join('')}
-                    </div>
-                    <div class="flex items-center gap-2 pt-1">
-                      <button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1">
-                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Letterhead
-                      </button>
-                      <button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Review / Approve
-                      </button>
-                    </div>
-                  </div>
-                `).join('')}
+              <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="sticky top-0 z-10">
+                    <tr class="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200 whitespace-nowrap">
+                      <th class="py-2.5 px-3">LC &amp; Date</th>
+                      <th class="py-2.5 px-3">Letter No.</th>
+                      <th class="py-2.5 px-3 min-w-[200px]">Subject &amp; Enclosures</th>
+                      <th class="py-2.5 px-3">Submitted By</th>
+                      <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 px-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${draftLetters.length === 0 ? `<tr><td colspan="6" class="p-6 text-center text-xs text-slate-500">No pending DRAFT letters.</td></tr>` : draftLetters.map(l => `
+                      <tr class="hover:bg-slate-50/80 align-top transition">
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[11px] font-bold">${esc(l.lc)}</span>
+                          <div class="mt-1 text-[11px] text-slate-500">${formatDateIn(l.date)}</div>
+                        </td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          ${l.refNo ? `<span class="font-semibold text-slate-900">${esc(l.refNo)}</span>` : `<span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-500 italic text-[11px]">Unnumbered</span>`}
+                        </td>
+                        <td class="py-2.5 px-3">
+                          <div class="font-semibold text-slate-900 leading-snug">${esc(l.subject)}</div>
+                          ${l.hoRemarks ? `<div class="mt-1 text-[10px] text-rose-700 bg-rose-50 border border-rose-200 rounded px-1.5 py-0.5"><b>HO Note:</b> ${esc(l.hoRemarks)}</div>` : ''}
+                          ${(l.enclosures || []).length ? `
+                            <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                              ${(l.enclosures || []).map((encItem, eIdx) => `
+                                <button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${eIdx})" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-medium">
+                                  <i data-lucide="paperclip" class="w-2.5 h-2.5"></i> ${esc(encItem.name)}
+                                </button>
+                              `).join('')}
+                            </div>
+                          ` : ''}
+                        </td>
+                        <td class="py-2.5 px-3 text-[11px] text-slate-600 whitespace-nowrap">${esc(l.submittedBy)}</td>
+                        <td class="py-2.5 px-3 whitespace-nowrap">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${l.hoStatus === 'Changes Requested' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${esc(l.hoStatus || 'Pending Review')}</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1.5">
+                            ${(() => {
+                              const pr = state.projects.find(x => x.lc === l.lc);
+                              const dUrl = safeUrl(l.wordDocUrl || (pr ? pr.draftDocUrl : ''));
+                              return dUrl ? `<a href="${esc(dUrl)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-semibold inline-flex items-center gap-1" title="Open Draft Word/Google Doc"><i data-lucide="external-link" class="w-3 h-3"></i> Doc</a>` : '';
+                            })()}
+                            <button type="button" onclick="printLetterA4('${esc(l.id)}')" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1" title="Print Letterhead">
+                              <i data-lucide="printer" class="w-3 h-3"></i> Print
+                            </button>
+                            <button type="button" onclick="openApproveDraftDialog('${esc(l.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1">
+                              <i data-lucide="clipboard-check" class="w-3 h-3"></i> Review / Approve
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            <!-- Claims 31(1) & BG/CAR Expiry Panels -->
-            <div class="xl:col-span-6 space-y-5">
+            <!-- Claims 31(1) & PBG Expiry Alerts (2-Column Row) -->
+            <div class="xl:col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-5">
               <!-- Claims 31(1) Deadlines Panel -->
               <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-                  <h2 class="font-bold text-slate-900 text-sm">Claims 31(1) Deadlines (Overdue &amp; &le;15 Days)</h2>
-                  <button type="button" onclick="switchTab('Claims 31(1)')" class="text-xs font-semibold text-sky-600 hover:underline">Open Tracker &rarr;</button>
+                  <h2 class="font-bold text-slate-900 text-sm">Claims 31(1) Deadlines</h2>
+                  <button type="button" onclick="switchTab('Claims 31(1)')" class="text-xs font-semibold text-sky-600 hover:underline">Tracker &rarr;</button>
                 </div>
-                <div class="divide-y divide-slate-100 max-h-44 overflow-y-auto">
+                <div class="divide-y divide-slate-100 max-h-48 overflow-y-auto">
                   ${claimAlerts.length === 0 ? `<div class="p-4 text-xs text-slate-500">All quarterly claims are up to date.</div>` : claimAlerts.slice(0, 14).map(c => {
                     const st = getClaimStatus(c);
                     return `<div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-                      <div class="flex items-center gap-2">
+                      <div class="min-w-0">
                         <span class="font-bold text-slate-900">${esc(c.lc)}</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-100 font-semibold text-slate-700">${esc(c.quarter)}</span>
-                        <span class="text-slate-500">Target: ${formatDateIn(c.targetDate)}</span>
+                        <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 font-semibold text-slate-700">${esc(c.quarter)}</span>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Target: ${formatDateIn(c.targetDate)}</div>
                       </div>
-                      <span class="px-2 py-0.5 rounded-full border font-semibold ${st.cls}">${esc(st.label)}</span>
+                      <span class="shrink-0 px-2 py-0.5 rounded-full border font-semibold ${st.cls}">${esc(st.label)}</span>
                     </div>`;
                   }).join('')}
                 </div>
@@ -1687,26 +1781,26 @@
               <!-- PBG Expiry Alerts Panel -->
               <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-                  <h2 class="font-bold text-slate-900 text-sm">PBG Expiry Alerts (&le;45 Days / Expired)</h2>
+                  <h2 class="font-bold text-slate-900 text-sm">PBG Expiry (&le;45d)</h2>
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">${bgAlerts.length} Alerts</span>
                 </div>
-                <div class="divide-y divide-slate-100 max-h-44 overflow-y-auto">
+                <div class="divide-y divide-slate-100 max-h-48 overflow-y-auto">
                   ${bgAlerts.length === 0 ? `<div class="p-4 text-xs text-slate-500">No PBG guarantees expiring within 45 days.</div>` : bgAlerts.map(a => `
                     <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
                       <div class="min-w-0">
                         <span class="font-bold text-slate-900">${esc(a.lc)}</span>
                         <span class="mx-1 text-slate-400">&middot;</span>
                         <span class="font-medium text-slate-700">${esc(a.type)}</span>
-                        <span class="text-slate-500 ml-1">(${esc(a.ref)}${a.bank ? ' &middot; ' + esc(a.bank) : ''})</span>
-                        ${a.claimExpiry ? `<div class="text-[10px] text-slate-500">Claim Exp: ${formatDateIn(a.claimExpiry)} &middot; ${esc(a.status)}</div>` : ''}
+                        <div class="text-[10px] text-slate-500 truncate">${esc(a.ref)}${a.bank ? ' &middot; ' + esc(a.bank) : ''}</div>
                       </div>
                       <span class="shrink-0 px-2 py-0.5 rounded-full border font-semibold ${a.rem < 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
-                        ${a.rem < 0 ? `Expired ${Math.abs(a.rem)}d ago` : `Expires in ${a.rem}d`} (${formatDateIn(a.expiry)})
+                        ${a.rem < 0 ? `Exp ${Math.abs(a.rem)}d` : `${a.rem}d`}
                       </span>
                     </div>
                   `).join('')}
                 </div>
               </div>
+
             </div>
           </div>
 
@@ -1827,7 +1921,7 @@
       // Live counts for direction pills (scoped by search + category + LC)
       const scopedForCounts = baseLetters.filter(l => {
         if (session.letterCatFilter !== 'ALL' && l.category !== session.letterCatFilter) return false;
-        return matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]);
+        return matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo, l.approvedBy]);
       });
       const dirCounts = {
         ALL: scopedForCounts.length,
@@ -1891,14 +1985,11 @@
               </div>
 
               <div class="lg:col-span-4">
-                <label class="block font-bold text-slate-700 mb-1">3. Next Letter No.</label>
+                <label class="block font-bold text-slate-700 mb-1">3. Next OUT No. <span class="font-normal text-slate-500">(assigned on HO approval)</span></label>
                 <div class="flex items-center gap-1.5">
-                  <div id="qd-next-ref" class="flex-1 px-3 py-2 rounded-xl border border-sky-300 bg-white font-bold text-sky-900 truncate select-all" title="${esc(qdNextRef)}">${esc(qdNextRef)}</div>
-                  <button type="button" onclick="copyQuickDraftHeader()" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold shrink-0 inline-flex items-center gap-1" title="Copy Letter No. & Date">
-                    <i data-lucide="copy" class="w-3.5 h-3.5 text-sky-600"></i> Copy
-                  </button>
-                  <button type="button" onclick="openReserveQuickDraftModal()" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0 inline-flex items-center gap-1" title="Reserve this Letter No. & log to register">
-                    <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i> Reserve
+                  <div id="qd-next-ref" class="flex-1 px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/70 font-semibold text-sky-900 truncate select-all" title="Assigned after HO approval: ${esc(qdNextRef)}">${esc(qdNextRef)}</div>
+                  <button type="button" onclick="openReserveQuickDraftModal()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0 inline-flex items-center gap-1" title="Submit unnumbered draft for HO approval">
+                    <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> New Draft
                   </button>
                 </div>
               </div>
@@ -1976,15 +2067,17 @@
                         <span class="text-[11px] text-slate-400 font-semibold">#${startIdx + idx + 1}</span>
                         <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-bold">${esc(l.lc)}</span>
                         <span class="px-2 py-0.5 rounded font-bold text-[10px] ${dirBadge}">${esc(l.direction)}</span>
-                        ${l.direction === 'DRAFT' && l.hoStatus ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">${esc(l.hoStatus)}</span>` : ''}
+                        ${l.direction === 'DRAFT' && l.hoStatus ? `<span class="px-1.5 py-0.5 rounded ${l.hoStatus === 'Changes Requested' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border text-[10px] font-semibold">${esc(l.hoStatus)}</span>` : ''}
                       </div>
                       <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${formatDateIn(l.date)}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="font-bold text-slate-900">${l.refNo ? esc(l.refNo) : (l.direction === 'DRAFT' ? '<span class="text-slate-400 italic font-normal">Unnumbered Draft</span>' : '—')}</span>
                       ${l.trackingNo ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">SP: ${esc(l.trackingNo)}</span>` : ''}
+                      ${l.approvedBy ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">HO Approved: ${esc(l.approvedBy)}</span>` : ''}
                     </div>
                     <p class="font-semibold text-slate-900 leading-snug">${esc(l.subject)}</p>
+                    ${l.direction === 'DRAFT' && l.hoRemarks ? `<div class="text-[10px] text-rose-700 bg-rose-50 border border-rose-200 rounded px-1.5 py-0.5"><b>HO Note:</b> ${esc(l.hoRemarks)}</div>` : ''}
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">${esc(l.category)}</span>
                       ${hasThread ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">Threaded</span>` : ''}
@@ -2048,10 +2141,11 @@
                         <td class="py-2.5 px-3 border-r border-slate-100 font-bold text-sky-700 whitespace-nowrap">${esc(l.lc)}</td>
                         <td class="py-2.5 px-3 border-r border-slate-100 text-center whitespace-nowrap">
                           <span class="px-2 py-0.5 rounded font-bold text-[10px] ${dirBadge}">${esc(l.direction)}</span>
-                          ${l.direction === 'DRAFT' && l.hoStatus ? `<div class="mt-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">${esc(l.hoStatus)}</div>` : ''}
+                          ${l.direction === 'DRAFT' && l.hoStatus ? `<div class="mt-1 px-1.5 py-0.5 rounded ${l.hoStatus === 'Changes Requested' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border text-[10px] font-semibold">${esc(l.hoStatus)}</div>` : ''}
                         </td>
                         <td class="py-2.5 px-3 border-r border-slate-100 font-semibold text-slate-900 min-w-[255px] max-w-[280px] break-words leading-snug">
                           <div>${l.refNo ? esc(l.refNo) : (l.direction === 'DRAFT' ? '<span class="text-slate-400 italic font-normal">Unnumbered Draft</span>' : '—')}</div>
+                          ${l.approvedBy ? `<div class="mt-0.5 text-[10px] font-medium text-emerald-700">Approved by: ${esc(l.approvedBy)}${l.approvedAt ? ` (${formatDateIn(l.approvedAt)})` : ''}</div>` : ''}
                           ${l.trackingNo ? `<div class="mt-0.5 text-[10px] font-medium text-indigo-700">SP: ${esc(l.trackingNo)}</div>` : ''}
                         </td>
                         <td class="py-2.5 px-3 border-r border-slate-100 text-slate-600 whitespace-nowrap">${formatDateIn(l.date)}</td>
@@ -2248,45 +2342,169 @@
       }
     }
 
+    function setAgreementsFilter(val) {
+      session.agreementsFilter = val;
+      renderApp();
+    }
+
+    function toggleAgreementsInlineEdit() {
+      if (!isHO()) return;
+      session.agreementsInlineEdit = !session.agreementsInlineEdit;
+      renderApp();
+    }
+
+    function getAgreementDurationProgress(loaDate, targetDate) {
+      if (!loaDate || !targetDate) return { pct: 0, totalDays: 0, lapsedDays: loaDate ? Math.max(0, daysBetween(loaDate, TODAY_ISO)) : 0, valid: false };
+      const totalDays = daysBetween(loaDate, targetDate);
+      const lapsedDays = Math.max(0, daysBetween(loaDate, TODAY_ISO));
+      if (totalDays <= 0) return { pct: 100, totalDays: 0, lapsedDays, valid: false };
+      return { pct: Math.min(100, Math.round((lapsedDays / totalDays) * 100)), totalDays, lapsedDays, valid: true };
+    }
+
     function renderAgreementsTab() {
       const preferredOrder = ['LC-364','LC-337','LC-335','LC-333','LC-339','LC-336','LC-352','LC-342','LC-356','LC-350','LC-340','LC-338','LC-361','LC-362'];
       const orderMap = new Map(preferredOrder.map((lc, i) => [lc, i]));
-      const list = getVisibleProjects()
+      const baseList = getVisibleProjects()
         .filter(p => matchesSearchAndLc(p.lc, [p.lc, p.lc.replace('-', ' '), p.name, p.agreementNo, p.loaNo, p.workScope, p.district, p.perfBgNo, p.perfBgBank, p.emdBgNo, p.emdBgBank]))
         .slice()
         .sort((a, b) => (orderMap.has(a.lc) ? orderMap.get(a.lc) : 999) - (orderMap.has(b.lc) ? orderMap.get(b.lc) : 999));
+
+      const hasDocLink = p => Boolean(safeUrl(p.agreementDriveUrl) || p.agreementPdfUrl);
+      const getStatusKey = p => {
+        if (!p.targetDate) return 'NO_DATE';
+        const rem = daysBetween(TODAY_ISO, p.targetDate);
+        if (rem < 0) return 'OVERDUE';
+        if (rem <= 60) return 'DUE_SOON';
+        return 'ON_TRACK';
+      };
+
+      const counts = {
+        ALL: baseList.length,
+        OVERDUE: baseList.filter(p => getStatusKey(p) === 'OVERDUE').length,
+        DUE_SOON: baseList.filter(p => getStatusKey(p) === 'DUE_SOON').length,
+        ON_TRACK: baseList.filter(p => getStatusKey(p) === 'ON_TRACK').length,
+        MISSING_LINK: baseList.filter(p => !hasDocLink(p)).length
+      };
+
+      const totalValueAll = baseList.reduce((sum, p) => sum + (Number(p.contractValue) || 0), 0);
+      const activeFilter = session.agreementsFilter || 'ALL';
+      const list = baseList.filter(p => {
+        if (activeFilter === 'ALL') return true;
+        if (activeFilter === 'MISSING_LINK') return !hasDocLink(p);
+        return getStatusKey(p) === activeFilter;
+      });
+      const totalValueFiltered = list.reduce((sum, p) => sum + (Number(p.contractValue) || 0), 0);
       const canEdit = isHO();
+      const inlineEdit = canEdit && Boolean(session.agreementsInlineEdit);
+
+      const filterPills = [
+        { id: 'ALL', label: 'All', count: counts.ALL, activeCls: 'bg-slate-900 text-white border-slate-900' },
+        { id: 'OVERDUE', label: 'Overdue / LD', count: counts.OVERDUE, activeCls: 'bg-rose-600 text-white border-rose-600' },
+        { id: 'DUE_SOON', label: 'Due ≤60d', count: counts.DUE_SOON, activeCls: 'bg-amber-600 text-white border-amber-600' },
+        { id: 'ON_TRACK', label: 'On Track', count: counts.ON_TRACK, activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+        { id: 'MISSING_LINK', label: 'Missing Link', count: counts.MISSING_LINK, activeCls: 'bg-sky-600 text-white border-sky-600' }
+      ];
 
       return `
         <div class="space-y-4">
+          <!-- KPI Summary Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span>Total Agreements</span>
+                <i data-lucide="file-check-2" class="w-4 h-4 text-sky-600"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-slate-900">${counts.ALL}</div>
+              <div class="mt-0.5 text-[11px] text-slate-500">${counts.ALL - counts.MISSING_LINK} with copy linked</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span>Contract Value</span>
+                <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-slate-900" title="${formatINR(totalValueAll)}">${formatINRCrore(totalValueAll)}</div>
+              <div class="mt-0.5 text-[11px] text-slate-500">Across visible LCs</div>
+            </div>
+            <div class="bg-white rounded-2xl border ${counts.OVERDUE > 0 ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200'} p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs ${counts.OVERDUE > 0 ? 'text-rose-700' : 'text-slate-500'} font-medium">
+                <span>Overdue / LD Risk</span>
+                <i data-lucide="alert-triangle" class="w-4 h-4 ${counts.OVERDUE > 0 ? 'text-rose-600' : 'text-slate-400'}"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold ${counts.OVERDUE > 0 ? 'text-rose-700' : 'text-slate-900'}">${counts.OVERDUE}</div>
+              <div class="mt-0.5 text-[11px] ${counts.OVERDUE > 0 ? 'text-rose-600' : 'text-slate-500'}">Past schedule completion</div>
+            </div>
+            <div class="bg-white rounded-2xl border ${counts.DUE_SOON > 0 ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200'} p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs ${counts.DUE_SOON > 0 ? 'text-amber-800' : 'text-slate-500'} font-medium">
+                <span>Due Within 60 Days</span>
+                <i data-lucide="clock" class="w-4 h-4 ${counts.DUE_SOON > 0 ? 'text-amber-600' : 'text-slate-400'}"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold ${counts.DUE_SOON > 0 ? 'text-amber-800' : 'text-slate-900'}">${counts.DUE_SOON}</div>
+              <div class="mt-0.5 text-[11px] ${counts.DUE_SOON > 0 ? 'text-amber-700' : 'text-slate-500'}">Extension planning window</div>
+            </div>
+          </div>
+
+          <!-- Toolbar & Filter Pills -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${filterPills.map(fp => {
+                const isActive = activeFilter === fp.id;
+                return `<button type="button" onclick="setAgreementsFilter('${fp.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${isActive ? fp.activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                  <span>${fp.label}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${fp.count}</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${canEdit ? `
+                <button type="button" onclick="toggleAgreementsInlineEdit()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${inlineEdit ? 'bg-sky-600 text-white border-sky-600 hover:bg-sky-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}" title="Toggle quick spreadsheet-style editing directly inside rows">
+                  <i data-lucide="${inlineEdit ? 'check' : 'table-2'}" class="w-3.5 h-3.5"></i>
+                  <span>${inlineEdit ? 'Done Editing' : 'Quick Inline Edit'}</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
           <!-- Mobile Cards -->
           <div class="md:hidden space-y-3">
             ${list.length === 0 ? `
               <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">No agreements match the active search or filter.</div>
             ` : list.map(p => {
-              const daysLapsed = getLoaDaysLapsed(p.loaDate);
+              const prog = getAgreementDurationProgress(p.loaDate, p.targetDate);
+              const exp = getCompletionExposure(p.targetDate);
               const agDateStr = getAgreementDateDisplay(p);
+              const drvUrl = safeUrl(p.agreementDriveUrl);
+              const barCls = getStatusKey(p) === 'OVERDUE' ? 'bg-rose-500' : (getStatusKey(p) === 'DUE_SOON' ? 'bg-amber-500' : 'bg-emerald-500');
               return `
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between gap-2">
-                    <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 font-bold">${esc(p.lc.replace('-', ' '))}</button>
-                    <span class="font-bold text-slate-900">${formatINRCrore(p.contractValue)}</span>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 font-bold">${esc(p.lc.replace('-', ' '))}</button>
+                      ${p.district ? `<div class="mt-1 text-[11px] text-slate-500">${esc(p.district)}</div>` : ''}
+                    </div>
+                    <div class="text-right">
+                      <div class="font-bold text-slate-900">${formatINRCrore(p.contractValue)}</div>
+                      <div class="text-[10px] text-slate-500">${formatINR(p.contractValue)}</div>
+                    </div>
                   </div>
                   <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-[11px]">
-                    <div><span class="text-slate-500">LOA Date:</span><br><b>${formatDateIn(p.loaDate)}</b></div>
-                    <div><span class="text-slate-500">LOA No:</span><br><b>${esc(p.loaNo || '—')}</b></div>
-                    <div><span class="text-slate-500">Agreement Date:</span><br><b>${esc(agDateStr)}</b></div>
-                    <div><span class="text-slate-500">Agreement No:</span><br><b>${esc(p.agreementNo || '—')}</b></div>
-                    <div><span class="text-slate-500">Schedule Completion:</span><br><b>${formatDateIn(p.targetDate)}</b></div>
-                    <div><span class="text-slate-500">Days Lapsed from LOA:</span><br><b>${daysLapsed}</b></div>
-                    <div class="col-span-2"><span class="text-slate-500">Days Remaining / LD Exposure:</span><br>${(() => { const exp = getCompletionExposure(p.targetDate); return exp.isBadge ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full border text-[10px] font-bold ${exp.cls}">${esc(exp.label)}</span>` : '<b>—</b>'; })()}</div>
+                    <div><span class="text-slate-500">LOA No / Date</span><br><b class="text-slate-900">${esc(p.loaNo || '—')}</b><div class="text-slate-500">${formatDateIn(p.loaDate)}</div></div>
+                    <div><span class="text-slate-500">Agreement No / Date</span><br><b class="text-slate-900 break-words">${esc(p.agreementNo || '—')}</b><div class="text-slate-500">${esc(agDateStr)}</div></div>
+                    <div class="col-span-2 pt-1 border-t border-slate-200/70">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-slate-500">Target: <b class="text-slate-800">${formatDateIn(p.targetDate)}</b></span>
+                        <span class="font-semibold text-slate-700">${p.loaDate ? `${prog.lapsedDays}d lapsed` : '—'}</span>
+                      </div>
+                      ${prog.valid ? `<div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full ${barCls} rounded-full" style="width:${prog.pct}%"></div></div>` : ''}
+                    </div>
                   </div>
-                  <div class="flex items-center justify-between gap-2 pt-1">
-                    <div>
-                      ${p.agreementDriveUrl ? `<a href="${safeUrl(p.agreementDriveUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-600 font-semibold hover:underline">Open Agreement Link</a>` : (p.agreementPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.agreementPdfName || p.agreementNo)}','${esc(p.agreementPdfUrl)}')" class="text-sky-600 font-semibold hover:underline">View PDF</button>` : `<span class="text-slate-400">No link</span>`)}
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <div class="flex items-center gap-1.5">
+                      ${exp.isBadge ? `<span class="inline-block px-2 py-0.5 rounded-full border text-[10px] font-bold ${exp.cls}">${esc(exp.label)}</span>` : ''}
+                      ${drvUrl ? `<a href="${drvUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold text-[11px]"><i data-lucide="external-link" class="w-3 h-3"></i> Copy</a>`
+                        : (p.agreementPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.agreementPdfName || p.agreementNo)}','${esc(p.agreementPdfUrl)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold text-[11px]"><i data-lucide="file-text" class="w-3 h-3"></i> PDF</button>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">No link</span>`)}
                     </div>
                     <div class="flex items-center gap-1.5">
-                      <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]">Details</button>
+                      <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]">Sheet</button>
                       ${canEdit ? `<button type="button" onclick="openEditAgreementModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-semibold text-[11px]">Edit</button>` : ''}
                     </div>
                   </div>
@@ -2297,75 +2515,109 @@
 
           <!-- Desktop Table -->
           <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500 bg-slate-50/50">
+              <span>Showing <b class="text-slate-800">${list.length}</b> of <b class="text-slate-800">${counts.ALL}</b> agreements${inlineEdit ? ' &middot; <span class="text-sky-700 font-semibold">Inline edit active — changes save automatically</span>' : ''}</span>
+              <span>Click any LC No or <b>Sheet</b> to inspect Contract, Milestones &amp; BG details</span>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="bg-slate-100 text-slate-700 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                  <tr class="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
                     <th class="py-3 px-3 whitespace-nowrap sticky left-0 bg-slate-100 z-10 border-r border-slate-200">LC No</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">LOA Date</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">LOA No</th>
-                    <th class="py-3 px-3 text-right whitespace-nowrap border-r border-slate-200">Value of Work (₹)</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Agreement Date</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Agreement No</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Schedule Completion Date</th>
-                    <th class="py-3 px-3 text-center border-r border-slate-200 min-w-[140px]">Number of Days Lapsed from the date of LOA</th>
-                    <th class="py-3 px-3 text-center whitespace-nowrap border-r border-slate-200">Days Remaining / LD Exposure</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Agreement Link</th>
+                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">LOA Details</th>
+                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Agreement Details</th>
+                    <th class="py-3 px-3 text-right whitespace-nowrap border-r border-slate-200">Value of Work</th>
+                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Schedule &amp; Elapsed</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap border-r border-slate-200">Status / LD Risk</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap border-r border-slate-200">Agreement Copy</th>
                     <th class="py-3 px-3 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200">
+                <tbody class="divide-y divide-slate-100">
                   ${list.length === 0 ? `
-                    <tr><td colspan="11" class="p-8 text-center text-slate-500">No agreements match the active search or filter.</td></tr>
+                    <tr><td colspan="8" class="p-8 text-center text-slate-500">No agreements match the active search or filter.</td></tr>
                   ` : list.map(p => {
-                    const daysLapsed = getLoaDaysLapsed(p.loaDate);
+                    const prog = getAgreementDurationProgress(p.loaDate, p.targetDate);
+                    const exp = getCompletionExposure(p.targetDate);
                     const agDateVal = p.agreementDate || (() => {
                       const m = String(p.agreementNo || '').match(/dt\s+(\d{2})-(\d{2})-(\d{4})/i);
                       return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
                     })();
                     const drvUrl = safeUrl(p.agreementDriveUrl);
+                    const barCls = getStatusKey(p) === 'OVERDUE' ? 'bg-rose-500' : (getStatusKey(p) === 'DUE_SOON' ? 'bg-amber-500' : 'bg-emerald-500');
                     return `
-                      <tr class="hover:bg-slate-50/80">
-                        <td class="py-2 px-3 whitespace-nowrap font-bold text-slate-900 sticky left-0 bg-white z-10 border-r border-slate-200">
-                          <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="text-sky-700 hover:text-sky-900 hover:underline font-bold" title="View Agreement &amp; BG Sheet">${esc(p.lc.replace('-', ' '))}</button>
+                      <tr class="hover:bg-slate-50/80 transition-colors align-middle">
+                        <td class="py-3 px-3 whitespace-nowrap sticky left-0 bg-white z-10 border-r border-slate-100">
+                          <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/70 font-bold transition" title="View Agreement &amp; BG Sheet">${esc(p.lc.replace('-', ' '))}</button>
+                          ${p.district ? `<div class="mt-1 text-[10px] text-slate-500 max-w-[120px] truncate" title="${esc(p.district)}">${esc(p.district)}</div>` : ''}
                         </td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="date" value="${esc(p.loaDate || '')}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'loaDate', this.value)" class="px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : formatDateIn(p.loaDate)}
+                        <td class="py-2.5 px-3 border-r border-slate-100 min-w-[165px]">
+                          ${inlineEdit ? `
+                            <div class="space-y-1">
+                              <input type="text" value="${esc(p.loaNo || '')}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'loaNo', this.value)" placeholder="LOA No" class="w-full px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs bg-white font-semibold" />
+                              <input type="date" value="${esc(p.loaDate || '')}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'loaDate', this.value)" class="w-full px-2 py-1 rounded border border-slate-200 focus:border-sky-500 focus:outline-none text-[11px] bg-white text-slate-600" />
+                            </div>
+                          ` : `
+                            <div class="font-semibold text-slate-900 leading-snug break-words max-w-[200px]">${esc(p.loaNo || '—')}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${formatDateIn(p.loaDate)}</div>
+                          `}
                         </td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="text" value="${esc(p.loaNo || '')}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'loaNo', this.value)" placeholder="LOA No" class="w-36 px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : esc(p.loaNo || '—')}
+                        <td class="py-2.5 px-3 border-r border-slate-100 min-w-[185px]">
+                          ${inlineEdit ? `
+                            <div class="space-y-1">
+                              <input type="text" value="${esc(p.agreementNo || '')}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'agreementNo', this.value)" placeholder="Agreement No" class="w-full px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs bg-white font-semibold" />
+                              <input type="date" value="${esc(agDateVal)}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'agreementDate', this.value)" class="w-full px-2 py-1 rounded border border-slate-200 focus:border-sky-500 focus:outline-none text-[11px] bg-white text-slate-600" />
+                            </div>
+                          ` : `
+                            <div class="font-semibold text-slate-900 leading-snug break-words max-w-[230px]">${esc(p.agreementNo || '—')}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${esc(getAgreementDateDisplay(p))}</div>
+                          `}
                         </td>
-                        <td class="py-1.5 px-2 text-right whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `
-                            <input type="number" min="0" value="${Number(p.contractValue) || 0}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'contractValue', this.value)" class="w-28 text-right px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs font-bold bg-white" />
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap border-r border-slate-100">
+                          ${inlineEdit ? `
+                            <input type="number" min="0" value="${Number(p.contractValue) || 0}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'contractValue', this.value)" class="w-28 text-right px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs font-bold bg-white" />
                             <div class="text-[10px] text-slate-500 font-semibold mt-0.5">${formatINRCrore(p.contractValue)}</div>
-                          ` : `<span class="font-bold text-slate-900" title="${formatINR(p.contractValue)}">${formatINRCrore(p.contractValue)}</span>`}
+                          ` : `
+                            <div class="font-bold text-slate-900">${formatINRCrore(p.contractValue)}</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">${formatINR(p.contractValue)}</div>
+                          `}
                         </td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="date" value="${esc(agDateVal)}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'agreementDate', this.value)" class="px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : esc(getAgreementDateDisplay(p))}
+                        <td class="py-2.5 px-3 border-r border-slate-100 min-w-[165px]">
+                          ${inlineEdit ? `
+                            <input type="date" value="${esc(p.targetDate || '')}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'targetDate', this.value)" class="w-full px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs bg-white" />
+                            <div class="text-[10px] text-slate-500 mt-1">${p.loaDate ? `${prog.lapsedDays}d lapsed from LOA` : 'No LOA date'}</div>
+                          ` : `
+                            <div class="font-semibold text-slate-900 whitespace-nowrap">${formatDateIn(p.targetDate)}</div>
+                            <div class="mt-1 flex items-center gap-2">
+                              ${prog.valid ? `<div class="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden shrink-0"><div class="h-full ${barCls} rounded-full" style="width:${prog.pct}%"></div></div>` : ''}
+                              <span class="text-[10px] text-slate-500 whitespace-nowrap">${p.loaDate ? `${prog.lapsedDays}d lapsed` : '—'}</span>
+                            </div>
+                          `}
                         </td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="text" value="${esc(p.agreementNo || '')}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'agreementNo', this.value)" placeholder="Agreement No" class="w-44 px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : esc(p.agreementNo || '—')}
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap border-r border-slate-100">
+                          ${exp.isBadge ? `<span class="inline-block px-2.5 py-1 rounded-full border text-[11px] font-bold ${exp.cls}">${esc(exp.label)}</span>` : '<span class="text-slate-400">—</span>'}
                         </td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="date" value="${esc(p.targetDate || '')}" onchange="updateAgreementFieldInline('${esc(p.lc)}', 'targetDate', this.value)" class="px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : formatDateIn(p.targetDate)}
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap border-r border-slate-100">
+                          ${drvUrl ? `<a href="${drvUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold transition"><i data-lucide="external-link" class="w-3 h-3"></i> Open</a>`
+                            : (p.agreementPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.agreementPdfName || p.agreementNo)}','${esc(p.agreementPdfUrl)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold transition"><i data-lucide="file-text" class="w-3 h-3"></i> PDF</button>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-400 text-[10px] font-semibold">Missing</span>`)}
                         </td>
-                        <td class="py-2 px-3 text-center whitespace-nowrap font-bold text-slate-800 border-r border-slate-100">${daysLapsed}</td>
-                        <td class="py-2 px-3 text-center whitespace-nowrap border-r border-slate-100">
-                          ${(() => { const exp = getCompletionExposure(p.targetDate); return exp.isBadge ? `<span class="inline-block px-2 py-0.5 rounded-full border text-[11px] font-bold ${exp.cls}">${esc(exp.label)}</span>` : '<span class="text-slate-400">—</span>'; })()}
-                        </td>
-                        <td class="py-2 px-3 whitespace-nowrap border-r border-slate-100">
-                          ${drvUrl ? `<a href="${drvUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-600 hover:underline font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> Agreement Link</a>`
-                            : (p.agreementPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.agreementPdfName || p.agreementNo)}','${esc(p.agreementPdfUrl)}')" class="text-sky-600 hover:underline font-semibold">View PDF</button>` : `<span class="text-slate-400">—</span>`)}
-                        </td>
-                        <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
-                          <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Sheet</button>
-                          ${canEdit ? `<button type="button" onclick="openEditAgreementModal('${esc(p.lc)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit</button>` : ''}
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                          <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">Sheet</button>
+                          ${canEdit ? `<button type="button" onclick="openEditAgreementModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/70 text-[11px] font-semibold transition">Edit</button>` : ''}
                         </td>
                       </tr>
                     `;
                   }).join('')}
                 </tbody>
+                ${list.length > 0 ? `
+                <tfoot>
+                  <tr class="bg-slate-50 border-t-2 border-slate-200 text-xs">
+                    <td colspan="3" class="py-2.5 px-3 font-bold text-slate-700">Total (${list.length} ${list.length === 1 ? 'Agreement' : 'Agreements'})</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap" title="${formatINR(totalValueFiltered)}">${formatINRCrore(totalValueFiltered)}</td>
+                    <td colspan="4" class="py-2.5 px-3 text-[11px] text-slate-500 text-right">Exact total: ${formatINR(totalValueFiltered)}</td>
+                  </tr>
+                </tfoot>
+                ` : ''}
               </table>
             </div>
           </div>
@@ -2401,17 +2653,120 @@
       }
     }
 
+    function setPbgFilter(val) {
+      session.pbgFilter = val;
+      renderApp();
+    }
+
+    function togglePbgInlineEdit() {
+      if (!isHO()) return;
+      session.pbgInlineEdit = !session.pbgInlineEdit;
+      renderApp();
+    }
+
     function renderPbgTrackerTab() {
       const preferredOrder = ['LC-364','LC-337','LC-335','LC-333','LC-339','LC-336','LC-352','LC-342','LC-356','LC-350','LC-340','LC-338','LC-361','LC-362'];
       const orderMap = new Map(preferredOrder.map((lc, i) => [lc, i]));
-      const list = getVisibleProjects()
+      const baseList = getVisibleProjects()
         .filter(p => matchesSearchAndLc(p.lc, [p.lc, p.lc.replace('-', ' '), p.perfBgBank, p.perfBgNo, p.perfBgAmount, p.perfBgSubmissionDate, p.perfBgExpiry]))
         .slice()
         .sort((a, b) => (orderMap.has(a.lc) ? orderMap.get(a.lc) : 999) - (orderMap.has(b.lc) ? orderMap.get(b.lc) : 999));
+
+      const hasPdfLink = p => Boolean(safeUrl(p.perfBgDriveUrl) || p.perfBgPdfUrl);
+      const getPbgStatusKey = p => {
+        if (!p.perfBgExpiry) return 'NO_DATE';
+        const rem = daysBetween(TODAY_ISO, p.perfBgExpiry);
+        if (rem < 0) return 'EXPIRED';
+        if (rem <= 45) return 'DUE_SOON';
+        return 'ACTIVE';
+      };
+
+      const counts = {
+        ALL: baseList.length,
+        EXPIRED: baseList.filter(p => getPbgStatusKey(p) === 'EXPIRED').length,
+        DUE_SOON: baseList.filter(p => getPbgStatusKey(p) === 'DUE_SOON').length,
+        ACTIVE: baseList.filter(p => getPbgStatusKey(p) === 'ACTIVE').length,
+        MISSING_PDF: baseList.filter(p => !hasPdfLink(p)).length
+      };
+
+      const totalAmountAll = baseList.reduce((sum, p) => sum + (Number(p.perfBgAmount) || 0), 0);
+      const activeFilter = session.pbgFilter || 'ALL';
+      const list = baseList.filter(p => {
+        if (activeFilter === 'ALL') return true;
+        if (activeFilter === 'MISSING_PDF') return !hasPdfLink(p);
+        return getPbgStatusKey(p) === activeFilter;
+      });
+      const totalAmountFiltered = list.reduce((sum, p) => sum + (Number(p.perfBgAmount) || 0), 0);
       const canEdit = isHO();
+      const inlineEdit = canEdit && Boolean(session.pbgInlineEdit);
+
+      const filterPills = [
+        { id: 'ALL', label: 'All', count: counts.ALL, activeCls: 'bg-slate-900 text-white border-slate-900' },
+        { id: 'EXPIRED', label: 'Expired', count: counts.EXPIRED, activeCls: 'bg-rose-600 text-white border-rose-600' },
+        { id: 'DUE_SOON', label: 'Due ≤45d', count: counts.DUE_SOON, activeCls: 'bg-amber-600 text-white border-amber-600' },
+        { id: 'ACTIVE', label: 'Active', count: counts.ACTIVE, activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+        { id: 'MISSING_PDF', label: 'Missing PDF', count: counts.MISSING_PDF, activeCls: 'bg-sky-600 text-white border-sky-600' }
+      ];
 
       return `
         <div class="space-y-4">
+          <!-- KPI Summary Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span>Total PBGs</span>
+                <i data-lucide="shield-check" class="w-4 h-4 text-sky-600"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-slate-900">${counts.ALL}</div>
+              <div class="mt-0.5 text-[11px] text-slate-500">${counts.ALL - counts.MISSING_PDF} with PDF linked</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs text-slate-500 font-medium">
+                <span>Total PBG Value</span>
+                <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-slate-900" title="${formatINR(totalAmountAll)}">${formatINRCrore(totalAmountAll)}</div>
+              <div class="mt-0.5 text-[11px] text-slate-500">Exact: ${formatINR(totalAmountAll)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border ${counts.EXPIRED > 0 ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200'} p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs ${counts.EXPIRED > 0 ? 'text-rose-700' : 'text-slate-500'} font-medium">
+                <span>Expired</span>
+                <i data-lucide="alert-circle" class="w-4 h-4 ${counts.EXPIRED > 0 ? 'text-rose-600' : 'text-slate-400'}"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold ${counts.EXPIRED > 0 ? 'text-rose-700' : 'text-slate-900'}">${counts.EXPIRED}</div>
+              <div class="mt-0.5 text-[11px] ${counts.EXPIRED > 0 ? 'text-rose-600' : 'text-slate-500'}">Needs immediate renewal</div>
+            </div>
+            <div class="bg-white rounded-2xl border ${counts.DUE_SOON > 0 ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200'} p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs ${counts.DUE_SOON > 0 ? 'text-amber-800' : 'text-slate-500'} font-medium">
+                <span>Expiring ≤45 Days</span>
+                <i data-lucide="clock" class="w-4 h-4 ${counts.DUE_SOON > 0 ? 'text-amber-600' : 'text-slate-400'}"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold ${counts.DUE_SOON > 0 ? 'text-amber-800' : 'text-slate-900'}">${counts.DUE_SOON}</div>
+              <div class="mt-0.5 text-[11px] ${counts.DUE_SOON > 0 ? 'text-amber-700' : 'text-slate-500'}">Extension planning window</div>
+            </div>
+          </div>
+
+          <!-- Toolbar & Filter Pills -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${filterPills.map(fp => {
+                const isActive = activeFilter === fp.id;
+                return `<button type="button" onclick="setPbgFilter('${fp.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${isActive ? fp.activeCls : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+                  <span>${fp.label}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${fp.count}</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${canEdit ? `
+                <button type="button" onclick="togglePbgInlineEdit()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${inlineEdit ? 'bg-sky-600 text-white border-sky-600 hover:bg-sky-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}" title="Toggle quick spreadsheet-style editing directly inside rows">
+                  <i data-lucide="${inlineEdit ? 'check' : 'table-2'}" class="w-3.5 h-3.5"></i>
+                  <span>${inlineEdit ? 'Done Editing' : 'Quick Inline Edit'}</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
           <!-- Mobile Cards -->
           <div class="md:hidden space-y-3">
             ${list.length === 0 ? `
@@ -2419,26 +2774,32 @@
             ` : list.map(p => {
               const drvUrl = safeUrl(p.perfBgDriveUrl);
               return `
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5 text-xs">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 font-bold">${esc(p.lc.replace('-', ' '))}</span>
-                    <div class="flex items-center gap-1.5">
-                      ${getPbgExpiryBadgeHtml(p.perfBgExpiry)}
-                      <span class="font-bold text-slate-900">${p.perfBgAmount ? formatINR(p.perfBgAmount) : '—'}</span>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-800 font-bold">${esc(p.lc.replace('-', ' '))}</button>
+                      ${p.district ? `<div class="mt-1 text-[11px] text-slate-500">${esc(p.district)}</div>` : ''}
+                    </div>
+                    <div class="text-right">
+                      <div class="font-bold text-slate-900">${p.perfBgAmount ? formatINRCrore(p.perfBgAmount) : '—'}</div>
+                      ${p.perfBgAmount ? `<div class="text-[10px] text-slate-500">${formatINR(p.perfBgAmount)}</div>` : ''}
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-[11px]">
-                    <div><span class="text-slate-500">Name Of Bank:</span><br><b>${esc(p.perfBgBank || '—')}</b></div>
-                    <div><span class="text-slate-500">PBG No:</span><br><b>${esc(p.perfBgNo || '—')}</b></div>
-                    <div><span class="text-slate-500">PBG Submission Date:</span><br><b>${formatDateIn(p.perfBgSubmissionDate)}</b></div>
-                    <div><span class="text-slate-500">PBG Expiry Date:</span><br><b>${formatDateIn(p.perfBgExpiry)}</b></div>
+                    <div class="col-span-2"><span class="text-slate-500">Bank / PBG No</span><br><b class="text-slate-900">${esc(p.perfBgNo || '—')}</b><div class="text-slate-500">${esc(p.perfBgBank || '—')}</div></div>
+                    <div><span class="text-slate-500">Submitted</span><br><b>${formatDateIn(p.perfBgSubmissionDate)}</b></div>
+                    <div><span class="text-slate-500">Expiry</span><br><b>${formatDateIn(p.perfBgExpiry)}</b></div>
                   </div>
-                  <div class="flex items-center justify-between gap-2 pt-1">
-                    <div>
-                      ${drvUrl ? `<a href="${drvUrl}" target="_blank" rel="noopener noreferrer" class="text-sky-600 font-semibold hover:underline">Open PBG PDF</a>`
-                        : (p.perfBgPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.perfBgPdfName || p.perfBgNo || p.lc)}','${esc(p.perfBgPdfUrl)}')" class="text-sky-600 font-semibold hover:underline">View PDF</button>` : `<span class="text-slate-400">No PDF</span>`)}
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <div class="flex items-center gap-1.5">
+                      ${getPbgExpiryBadgeHtml(p.perfBgExpiry)}
+                      ${drvUrl ? `<a href="${drvUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold text-[11px]"><i data-lucide="external-link" class="w-3 h-3"></i> PDF</a>`
+                        : (p.perfBgPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.perfBgPdfName || p.perfBgNo || p.lc)}','${esc(p.perfBgPdfUrl)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold text-[11px]"><i data-lucide="file-text" class="w-3 h-3"></i> PDF</button>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">No PDF</span>`)}
                     </div>
-                    ${canEdit ? `<button type="button" onclick="openEditPbgModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-semibold text-[11px]">Edit</button>` : ''}
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]">Sheet</button>
+                      ${canEdit ? `<button type="button" onclick="openEditPbgModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-semibold text-[11px]">Edit</button>` : ''}
+                    </div>
                   </div>
                 </div>
               `;
@@ -2447,57 +2808,89 @@
 
           <!-- Desktop Table -->
           <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500 bg-slate-50/50">
+              <span>Showing <b class="text-slate-800">${list.length}</b> of <b class="text-slate-800">${counts.ALL}</b> PBG records${inlineEdit ? ' &middot; <span class="text-sky-700 font-semibold">Inline edit active — changes save automatically</span>' : ''}</span>
+              <span>Click any LC No to inspect Contract &amp; BG Sheet</span>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="bg-slate-100 text-slate-700 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                  <tr class="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
                     <th class="py-3 px-3 whitespace-nowrap sticky left-0 bg-slate-100 z-10 border-r border-slate-200">LC No</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Name Of Bank</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">PBG No</th>
-                    <th class="py-3 px-3 text-right whitespace-nowrap border-r border-slate-200">PBG Amount (₹)</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">PBG Submission Date</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">PBG Expiry Date</th>
-                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">PBG PDF link</th>
+                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">PBG No &amp; Bank</th>
+                    <th class="py-3 px-3 text-right whitespace-nowrap border-r border-slate-200">PBG Amount</th>
+                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Submission Date</th>
+                    <th class="py-3 px-3 whitespace-nowrap border-r border-slate-200">Expiry &amp; Status</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap border-r border-slate-200">PBG PDF</th>
                     <th class="py-3 px-3 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200">
+                <tbody class="divide-y divide-slate-100">
                   ${list.length === 0 ? `
-                    <tr><td colspan="8" class="p-8 text-center text-slate-500">No PBG records match the active search or filter.</td></tr>
+                    <tr><td colspan="7" class="p-8 text-center text-slate-500">No PBG records match the active search or filter.</td></tr>
                   ` : list.map(p => {
                     const drvUrl = safeUrl(p.perfBgDriveUrl);
                     return `
-                      <tr class="hover:bg-slate-50/80">
-                        <td class="py-2 px-3 whitespace-nowrap font-bold text-slate-900 sticky left-0 bg-white z-10 border-r border-slate-200">${esc(p.lc.replace('-', ' '))}</td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="text" value="${esc(p.perfBgBank || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgBank', this.value)" placeholder="Bank Name" class="w-36 px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : esc(p.perfBgBank || '—')}
+                      <tr class="hover:bg-slate-50/80 transition-colors align-middle">
+                        <td class="py-3 px-3 whitespace-nowrap sticky left-0 bg-white z-10 border-r border-slate-100">
+                          <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/70 font-bold transition" title="View Agreement &amp; BG Sheet">${esc(p.lc.replace('-', ' '))}</button>
+                          ${p.district ? `<div class="mt-1 text-[10px] text-slate-500 max-w-[120px] truncate" title="${esc(p.district)}">${esc(p.district)}</div>` : ''}
                         </td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="text" value="${esc(p.perfBgNo || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgNo', this.value)" placeholder="PBG No" class="w-44 px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : esc(p.perfBgNo || '—')}
+                        <td class="py-2.5 px-3 border-r border-slate-100 min-w-[200px]">
+                          ${inlineEdit ? `
+                            <div class="space-y-1">
+                              <input type="text" value="${esc(p.perfBgNo || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgNo', this.value)" placeholder="PBG No" class="w-full px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs bg-white font-semibold" />
+                              <input type="text" value="${esc(p.perfBgBank || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgBank', this.value)" placeholder="Bank Name" class="w-full px-2 py-1 rounded border border-slate-200 focus:border-sky-500 focus:outline-none text-[11px] bg-white text-slate-600" />
+                            </div>
+                          ` : `
+                            <div class="font-semibold text-slate-900 leading-snug break-words max-w-[240px]">${esc(p.perfBgNo || '—')}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${esc(p.perfBgBank || '—')}</div>
+                          `}
                         </td>
-                        <td class="py-1.5 px-2 text-right whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="number" min="0" value="${Number(p.perfBgAmount) || 0}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgAmount', this.value)" class="w-28 text-right px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs font-bold bg-white" />` : (p.perfBgAmount ? formatINR(p.perfBgAmount) : '—')}
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap border-r border-slate-100">
+                          ${inlineEdit ? `
+                            <input type="number" min="0" value="${Number(p.perfBgAmount) || 0}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgAmount', this.value)" class="w-28 text-right px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs font-bold bg-white" />
+                            <div class="text-[10px] text-slate-500 font-semibold mt-0.5">${p.perfBgAmount ? formatINRCrore(p.perfBgAmount) : '—'}</div>
+                          ` : (p.perfBgAmount ? `
+                            <div class="font-bold text-slate-900">${formatINRCrore(p.perfBgAmount)}</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">${formatINR(p.perfBgAmount)}</div>
+                          ` : '<span class="text-slate-400">—</span>')}
                         </td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          ${canEdit ? `<input type="date" value="${esc(p.perfBgSubmissionDate || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgSubmissionDate', this.value)" class="px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : formatDateIn(p.perfBgSubmissionDate)}
+                        <td class="py-2.5 px-3 whitespace-nowrap border-r border-slate-100">
+                          ${inlineEdit ? `<input type="date" value="${esc(p.perfBgSubmissionDate || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgSubmissionDate', this.value)" class="px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs bg-white" />` : `<span class="text-slate-700 font-medium">${formatDateIn(p.perfBgSubmissionDate)}</span>`}
                         </td>
-                        <td class="py-1.5 px-2 whitespace-nowrap border-r border-slate-100">
-                          <div class="flex items-center gap-1.5">
-                            ${canEdit ? `<input type="date" value="${esc(p.perfBgExpiry || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgExpiry', this.value)" class="px-2 py-1 rounded border border-slate-200 focus:border-sky-400 focus:outline-none text-xs bg-white" />` : `<span>${formatDateIn(p.perfBgExpiry)}</span>`}
-                            ${getPbgExpiryBadgeHtml(p.perfBgExpiry)}
-                          </div>
+                        <td class="py-2.5 px-3 whitespace-nowrap border-r border-slate-100">
+                          ${inlineEdit ? `
+                            <div class="space-y-1">
+                              <input type="date" value="${esc(p.perfBgExpiry || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgExpiry', this.value)" class="px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs bg-white" />
+                              <div>${getPbgExpiryBadgeHtml(p.perfBgExpiry)}</div>
+                            </div>
+                          ` : `
+                            <div class="font-semibold text-slate-900">${formatDateIn(p.perfBgExpiry)}</div>
+                            <div class="mt-0.5">${getPbgExpiryBadgeHtml(p.perfBgExpiry)}</div>
+                          `}
                         </td>
-                        <td class="py-2 px-3 whitespace-nowrap border-r border-slate-100">
-                          ${drvUrl ? `<a href="${drvUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-600 hover:underline font-semibold"><i data-lucide="external-link" class="w-3 h-3"></i> PBG PDF</a>`
-                            : (p.perfBgPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.perfBgPdfName || p.perfBgNo || p.lc)}','${esc(p.perfBgPdfUrl)}')" class="text-sky-600 hover:underline font-semibold">View PDF</button>` : `<span class="text-slate-400">—</span>`)}
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap border-r border-slate-100">
+                          ${drvUrl ? `<a href="${drvUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold transition"><i data-lucide="external-link" class="w-3 h-3"></i> Open</a>`
+                            : (p.perfBgPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.perfBgPdfName || p.perfBgNo || p.lc)}','${esc(p.perfBgPdfUrl)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold transition"><i data-lucide="file-text" class="w-3 h-3"></i> PDF</button>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-400 text-[10px] font-semibold">Missing</span>`)}
                         </td>
-                        <td class="py-2 px-3 text-right whitespace-nowrap">
-                          ${canEdit ? `<button type="button" onclick="openEditPbgModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit / PDF</button>` : '—'}
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                          <button type="button" onclick="openAgreementModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">Sheet</button>
+                          ${canEdit ? `<button type="button" onclick="openEditPbgModal('${esc(p.lc)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/70 text-[11px] font-semibold transition">Edit / PDF</button>` : ''}
                         </td>
                       </tr>
                     `;
                   }).join('')}
                 </tbody>
+                ${list.length > 0 ? `
+                <tfoot>
+                  <tr class="bg-slate-50 border-t-2 border-slate-200 text-xs">
+                    <td colspan="2" class="py-2.5 px-3 font-bold text-slate-700">Total (${list.length} ${list.length === 1 ? 'PBG' : 'PBGs'})</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap" title="${formatINR(totalAmountFiltered)}">${formatINRCrore(totalAmountFiltered)}</td>
+                    <td colspan="4" class="py-2.5 px-3 text-[11px] text-slate-500 text-right">Exact total: ${formatINR(totalAmountFiltered)}</td>
+                  </tr>
+                </tfoot>
+                ` : ''}
               </table>
             </div>
           </div>
@@ -2555,63 +2948,137 @@
     function renderClaimsTab() {
       const visProjects = getVisibleProjects();
       const visLcSet = new Set(visProjects.map(p => p.lc));
-      const filtered = state.claims.filter(c => visLcSet.has(c.lc) && matchesSearchAndLc(c.lc, [c.lc, c.quarter, c.remarks]));
+      const baseList = state.claims.filter(c => visLcSet.has(c.lc) && matchesSearchAndLc(c.lc, [c.lc, c.quarter, c.remarks]));
+
+      const withStatus = baseList.map(c => ({ c, st: getClaimStatus(c) }));
+      const counts = {
+        ALL: withStatus.length,
+        OVERDUE: withStatus.filter(x => x.st.code === 'overdue').length,
+        DUESOON: withStatus.filter(x => x.st.code === 'duesoon').length,
+        SUBMITTED: withStatus.filter(x => x.st.code === 'submitted').length,
+        WITH_DOC: withStatus.filter(x => Boolean(x.c.pdfUrl || x.c.driveUrl)).length
+      };
+      const totalClaimedAll = baseList.reduce((s, c) => s + (Number(c.amountClaimed) || 0), 0);
+
+      const quarters = ['Q-I', 'Q-II', 'Q-III', 'Q-IV', 'Q-V', 'Q-VI', 'Q-VII', 'Q-VIII'];
+      const matrixHtml = (() => {
+        const byLc = {};
+        baseList.forEach(c => {
+          if (!byLc[c.lc]) byLc[c.lc] = {};
+          byLc[c.lc][c.quarter] = c;
+        });
+        const lcs = visProjects.map(p => p.lc).filter(lc => byLc[lc]);
+        if (!lcs.length) {
+          return `<div class="p-8 text-center text-xs text-slate-500">No claims match the active project or search filter.</div>`;
+        }
+        return `
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
+                  <th class="py-3 px-3 text-left sticky left-0 z-10 bg-slate-100 border-r border-slate-200 whitespace-nowrap">Project LC</th>
+                  ${quarters.map(q => `<th class="py-3 px-2 text-center border-r border-slate-200 whitespace-nowrap min-w-[116px]">${q}</th>`).join('')}
+                  <th class="py-3 px-3 text-right whitespace-nowrap">Total Claimed</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${lcs.map(lc => {
+                  const rowMap = byLc[lc] || {};
+                  const lcTotal = Object.values(rowMap).reduce((s, c) => s + (Number(c.amountClaimed) || 0), 0);
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="py-2.5 px-3 sticky left-0 z-10 bg-white border-r border-slate-200 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200/70 font-bold">${esc(lc)}</span>
+                      </td>
+                      ${quarters.map(q => {
+                        const c = rowMap[q];
+                        if (!c) return `<td class="py-2 px-1.5 border-r border-slate-100 text-center text-slate-300">—</td>`;
+                        const st = getClaimStatus(c);
+                        const hasDoc = Boolean(c.pdfUrl || c.driveUrl);
+                        const isSubmitted = st.code === 'submitted';
+                        const shortLabel = isSubmitted ? 'Submitted' : 'Not Submitted';
+                        const subText = isSubmitted
+                          ? (c.amountClaimed ? formatINRCrore(c.amountClaimed) : formatDateIn(c.actualDate))
+                          : formatDateIn(c.targetDate);
+                        const tip = `${lc} ${q} — ${st.label}${c.targetDate ? ' | Target: ' + formatDateIn(c.targetDate) : ''}${c.actualDate ? ' | Submitted: ' + formatDateIn(c.actualDate) : ''}${c.amountClaimed ? ' | ' + formatINR(c.amountClaimed) : ''}${c.remarks ? ' | ' + c.remarks : ''}`;
+                        return `<td class="py-2 px-1.5 border-r border-slate-100 text-center align-middle">
+                          <div class="w-full px-2 py-1.5 rounded-lg border text-[10px] font-semibold transition ${st.cls} ${isHO() ? 'hover:opacity-90 cursor-pointer' : ''}" ${isHO() ? `onclick="openUpdateClaimModal('${esc(c.id)}')"` : ''} title="${esc(tip)}">
+                            <div class="font-bold leading-tight">${esc(shortLabel)}</div>
+                            <div class="opacity-80 mt-0.5">${esc(subText)}</div>
+                            ${hasDoc ? `
+                              <div class="mt-1.5 pt-1 border-t border-current/15 flex items-center justify-center gap-1">
+                                <button type="button" onclick="event.stopPropagation(); viewClaimDoc('${esc(c.id)}')" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/90 hover:bg-white text-slate-800 border border-slate-300/80 text-[10px] font-bold shadow-xs transition" title="View Attached PDF">
+                                  <i data-lucide="file-text" class="w-2.5 h-2.5 text-sky-600"></i> View PDF
+                                </button>
+                              </div>
+                            ` : ''}
+                          </div>
+                        </td>`;
+                      }).join('')}
+                      <td class="py-2.5 px-3 text-right whitespace-nowrap font-bold text-slate-900">${lcTotal > 0 ? formatINRCrore(lcTotal) : '<span class="text-slate-300">—</span>'}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Submitted</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Not Submitted</span>
+              <span class="text-slate-400">|</span>
+              <span>${counts.WITH_DOC} PDF${counts.WITH_DOC === 1 ? '' : 's'} attached</span>
+            </div>
+            <span>${isHO() ? 'Click any cell to edit/attach PDF &middot; Click View PDF to open attached file' : 'Click View PDF inside any cell to open the attached file'}</span>
+          </div>
+        `;
+      })();
+
       return `
         <div class="space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="font-bold text-slate-900 text-sm">GCC Clause 31(1) / SGCC 43(1) Quarterly Claims Tracker (Q-I to Q-VIII)</h2>
-              <p class="text-xs text-slate-500">Mandatory quarterly filing — claims omitted from the quarterly statement risk time-barring</p>
+          <!-- KPI Summary Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Quarterly Filings</span>
+                <i data-lucide="calendar-check-2" class="w-4 h-4 text-sky-600"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-slate-900">${counts.SUBMITTED} <span class="text-sm font-medium text-slate-400">/ ${counts.ALL}</span></div>
+              <div class="mt-0.5 text-[11px] text-slate-500">Submitted across visible LCs</div>
             </div>
-            ${(() => {
-              const duePending = filtered.filter(c => !c.actualDate && daysBetween(TODAY_ISO, c.targetDate) <= 15);
-              return `<div class="flex flex-wrap gap-2 text-[11px]">
-                ${duePending.length ? `<span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">${duePending.length} Quarterly Cutoff Due/Overdue</span>` : `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Quarterly Filings On Track</span>`}
-              </div>`;
-            })()}
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Total Claimed</span>
+                <i data-lucide="indian-rupee" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-slate-900" title="${formatINR(totalClaimedAll)}">${formatINRCrore(totalClaimedAll)}</div>
+              <div class="mt-0.5 text-[11px] text-slate-500">Exact: ${formatINR(totalClaimedAll)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border ${counts.OVERDUE > 0 ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200'} p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-medium ${counts.OVERDUE > 0 ? 'text-rose-700' : 'text-slate-500'}">
+                <span>Overdue</span>
+                <i data-lucide="alert-triangle" class="w-4 h-4 ${counts.OVERDUE > 0 ? 'text-rose-600' : 'text-slate-400'}"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold ${counts.OVERDUE > 0 ? 'text-rose-700' : 'text-slate-900'}">${counts.OVERDUE}</div>
+              <div class="mt-0.5 text-[11px] ${counts.OVERDUE > 0 ? 'text-rose-600' : 'text-slate-500'}">Risk of time-barring</div>
+            </div>
+            <div class="bg-white rounded-2xl border ${counts.DUESOON > 0 ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200'} p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-medium ${counts.DUESOON > 0 ? 'text-amber-800' : 'text-slate-500'}">
+                <span>Due Within 15 Days</span>
+                <i data-lucide="clock" class="w-4 h-4 ${counts.DUESOON > 0 ? 'text-amber-600' : 'text-slate-400'}"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold ${counts.DUESOON > 0 ? 'text-amber-800' : 'text-slate-900'}">${counts.DUESOON}</div>
+              <div class="mt-0.5 text-[11px] ${counts.DUESOON > 0 ? 'text-amber-700' : 'text-slate-500'}">GCC Cl. 31(1) / SGCC 43(1)</div>
+            </div>
           </div>
 
+          <!-- Claims Matrix -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-700 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
-                    <th class="py-2.5 px-3">LC</th>
-                    <th class="py-2.5 px-3">Quarter</th>
-                    <th class="py-2.5 px-3">Target Date</th>
-                    <th class="py-2.5 px-3">Actual Date</th>
-                    <th class="py-2.5 px-3 text-right">Claimed (₹)</th>
-                    <th class="py-2.5 px-3">Status</th>
-                    <th class="py-2.5 px-3">Claims Document</th>
-                    ${isHO() ? '<th class="py-2.5 px-3 text-right">Action</th>' : ''}
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-200">
-                  ${filtered.map(c => {
-                    const st = getClaimStatus(c);
-                    return `
-                      <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-3 font-bold text-sky-700">${esc(c.lc)}</td>
-                        <td class="py-2.5 px-3 font-semibold">${esc(c.quarter)}</td>
-                        <td class="py-2.5 px-3">${formatDateIn(c.targetDate)}</td>
-                        <td class="py-2.5 px-3">${formatDateIn(c.actualDate)}</td>
-                        <td class="py-2.5 px-3 text-right font-semibold">${c.amountClaimed ? formatINR(c.amountClaimed) : '—'}</td>
-                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${st.cls}">${esc(st.label)}</span></td>
-                        <td class="py-2.5 px-3 whitespace-nowrap space-x-1">
-                          ${(c.pdfUrl || c.driveUrl) ? `
-                            <button type="button" onclick="viewClaimDoc('${esc(c.id)}')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold"><i data-lucide="eye" class="w-3 h-3"></i> View Document</button>
-                            ${c.pdfUrl ? `<a href="${c.pdfUrl}" download="${esc(c.pdfName || (c.lc + '_' + c.quarter + '.pdf'))}" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold"><i data-lucide="download" class="w-3 h-3"></i> Download</a>` : ''}
-                          ` : `<span class="text-[11px] text-slate-400">Not uploaded</span>`}
-                        </td>
-                        ${isHO() ? `<td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                          <button type="button" onclick="openUpdateClaimModal('${esc(c.id)}')" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold">Edit / Attach</button>
-                        </td>` : ''}
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
+            <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70">
+              <h2 class="font-bold text-slate-900 text-sm">GCC Clause 31(1) / SGCC 43(1) Quarterly Claims Matrix</h2>
+              <p class="text-[11px] text-slate-500">Mandatory Q-I to Q-VIII filing tracker — open attached PDFs directly from any cell${isHO() ? ' or click a cell to edit' : ''}</p>
             </div>
+            ${matrixHtml}
           </div>
         </div>
       `;
@@ -2858,193 +3325,214 @@
       `;
     }
 
+    function computeBillRegisterRows(rawBills) {
+      const sorted = rawBills.slice().sort((a, b) => {
+        if (session.globalLc === 'ALL' && a.lc !== b.lc) return String(a.lc).localeCompare(String(b.lc));
+        const da = String(a.billDate || '');
+        const db = String(b.billDate || '');
+        if (da !== db) return da.localeCompare(db);
+        return String(a.billNo || '').localeCompare(String(b.billNo || ''));
+      });
+      const cumByLc = {};
+      return sorted.map((b, idx) => {
+        const r = b.recoveries || {};
+        const amount = Number(b.grossAmount) || ((Number(b.baseAmount) || 0) + (Number(b.pvcAmount) || 0));
+        cumByLc[b.lc] = (cumByLc[b.lc] || 0) + amount;
+        const sd = Number(r.sd) || 0;
+        const it = Number(r.it) || 0;
+        const igst = Number(r.igst) || 0;
+        const sgst = Number(r.sgst) || 0;
+        const labourCess = Number(r.labourCess) || 0;
+        const advances = Number(r.advances) || 0;
+        const otherRec = (Number(r.royalty) || 0) + (Number(r.other) || 0);
+        const totalRecovery = sd + it + igst + sgst + labourCess + advances + otherRec;
+        const amountReceived = Number(b.amountReceived) || 0;
+        return {
+          bill: b,
+          slNo: idx + 1,
+          amount,
+          cumulativeAmount: cumByLc[b.lc],
+          sd,
+          it,
+          igst,
+          sgst,
+          labourCess,
+          advances,
+          otherRec,
+          totalRecovery,
+          amountReceived,
+          netPayable: Number(b.netPayable) || (amount - totalRecovery)
+        };
+      });
+    }
+
+    function fmtBillCell(n) {
+      const v = Number(n) || 0;
+      if (v === 0) return '<span class="text-slate-300">—</span>';
+      return formatINR(v).replace('₹', '').trim();
+    }
+
     function renderBillsTab() {
-      const list = state.bills.filter(b => matchesSearchAndLc(b.lc, [b.lc, b.billNo, b.billType, b.remarks]));
-      const baseSum = list.reduce((s, b) => s + (Number(b.baseAmount) || 0), 0);
-      const pvcSum = list.reduce((s, b) => s + (Number(b.pvcAmount) || 0), 0);
-      const grossSum = list.reduce((s, b) => s + (Number(b.grossAmount) || 0), 0);
-      const mobIssued = list.filter(b => b.billType === 'Mobilisation Advance').reduce((s, b) => s + (Number(b.grossAmount) || 0), 0);
-      const mobRecovered = list.reduce((s, b) => s + (Number((b.recoveries && b.recoveries.advances) || 0)), 0);
-      const mobBalance = Math.max(0, mobIssued - mobRecovered);
-      const sdAccumulated = list.reduce((s, b) => s + (Number((b.recoveries && b.recoveries.sd) || 0)), 0);
-      const visContract = getVisibleProjects().reduce((s, p) => s + (Number(p.contractValue) || 0), 0);
-      const sdCeiling = Math.round(visContract * 0.05);
+      const filtered = state.bills.filter(b => matchesSearchAndLc(b.lc, [b.lc, b.billNo, b.billType, b.remarks]));
+      const rows = computeBillRegisterRows(filtered);
+      const totals = rows.reduce((acc, row) => {
+        acc.amount += row.amount;
+        acc.sd += row.sd;
+        acc.it += row.it;
+        acc.igst += row.igst;
+        acc.sgst += row.sgst;
+        acc.labourCess += row.labourCess;
+        acc.advances += row.advances;
+        acc.otherRec += row.otherRec;
+        acc.totalRecovery += row.totalRecovery;
+        acc.amountReceived += row.amountReceived;
+        return acc;
+      }, { amount: 0, sd: 0, it: 0, igst: 0, sgst: 0, labourCess: 0, advances: 0, otherRec: 0, totalRecovery: 0, amountReceived: 0 });
+      const pendingBalance = Math.max(0, (totals.amount - totals.totalRecovery) - totals.amountReceived);
+      const showLcBadge = session.globalLc === 'ALL';
 
       return `
         <div class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Compact Header & Summary Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="text-xs font-semibold text-slate-500">Base Work Billed</div>
-              <div class="mt-1 text-lg font-bold text-slate-900">${formatINR(baseSum)}</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="text-xs font-semibold text-slate-500">PVC / Escalation Claimed</div>
-              <div class="mt-1 text-lg font-bold text-sky-700">${formatINR(pvcSum)}</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="text-xs font-semibold text-slate-500">Mob. Advance (Cl. 34(4))</div>
-              <div class="mt-1 text-lg font-bold text-amber-700">${formatINR(mobBalance)}</div>
-              <div class="mt-0.5 text-[10px] text-slate-500">110% BG &bull; RBI+5% &bull; Rec: 15%–85% Prog.</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="text-xs font-semibold text-slate-500">Security Deposit (SD)</div>
-              <div class="mt-1 text-lg font-bold text-indigo-700">${formatINR(sdAccumulated)}</div>
-              <div class="mt-0.5 text-[11px] text-slate-500">5% Cap: ${formatINR(sdCeiling)}</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-semibold text-slate-500">Gross Billed</div>
-                <div class="mt-1 text-lg font-bold text-emerald-700">${formatINR(grossSum)}</div>
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Total Bills</span>
+                <i data-lucide="receipt" class="w-4 h-4 text-sky-600"></i>
               </div>
-              <button type="button" onclick="openAddBillModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
-                <i data-lucide="plus" class="w-4 h-4"></i> Add Bill
-              </button>
+              <div class="mt-1.5 text-xl font-bold text-slate-900">${rows.length}</div>
+              <div class="mt-0.5 text-[11px] text-slate-500">${showLcBadge ? 'Across visible LCs' : esc(session.globalLc)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Total Bill Amount</span>
+                <i data-lucide="indian-rupee" class="w-4 h-4 text-slate-700"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-slate-900" title="${formatINR(totals.amount)}">${formatINRCrore(totals.amount)}</div>
+              <div class="mt-0.5 text-[11px] text-slate-500">Exact: ${formatINR(totals.amount)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-rose-200 bg-rose-50/30 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-medium text-rose-700">
+                <span>Total Recovery</span>
+                <i data-lucide="minus-circle" class="w-4 h-4 text-rose-600"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-rose-700" title="${formatINR(totals.totalRecovery)}">${formatINRCrore(totals.totalRecovery)}</div>
+              <div class="mt-0.5 text-[11px] text-rose-600">SD: ${formatINRCrore(totals.sd)} &middot; IT: ${formatINRCrore(totals.it)}</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/30 p-4 shadow-sm">
+              <div class="flex items-center justify-between text-xs font-medium text-emerald-800">
+                <span>Amount Received</span>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+              </div>
+              <div class="mt-1.5 text-xl font-bold text-emerald-700" title="${formatINR(totals.amountReceived)}">${formatINRCrore(totals.amountReceived)}</div>
+              <div class="mt-0.5 text-[11px] ${pendingBalance > 0 ? 'text-amber-700 font-semibold' : 'text-emerald-700'}">${pendingBalance > 0 ? `Pending: ${formatINRCrore(pendingBalance)}` : 'All billed amounts received'}</div>
             </div>
           </div>
 
-          ${(() => {
-            const p = getVisibleProjects()[0];
-            if (!p) return '';
-            const gates = p.preBillGates || {};
-            const gateDefs = [
-              ['shramikkalyan', 'Shramikkalyan Wage Upload (Cl. 39-C)'],
-              ['keyPersonnel', 'Key Staff & DGPS (Cl. 21A / ₹40k+₹25k LD)'],
-              ['policeBocw', 'Police Verif. & BOCW Cess (Cl. 12)'],
-              ['royaltyPass', 'Royalty Transit Passes'],
-              ['cementShelfLife', 'Cement <3m Mfg Check']
-            ];
-            const cleared = gateDefs.filter(([k]) => gates[k]).length;
-            const openProv = list.filter(b => b.cmbStage === '75% Provisional (Pre-Tax)' && !(b.amountReceived >= b.netPayable && b.netPayable > 0));
-            return `
-              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 class="font-bold text-slate-900 text-xs">Pre-Bill Compliance Gate &amp; CMB (E.1313) Readiness — ${esc(p.lc)}</h3>
-                    <p class="text-[11px] text-slate-500">Section-G SLA: 11d (Lump Sum) / 17d (Detailed) &bull; Next RA bill blocked until prior 75% provisional is finalized</p>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    ${openProv.length ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">75% Provisional Pending Finalization</span>` : ''}
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cleared === 5 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${cleared}/5 Gates Cleared</span>
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  ${gateDefs.map(([k, label]) => `
-                    <button type="button" onclick="togglePreBillGate('${esc(p.lc)}','${k}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition ${gates[k] ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
-                      <span class="w-2 h-2 rounded-full ${gates[k] ? 'bg-emerald-500' : 'bg-slate-300'}"></span>${esc(label)}
-                    </button>
-                  `).join('')}
-                </div>
-              </div>
-            `;
-          })()}
-
+          <!-- Register Toolbar & Spreadsheet Table -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+              <div>
+                <h2 class="font-bold text-slate-900 text-sm">Bill Copies &amp; Recovery Register</h2>
+                <p class="text-[11px] text-slate-500">All amounts in ₹ &middot; Scroll horizontally to view all recovery columns</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openAddBillModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Bill
+                </button>
+              </div>
+            </div>
+
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
+              <table class="w-full border-collapse text-xs tabular-nums">
                 <thead>
-                  <tr class="bg-slate-100 text-slate-700 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
-                    <th class="py-2.5 px-3">LC &amp; Bill No</th>
-                    <th class="py-2.5 px-3">Type &amp; Date</th>
-                    <th class="py-2.5 px-3 text-right">Base + PVC</th>
-                    <th class="py-2.5 px-3 text-right">Statutory Recoveries</th>
-                    <th class="py-2.5 px-3 text-right">Net Payable</th>
-                    <th class="py-2.5 px-3 text-right">Received</th>
-                    <th class="py-2.5 px-3 text-center">Turnaround</th>
-                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  <tr class="bg-sky-50/90 text-sky-950 font-bold text-[11px] text-center">
+                    <th rowspan="2" class="py-2.5 px-2.5 border border-slate-300 sticky left-0 z-20 bg-sky-50 whitespace-nowrap w-12">Sl. No</th>
+                    <th rowspan="2" class="py-2.5 px-3 border border-slate-300 sticky left-12 z-20 bg-sky-50 text-left whitespace-nowrap min-w-[130px]">Bill No</th>
+                    <th rowspan="2" class="py-2.5 px-2.5 border border-slate-300 whitespace-nowrap">Date</th>
+                    <th rowspan="2" class="py-2.5 px-3 border border-slate-300 text-right whitespace-nowrap">Amount</th>
+                    <th colspan="7" class="py-1.5 px-2 border border-slate-300 bg-rose-50/80 text-rose-900 text-[10px] uppercase tracking-wider">Recoveries / Deductions (₹)</th>
+                    <th rowspan="2" class="py-2.5 px-3 border border-slate-300 bg-rose-50 text-rose-900 text-right whitespace-nowrap">Total Recovery</th>
+                    <th rowspan="2" class="py-2.5 px-3 border border-slate-300 bg-emerald-50 text-emerald-900 text-right whitespace-nowrap">Amount Received</th>
+                    <th rowspan="2" class="py-2.5 px-2.5 border border-slate-300 bg-emerald-50 text-emerald-900 whitespace-nowrap">Date of Receipt</th>
+                    <th rowspan="2" class="py-2.5 px-2.5 border border-slate-300 text-center whitespace-nowrap">Actions</th>
+                  </tr>
+                  <tr class="bg-rose-50/50 text-slate-800 font-bold text-[11px] text-center">
+                    <th class="py-2 px-2.5 border border-slate-300 whitespace-nowrap leading-tight">Security<br>Deposit</th>
+                    <th class="py-2 px-2.5 border border-slate-300 whitespace-nowrap">Income Tax</th>
+                    <th class="py-2 px-2.5 border border-slate-300 whitespace-nowrap">IGST</th>
+                    <th class="py-2 px-2.5 border border-slate-300 whitespace-nowrap">SGST</th>
+                    <th class="py-2 px-2.5 border border-slate-300 whitespace-nowrap">Labour Cess</th>
+                    <th class="py-2 px-2.5 border border-slate-300 whitespace-nowrap">Advances</th>
+                    <th class="py-2 px-2.5 border border-slate-300 whitespace-nowrap leading-tight">Any other<br>Recoveries</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200">
-                  ${list.map(b => {
-                    const r = b.recoveries || {};
-                    const totRec = (Number(r.sd)||0)+(Number(r.it)||0)+(Number(r.igst)||0)+(Number(r.sgst)||0)+(Number(r.royalty)||0)+(Number(r.labourCess)||0)+(Number(r.advances)||0);
+                <tbody>
+                  ${rows.length === 0 ? `
+                    <tr><td colspan="15" class="p-10 text-center text-slate-500 border border-slate-200">No bill records match the active project or search filter.</td></tr>
+                  ` : rows.map(row => {
+                    const b = row.bill;
+                    const drvUrl = safeUrl(b.driveUrl);
+                    const otherTip = b.recoveries && Number(b.recoveries.royalty) ? `Includes Royalty: ${formatINR(b.recoveries.royalty)}` : '';
                     return `
-                      <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-3"><b class="text-sky-700">${esc(b.lc)}</b><br><span class="font-semibold text-slate-900">${esc(b.billNo)}</span>${b.cmbRef ? `<div class="text-[10px] text-slate-500">CMB: ${esc(b.cmbRef)}</div>` : ''}</td>
-                        <td class="py-2.5 px-3">${esc(b.billType)}<br><span class="text-slate-500">${formatDateIn(b.billDate)}</span>${b.cmbStage ? `<div class="mt-0.5"><span class="px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">${esc(b.cmbStage)}</span></div>` : ''}</td>
-                        <td class="py-2.5 px-3 text-right">Base: ${formatINR(b.baseAmount)}<br><span class="text-sky-700">PVC: ${formatINR(b.pvcAmount)}</span></td>
-                        <td class="py-2.5 px-3 text-right text-rose-700 font-medium" title="SD: ${formatINR(r.sd)} | IT: ${formatINR(r.it)} | GST: ${formatINR((r.igst||0)+(r.sgst||0))} | Royalty: ${formatINR(r.royalty)} | Cess: ${formatINR(r.labourCess)} | Adv: ${formatINR(r.advances)}">-${formatINR(totRec)}</td>
-                        <td class="py-2.5 px-3 text-right font-bold text-slate-900">${formatINR(b.netPayable)}</td>
-                        <td class="py-2.5 px-3 text-right font-bold ${b.amountReceived > 0 ? 'text-emerald-700' : 'text-amber-700'}">${b.amountReceived > 0 ? formatINR(b.amountReceived) : 'Pending'}</td>
-                        <td class="py-2.5 px-3 text-center">${b.turnaroundDays ? `${b.turnaroundDays}d` : '—'}</td>
-                        <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                          ${safeUrl(b.driveUrl) ? `<a href="${esc(safeUrl(b.driveUrl))}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">Drive PDF</a>` : ''}
-                          ${b.pdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(b.pdfName)}','${esc(b.pdfUrl)}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">PDF</button>` : ''}
-                          <button type="button" onclick="openEditBillModal('${esc(b.id)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit / Payment</button>
-                          <button type="button" onclick="deleteRecord('bills','${esc(b.id)}')" aria-label="Delete bill" class="p-1 text-rose-600 hover:bg-rose-50 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      <tr class="hover:bg-sky-50/40 transition-colors bg-white">
+                        <td class="py-2 px-2.5 border border-slate-200 text-center font-semibold text-slate-600 sticky left-0 z-10 bg-white">${row.slNo}</td>
+                        <td class="py-2 px-3 border border-slate-200 sticky left-12 z-10 bg-white whitespace-nowrap">
+                          <div class="flex items-center gap-1.5">
+                            ${showLcBadge ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200/80 text-[10px] font-bold">${esc(b.lc)}</span>` : ''}
+                            <span class="font-bold text-slate-900">${esc(b.billNo)}</span>
+                          </div>
+                          ${b.billType ? `<div class="text-[10px] text-slate-500 mt-0.5">${esc(b.billType)}</div>` : ''}
+                        </td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-center whitespace-nowrap text-slate-700">${formatDateIn(b.billDate)}</td>
+                        <td class="py-2 px-3 border border-slate-200 text-right font-semibold text-slate-900 whitespace-nowrap">${fmtBillCell(row.amount)}</td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap">${fmtBillCell(row.sd)}</td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap">${fmtBillCell(row.it)}</td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap">${fmtBillCell(row.igst)}</td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap">${fmtBillCell(row.sgst)}</td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap">${fmtBillCell(row.labourCess)}</td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap">${fmtBillCell(row.advances)}</td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap" ${otherTip ? `title="${esc(otherTip)}"` : ''}>${fmtBillCell(row.otherRec)}</td>
+                        <td class="py-2 px-3 border border-slate-200 text-right font-bold text-rose-700 bg-rose-50/30 whitespace-nowrap">${fmtBillCell(row.totalRecovery)}</td>
+                        <td class="py-2 px-3 border border-slate-200 text-right font-bold whitespace-nowrap ${row.amountReceived > 0 ? 'text-emerald-700 bg-emerald-50/30' : 'text-amber-700 bg-amber-50/30'}">${row.amountReceived > 0 ? fmtBillCell(row.amountReceived) : 'Pending'}</td>
+                        <td class="py-2 px-2.5 border border-slate-200 text-center whitespace-nowrap text-slate-700">${b.receivedDate ? formatDateIn(b.receivedDate) : '<span class="text-slate-300">—</span>'}</td>
+                        <td class="py-1.5 px-2 border border-slate-200 text-center whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1">
+                            ${drvUrl ? `<a href="${esc(drvUrl)}" target="_blank" rel="noopener" class="px-1.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-semibold" title="Open Drive PDF">PDF</a>` : ''}
+                            ${b.pdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(b.pdfName)}','${esc(b.pdfUrl)}')" class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold" title="Preview PDF">PDF</button>` : ''}
+                            <button type="button" onclick="openEditBillModal('${esc(b.id)}')" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/70 text-[10px] font-semibold" title="Edit Bill &amp; Payment">Edit</button>
+                            <button type="button" onclick="deleteRecord('bills','${esc(b.id)}')" aria-label="Delete bill" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                          </div>
                         </td>
                       </tr>
                     `;
                   }).join('')}
                 </tbody>
+                ${rows.length > 0 ? `
+                <tfoot>
+                  <tr class="bg-slate-100 font-bold text-slate-900 text-[11px]">
+                    <td colspan="3" class="py-2.5 px-3 border border-slate-300 text-right sticky left-0 z-10 bg-slate-100">TOTAL (${rows.length} ${rows.length === 1 ? 'Bill' : 'Bills'})</td>
+                    <td class="py-2.5 px-3 border border-slate-300 text-right text-sky-900 bg-sky-50 whitespace-nowrap">${fmtBillCell(totals.amount)}</td>
+                    <td class="py-2.5 px-2.5 border border-slate-300 text-right whitespace-nowrap">${fmtBillCell(totals.sd)}</td>
+                    <td class="py-2.5 px-2.5 border border-slate-300 text-right whitespace-nowrap">${fmtBillCell(totals.it)}</td>
+                    <td class="py-2.5 px-2.5 border border-slate-300 text-right whitespace-nowrap">${fmtBillCell(totals.igst)}</td>
+                    <td class="py-2.5 px-2.5 border border-slate-300 text-right whitespace-nowrap">${fmtBillCell(totals.sgst)}</td>
+                    <td class="py-2.5 px-2.5 border border-slate-300 text-right whitespace-nowrap">${fmtBillCell(totals.labourCess)}</td>
+                    <td class="py-2.5 px-2.5 border border-slate-300 text-right whitespace-nowrap">${fmtBillCell(totals.advances)}</td>
+                    <td class="py-2.5 px-2.5 border border-slate-300 text-right whitespace-nowrap">${fmtBillCell(totals.otherRec)}</td>
+                    <td class="py-2.5 px-3 border border-slate-300 text-right text-rose-800 bg-rose-50 whitespace-nowrap">${fmtBillCell(totals.totalRecovery)}</td>
+                    <td class="py-2.5 px-3 border border-slate-300 text-right text-emerald-800 bg-emerald-50 whitespace-nowrap">${fmtBillCell(totals.amountReceived)}</td>
+                    <td colspan="2" class="py-2.5 px-2.5 border border-slate-300 text-center text-[10px] text-slate-500">All figures in ₹</td>
+                  </tr>
+                </tfoot>
+                ` : ''}
               </table>
             </div>
           </div>
-
-          ${(() => {
-            const p = getVisibleProjects()[0];
-            if (!p) return '';
-            const gStages = Array.isArray(p.girderStages) ? p.girderStages : [];
-            const bVars = Array.isArray(p.boqVariationAlerts) ? p.boqVariationAlerts : [];
-            return `
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <h3 class="font-bold text-slate-900 text-xs">Sch B (041011) Composite Girder Stage Billing — 350 MT (₹4.55 Cr)</h3>
-                      <p class="text-[11px] text-slate-500">Click stage status to cycle: Pending &rarr; QA Cleared &rarr; Billed (40/20/20/20%)</p>
-                    </div>
-                  </div>
-                  <div class="space-y-2">
-                    ${gStages.map(gs => {
-                      const stCls = gs.status === 'Billed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (gs.status === 'QA Cleared' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-slate-50 text-slate-600 border-slate-200');
-                      return `
-                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 text-xs">
-                          <div>
-                            <div class="font-semibold text-slate-900">${esc(gs.stage)} <span class="text-sky-700 font-bold">(${gs.pct}% &middot; ${gs.mt} MT)</span></div>
-                            <div class="text-[10px] text-slate-500">QA Gate: ${esc(gs.qaGate)}</div>
-                          </div>
-                          <button type="button" onclick="cycleGirderStage('${esc(p.lc)}','${esc(gs.id)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap ${stCls}">${esc(gs.status)}</button>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
-                  <div>
-                    <h3 class="font-bold text-slate-900 text-xs">BOQ Variation (Cl. 30 / SGCC 42) &amp; Vitiation (Cl. 10) Guardrails</h3>
-                    <p class="text-[11px] text-slate-500">&le;125%: 100% Rate &bull; 125–140%: 98% Rate &bull; &gt;140%: 96% Rate &bull; &gt;5% L-1 Shift: Vitiation Risk</p>
-                  </div>
-                  <div class="space-y-2">
-                    ${bVars.map(bv => {
-                      const pct = Number(bv.executedPct) || 0;
-                      const band = pct > 140 ? ['96% Rate Band', 'bg-rose-50 text-rose-700 border-rose-200'] : (pct > 125 ? ['98% Rate Band', 'bg-amber-50 text-amber-800 border-amber-200'] : ['Normal (100%)', 'bg-emerald-50 text-emerald-700 border-emerald-200']);
-                      return `
-                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-100 bg-slate-50/70 text-xs">
-                          <div class="min-w-0">
-                            <div class="font-semibold text-slate-900 truncate">${esc(bv.schedule)}: ${esc(bv.item)} <span class="text-[10px] text-slate-500">(${esc(bv.ratePct)})</span></div>
-                            <div class="text-[10px] text-slate-500">Bid: ${formatINR(bv.bidAmt)}</div>
-                          </div>
-                          <div class="flex items-center gap-2 shrink-0">
-                            <input type="number" min="0" max="250" value="${pct}" onchange="updateBoqVariationPct('${esc(p.lc)}','${esc(bv.id)}',this.value)" aria-label="${esc(bv.schedule)} executed %" class="w-16 px-2 py-1 rounded border border-slate-300 bg-white text-right text-xs font-semibold" />
-                            <span class="text-[10px] text-slate-500">%</span>
-                            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${band[1]}">${band[0]}</span>
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-              </div>
-            `;
-          })()}
         </div>
       `;
     }
 
-    // =========================================================================
-    // 16. HO SETTINGS TAB (ADDITIONAL PIN LOCK INSIDE TAB)
-    // =========================================================================
     function renderSettingsTab() {
       if (!session.hoSettingsUnlocked) {
         return `
@@ -3286,6 +3774,7 @@
     }
 
     function markHoSettingsDirty() {
+      session.hoSettingsDirty = true;
       const hint = document.getElementById('ho-settings-dirty-hint');
       const btn = document.getElementById('universal-save-settings-btn');
       if (hint) {
@@ -3330,6 +3819,7 @@
         if (docEl) p.draftDocUrl = docEl.value.trim();
       });
 
+      session.hoSettingsDirty = false;
       logAudit('Saved All Settings', 'HO Settings', 'Global', 'Organization, Numbering & Cloud Config');
       saveState();
       showToast('All HO Settings saved.', 'success');
@@ -3539,9 +4029,7 @@ function doPost(e) {
     function copyQuickDraftHeader() {
       const lc = session.quickDraftLc || (state.projects[0] ? state.projects[0].lc : '');
       const dateStr = session.quickDraftDate || TODAY_ISO;
-      const cfg = state.settings.lcNumbering[lc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
-      const refNo = previewOutRefNo(lc, cfg.pattern, cfg.seq, 'GEN', dateStr);
-      safeCopy(`Ref No: ${refNo}\nDate: ${formatDateIn(dateStr)}`);
+      safeCopy(`LC: ${lc}\nDate: ${formatDateIn(dateStr)}\nRef No: UNNUMBERED DRAFT (Assigned on HO Approval)`);
     }
 
     function openSetLcDocLinkModal(lc) {
@@ -3608,8 +4096,12 @@ function doPost(e) {
       const docUrl = safeUrl(proj ? proj.draftDocUrl : '');
       tempDraftDocEnclosures = [];
 
-      openModal(`Reserve & Log Draft Letter — ${lc}`, `
+      openModal(`New Unnumbered Draft Letter — ${lc}`, `
         <form onsubmit="confirmReserveQuickDraft(event)" class="space-y-3 text-xs">
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <span>Drafts are saved <b>unnumbered</b>. The official OUT Letter No. (projected next: <b>${esc(nextRef)}</b>) will be auto-assigned only after <b>Head Office approves</b> the draft.</span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="font-semibold text-slate-700">Project LC</label>
@@ -3617,7 +4109,7 @@ function doPost(e) {
             </div>
             <div>
               <label class="font-semibold text-slate-700">Letter Ref No.</label>
-              <input id="ddoc-ref" value="${esc(nextRef)}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-bold text-sky-900" />
+              <input id="ddoc-ref" value="" disabled placeholder="Assigned on HO approval" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-100 text-slate-500 italic" />
             </div>
             <div>
               <label class="font-semibold text-slate-700">Date</label>
@@ -3666,7 +4158,7 @@ function doPost(e) {
 
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Reserve &amp; Save</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save Draft for HO Approval</button>
           </div>
         </form>
       `);
@@ -3675,7 +4167,6 @@ function doPost(e) {
     function confirmReserveQuickDraft(e) {
       e.preventDefault();
       const lc = document.getElementById('ddoc-lc').value;
-      const reservedRef = document.getElementById('ddoc-ref').value.trim();
       const dateStr = document.getElementById('ddoc-date').value;
       const cat = document.getElementById('ddoc-cat').value;
       const recId = document.getElementById('ddoc-to').value;
@@ -3686,15 +4177,11 @@ function doPost(e) {
       const proj = state.projects.find(p => p.lc === lc);
       if (proj && wordUrl && !proj.draftDocUrl) proj.draftDocUrl = wordUrl;
 
-      const cfg = state.settings.lcNumbering[lc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
-      cfg.seq += 1;
-      state.settings.lcNumbering[lc] = cfg;
-
       state.letters.unshift({
         id: uid('ltr'),
         lc,
         direction: 'DRAFT',
-        refNo: reservedRef,
+        refNo: '',
         date: dateStr,
         category: cat,
         fromText: state.settings.orgName,
@@ -3713,7 +4200,7 @@ function doPost(e) {
         wordDocUrl: wordUrl || (proj ? proj.draftDocUrl || '' : ''),
         driveUrl: '',
         submittedBy: session.userName,
-        hoStatus: 'Drafting in LC Doc',
+        hoStatus: 'Pending Review',
         hoRemarks: '',
         dispatchMode: '',
         trackingNo: '',
@@ -3723,11 +4210,10 @@ function doPost(e) {
         linkedMprId: ''
       });
 
-      logAudit('Reserved Letter No.', 'Letters', reservedRef, subj);
+      logAudit('Submitted Draft', 'Letters', lc, subj);
       saveState();
       closeModal();
-      safeCopy(`Ref No: ${reservedRef}\nDate: ${formatDateIn(dateStr)}\nSub: ${subj}`);
-      showToast(`Reserved ${reservedRef} & copied header to clipboard.`, 'success');
+      showToast(`Draft saved for ${lc}. Letter No. will be assigned after HO approval.`, 'success');
       renderApp();
     }
 
@@ -3798,6 +4284,12 @@ function doPost(e) {
           </div>
 
           <div>
+            <label class="font-semibold text-slate-700">Approved By (Head Office)</label>
+            <input id="ddoc-approved-by" list="ddoc-approver-list" value="${esc(ex.approvedBy || '')}" placeholder="e.g. N. Kumar, Managing Partner" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+            <datalist id="ddoc-approver-list">${[...new Set((state.letters || []).map(x => (x.approvedBy || '').trim()).filter(Boolean))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+          </div>
+
+          <div>
             <label class="font-semibold text-slate-700">Word / Doc Link (Drafting File)</label>
             <div class="mt-1 flex items-center gap-2">
               <input id="ddoc-word-url" type="url" value="${esc(wordUrl)}" placeholder="https://docs.google.com/document/d/... or OneDrive/Drive link" class="flex-1 px-3 py-2 rounded-lg border border-slate-300" />
@@ -3835,6 +4327,11 @@ function doPost(e) {
         ex.toEmail = rec.email;
         ex.subject = document.getElementById('ddoc-subj').value.trim();
         ex.enclosures = tempDraftDocEnclosures.slice();
+        const ddocAppEl = document.getElementById('ddoc-approved-by');
+        if (ddocAppEl) {
+          ex.approvedBy = ddocAppEl.value.trim();
+          if (ex.approvedBy && !ex.approvedAt) ex.approvedAt = TODAY_ISO;
+        }
         ex.wordDocUrl = document.getElementById('ddoc-word-url').value.trim();
 
         let pdfDrive = (document.getElementById('ddoc-pdf-drive')?.value || '').trim();
@@ -3898,20 +4395,27 @@ function doPost(e) {
       renderApp();
     }
 
-    function generateOutRefNo(lc, category) {
+    function generateOutRefNo(lc, category, dateStr = TODAY_ISO) {
       const proj = state.projects.find(p => p.lc === lc) || { agreementNo: 'AGMT', loaNo: 'LOA' };
       const cfg = state.settings.lcNumbering[lc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
-      const year = TODAY_ISO.slice(0, 4);
+      const year = (dateStr || TODAY_ISO).slice(0, 4);
       const catCode = (category || 'GEN').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'GEN';
-      const seqStr = String(cfg.seq).padStart(3, '0');
-      const ref = cfg.pattern
-        .replace('{LC}', lc)
-        .replace('{LOA}', proj.loaNo || 'LOA')
-        .replace('{AGMT}', proj.agreementNo)
-        .replace('{YEAR}', year)
-        .replace('{SEQ}', seqStr)
-        .replace('{CAT}', catCode);
-      cfg.seq += 1;
+      const existingRefs = new Set((state.letters || []).map(x => String(x.refNo || '').trim().toUpperCase()).filter(Boolean));
+      let seq = Number(cfg.seq) || 1;
+      let ref = '';
+      for (let guard = 0; guard < 1000; guard++) {
+        const seqStr = String(seq).padStart(3, '0');
+        ref = (cfg.pattern || '{LC}/{LOA}/{YEAR}/{SEQ}')
+          .replace('{LC}', lc)
+          .replace('{LOA}', proj.loaNo || 'LOA')
+          .replace('{AGMT}', proj.agreementNo)
+          .replace('{YEAR}', year)
+          .replace('{SEQ}', seqStr)
+          .replace('{CAT}', catCode);
+        seq += 1;
+        if (!existingRefs.has(ref.toUpperCase())) break;
+      }
+      cfg.seq = seq;
       state.settings.lcNumbering[lc] = cfg;
       return ref;
     }
@@ -4086,7 +4590,7 @@ function doPost(e) {
         if (up.driveUrl) driveUrl = up.driveUrl;
       }
 
-      const refNo = ex ? (ex.refNo || '') : (dir === 'OUT' ? generateOutRefNo(lc, category) : '');
+      const refNo = ex ? (ex.refNo || '') : (dir === 'OUT' ? generateOutRefNo(lc, category, date) : '');
       const payload = {
         id: ex ? ex.id : uid('ltr'),
         lc,
@@ -4109,7 +4613,7 @@ function doPost(e) {
         mainPdfName: mainPdfName || (ex ? ex.mainPdfName : ''),
         driveUrl: driveUrl || (ex ? ex.driveUrl : ''),
         submittedBy: ex ? ex.submittedBy : session.userName,
-        hoStatus: ex ? ex.hoStatus : (dir === 'OUT' ? 'Approved' : 'Pending Review'),
+        hoStatus: ex ? (dir === 'DRAFT' && ex.hoStatus === 'Changes Requested' ? 'Pending Review' : ex.hoStatus) : (dir === 'OUT' ? 'Approved' : 'Pending Review'),
         hoRemarks: ex ? (ex.hoRemarks || '') : '',
         dispatchMode: ex ? (ex.dispatchMode || '') : '',
         trackingNo: ex ? (ex.trackingNo || '') : '',
@@ -4316,17 +4820,135 @@ function doPost(e) {
       renderApp();
     }
 
-    // --- HO Approval -> 4-Step Dispatch Dialog ---
+    // --- HO Draft Review / Return / Approve -> 4-Step Dispatch Dialog ---
     function openApproveDraftDialog(letterId) {
       const l = state.letters.find(x => x.id === letterId);
       if (!l || !isHO()) return;
-      l.direction = 'OUT';
-      if (!l.refNo) l.refNo = generateOutRefNo(l.lc, l.category);
-      l.hoStatus = 'Approved';
-      logAudit('Approved DRAFT -> OUT', 'Letters', l.refNo, l.subject);
+      const cfg = state.settings.lcNumbering[l.lc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
+      const projectedRef = l.refNo || previewOutRefNo(l.lc, cfg.pattern, cfg.seq, l.category, l.date || TODAY_ISO);
+      const isDup = !l.refNo && (state.letters || []).some(x => x.id !== l.id && String(x.refNo || '').trim().toUpperCase() === projectedRef.toUpperCase());
+      const pr = state.projects.find(p => p.lc === l.lc);
+      const dUrl = safeUrl(l.wordDocUrl || (pr ? pr.draftDocUrl : ''));
+
+      openModal(`Review Draft Letter — ${l.lc}`, `
+        <form onsubmit="confirmApproveDraft(event, '${esc(l.id)}')" class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] text-sky-800 font-semibold">${l.refNo ? 'Assigned OUT Ref No.' : 'Projected OUT Ref No. (assigned on approval)'}</div>
+              <div id="rv-projected-ref" class="font-bold text-sky-950 text-sm">${esc(projectedRef)}</div>
+              <div id="rv-projected-dup" class="text-[10px] font-semibold text-amber-800 mt-0.5 ${isDup ? '' : 'hidden'}">Note: This number already exists in the register; approval will automatically advance to the next free sequence.</div>
+            </div>
+            ${dUrl ? `<a href="${esc(dUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5"><i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open Draft Doc</a>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-semibold text-slate-700">Letter Date (sets {YEAR})</label>
+              <input id="rv-date" type="date" value="${esc(l.date || TODAY_ISO)}" required onchange="updateApproveDialogPreview('${esc(l.id)}')" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">Work Category</label>
+              <select id="rv-cat" onchange="updateApproveDialogPreview('${esc(l.id)}')" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">
+                ${state.settings.categories.map(c => `<option value="${esc(c)}" ${l.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="font-semibold text-slate-700">Subject</label>
+            <input id="rv-subj" value="${esc(l.subject || '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold" />
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-1.5">
+            <span class="font-semibold text-slate-600 mr-1">Enclosures:</span>
+            ${(l.enclosures || []).length
+              ? l.enclosures.map((en, idx) => `<button type="button" onclick="previewAttachment('letter','${esc(l.id)}',${idx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700 text-[11px] font-medium hover:bg-slate-100"><i data-lucide="paperclip" class="w-3 h-3"></i> ${esc(en.name)}</button>`).join('')
+              : '<span class="text-slate-400">None attached</span>'}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="font-semibold text-slate-700">Approved By (Head Office) <span class="text-rose-600">*</span></label>
+              <input id="rv-approved-by" list="rv-approver-list" value="${esc(l.approvedBy || '')}" placeholder="e.g. N. Kumar, Managing Partner" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold" />
+              <datalist id="rv-approver-list">${[...new Set((state.letters || []).map(x => (x.approvedBy || '').trim()).filter(Boolean))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+              <p class="mt-0.5 text-[10px] text-slate-500">Required when approving &amp; assigning the OUT letter number.</p>
+            </div>
+            <div>
+              <label class="font-semibold text-slate-700">HO Review Remarks <span class="font-normal text-slate-500">(required when returning)</span></label>
+              <textarea id="rv-remarks" rows="2" placeholder="Optional approval note, or corrections needed..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(l.hoRemarks || '')}</textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="returnDraftForChanges('${esc(l.id)}')" class="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Return for Changes
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Approve &amp; Assign Number
+              </button>
+            </div>
+          </div>
+        </form>
+      `);
+    }
+
+    function updateApproveDialogPreview(letterId) {
+      const l = state.letters.find(x => x.id === letterId);
+      if (!l || l.refNo) return;
+      const cfg = state.settings.lcNumbering[l.lc] || { pattern: '{LC}/{LOA}/{YEAR}/{SEQ}', seq: 1 };
+      const dateVal = document.getElementById('rv-date')?.value || l.date || TODAY_ISO;
+      const catVal = document.getElementById('rv-cat')?.value || l.category;
+      const projected = previewOutRefNo(l.lc, cfg.pattern, cfg.seq, catVal, dateVal);
+      const refEl = document.getElementById('rv-projected-ref');
+      if (refEl) refEl.textContent = projected;
+      const isDup = (state.letters || []).some(x => x.id !== l.id && String(x.refNo || '').trim().toUpperCase() === projected.toUpperCase());
+      const dupEl = document.getElementById('rv-projected-dup');
+      if (dupEl) dupEl.classList.toggle('hidden', !isDup);
+    }
+
+    function returnDraftForChanges(letterId) {
+      const l = state.letters.find(x => x.id === letterId);
+      if (!l || !isHO()) return;
+      const remarks = (document.getElementById('rv-remarks')?.value || '').trim();
+      if (!remarks) {
+        showToast('Please enter HO remarks explaining what changes are needed.', 'warning');
+        return;
+      }
+      l.hoStatus = 'Changes Requested';
+      l.hoRemarks = remarks;
+      logAudit('Returned Draft', 'Letters', l.lc, remarks.slice(0, 80));
       saveState();
+      closeModal();
       renderApp();
-      showToast(`Approved & assigned OUT No: ${l.refNo}`, 'success');
+      showToast('Draft returned to Site Engineer with remarks.', 'info');
+    }
+
+    function confirmApproveDraft(e, letterId) {
+      e.preventDefault();
+      const l = state.letters.find(x => x.id === letterId);
+      if (!l || !isHO()) return;
+      const approvedBy = (document.getElementById('rv-approved-by')?.value || '').trim();
+      if (!approvedBy) {
+        showToast('Please enter who from Head Office approved this draft.', 'warning');
+        document.getElementById('rv-approved-by')?.focus();
+        return;
+      }
+      l.date = document.getElementById('rv-date').value || l.date;
+      l.category = document.getElementById('rv-cat').value || l.category;
+      l.subject = document.getElementById('rv-subj').value.trim() || l.subject;
+      l.hoRemarks = (document.getElementById('rv-remarks')?.value || '').trim();
+      l.approvedBy = approvedBy;
+      l.approvedAt = TODAY_ISO;
+      l.direction = 'OUT';
+      if (!l.refNo) l.refNo = generateOutRefNo(l.lc, l.category, l.date);
+      l.hoStatus = 'Approved';
+      logAudit('Approved DRAFT -> OUT', 'Letters', l.refNo, `${l.subject} | Approved by: ${approvedBy}`);
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Approved by ${approvedBy} & assigned OUT No: ${l.refNo}`, 'success');
       openDispatchDialog(l.id);
     }
 
@@ -4714,15 +5336,6 @@ function doPost(e) {
       if (typeof fn === 'function') fn();
     }
 
-    function deleteLaActivity(actId) {
-      if (!isHO()) return;
-      openConfirmModal('Delete LA Activity', 'Delete this LA activity?', () => {
-        const la = getLaData();
-        la.activities = la.activities.filter(a => a.id !== actId);
-        saveState(); showToast('LA Activity deleted.', 'info'); renderApp();
-      });
-    }
-
     function openAddLaParcelModal() {
       openEditLaParcelModal(null);
     }
@@ -4877,7 +5490,9 @@ function doPost(e) {
               const sl = Number(c0);
               if (Number.isInteger(sl) && sl > 0 && r[1]) {
                 const fmtD = (v) => {
-                  if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
+                  if (v instanceof Date && !isNaN(v)) {
+                    return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}`;
+                  }
                   return String(v || '').trim();
                 };
                 if (part.startsWith('Part A')) {
@@ -5401,14 +6016,27 @@ function doPost(e) {
       if (!isHO()) return;
       const b = state.bills.find(x => x.id === billId);
       if (!b) return;
-      openModal(`Update Bill Payment — ${b.lc} ${b.billNo}`, `
+      const r = b.recoveries || {};
+      const otherVal = (Number(r.royalty) || 0) + (Number(r.other) || 0);
+      openModal(`Update Bill &amp; Recoveries — ${b.lc} ${b.billNo}`, `
         <form onsubmit="saveEditBill(event, '${esc(b.id)}')" class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <b>Gross:</b> ${formatINR(b.grossAmount)} &middot; <b>Net Payable:</b> ${formatINR(b.netPayable)}
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span><b>Gross Amount:</b> ${formatINR(b.grossAmount)}</span>
+            <span><b>Net Payable:</b> ${formatINR(b.netPayable)}</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-rose-50/50 border border-rose-200/70 rounded-xl p-3">
+            <div class="col-span-2 sm:col-span-4 font-bold text-rose-900 text-[11px] uppercase tracking-wider">Recoveries / Deductions (₹)</div>
+            <div><label class="font-semibold text-slate-700">Security Deposit</label><input id="eb-sd" type="number" min="0" value="${Number(r.sd) || 0}" class="mt-1 w-full px-2 py-1.5 rounded border border-slate-300 bg-white" /></div>
+            <div><label class="font-semibold text-slate-700">Income Tax</label><input id="eb-it" type="number" min="0" value="${Number(r.it) || 0}" class="mt-1 w-full px-2 py-1.5 rounded border border-slate-300 bg-white" /></div>
+            <div><label class="font-semibold text-slate-700">IGST</label><input id="eb-igst" type="number" min="0" value="${Number(r.igst) || 0}" class="mt-1 w-full px-2 py-1.5 rounded border border-slate-300 bg-white" /></div>
+            <div><label class="font-semibold text-slate-700">SGST</label><input id="eb-sgst" type="number" min="0" value="${Number(r.sgst) || 0}" class="mt-1 w-full px-2 py-1.5 rounded border border-slate-300 bg-white" /></div>
+            <div><label class="font-semibold text-slate-700">Labour Cess</label><input id="eb-cess" type="number" min="0" value="${Number(r.labourCess) || 0}" class="mt-1 w-full px-2 py-1.5 rounded border border-slate-300 bg-white" /></div>
+            <div><label class="font-semibold text-slate-700">Advances</label><input id="eb-adv" type="number" min="0" value="${Number(r.advances) || 0}" class="mt-1 w-full px-2 py-1.5 rounded border border-slate-300 bg-white" /></div>
+            <div class="col-span-2"><label class="font-semibold text-slate-700">Any other Recoveries (incl. Royalty)</label><input id="eb-other" type="number" min="0" value="${otherVal}" class="mt-1 w-full px-2 py-1.5 rounded border border-slate-300 bg-white" /></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="font-semibold">Amount Received (₹)</label><input id="eb-rec" type="number" min="0" value="${Number(b.amountReceived) || 0}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Received Date</label><input id="eb-recdate" type="date" value="${esc(b.receivedDate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">Date of Receipt</label><input id="eb-recdate" type="date" value="${esc(b.receivedDate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div><label class="font-semibold">Remarks</label><input id="eb-rem" value="${esc(b.remarks || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -5428,6 +6056,16 @@ function doPost(e) {
       if (!isHO()) return;
       const b = state.bills.find(x => x.id === billId);
       if (!b) return;
+      const sd = Number(document.getElementById('eb-sd')?.value) || 0;
+      const it = Number(document.getElementById('eb-it')?.value) || 0;
+      const igst = Number(document.getElementById('eb-igst')?.value) || 0;
+      const sgst = Number(document.getElementById('eb-sgst')?.value) || 0;
+      const labourCess = Number(document.getElementById('eb-cess')?.value) || 0;
+      const advances = Number(document.getElementById('eb-adv')?.value) || 0;
+      const other = Number(document.getElementById('eb-other')?.value) || 0;
+      b.recoveries = { sd, it, igst, sgst, royalty: 0, labourCess, advances, other };
+      const totRec = sd + it + igst + sgst + labourCess + advances + other;
+      b.netPayable = (Number(b.grossAmount) || 0) - totRec;
       b.amountReceived = Number(document.getElementById('eb-rec').value) || 0;
       b.receivedDate = document.getElementById('eb-recdate').value;
       b.remarks = document.getElementById('eb-rem').value.trim();
@@ -6221,7 +6859,7 @@ function doPost(e) {
         if (!visLcSet.has(l.lc)) return false;
         if (session.letterDirFilter !== 'ALL' && l.direction !== session.letterDirFilter) return false;
         if (session.letterCatFilter !== 'ALL' && l.category !== session.letterCatFilter) return false;
-        return matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]);
+        return matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo, l.approvedBy]);
       }).sort(compareLettersDesc);
 
       if (!rows.length) {
@@ -6255,6 +6893,7 @@ function doPost(e) {
           <td>${esc(l.fromText)}</td>
           <td>${esc(l.toText)}</td>
           <td>${esc(l.subject)}</td>
+          <td>${esc(l.approvedBy || '—')}</td>
           <td>${encCell}</td>
         </tr>`;
       }).join('');
@@ -6271,10 +6910,10 @@ function doPost(e) {
         </head>
         <body>
           <table>
-            <tr><td colspan="10" style="font-size:13pt; font-weight:bold; background:#e0f2fe; color:#0f172a;">${esc(state.settings.orgName)} — Correspondence Register (${esc(scopeLabel)}) &middot; Exported ${formatDateIn(TODAY_ISO)}</td></tr>
+            <tr><td colspan="11" style="font-size:13pt; font-weight:bold; background:#e0f2fe; color:#0f172a;">${esc(state.settings.orgName)} — Correspondence Register (${esc(scopeLabel)}) &middot; Exported ${formatDateIn(TODAY_ISO)}</td></tr>
             <tr>
               <th>Sl. No.</th><th>Project LC</th><th>Direction</th><th>Letter Ref No.</th><th>Date</th>
-              <th>Work Category</th><th>From</th><th>To</th><th>Subject</th><th>Acknowledgement</th>
+              <th>Work Category</th><th>From</th><th>To</th><th>Subject</th><th>Approved By (HO)</th><th>Acknowledgement</th>
             </tr>
             ${trHtml}
           </table>
@@ -6305,7 +6944,7 @@ function doPost(e) {
         rows = state.letters
           .filter(l => (session.letterDirFilter === 'ALL' || l.direction === session.letterDirFilter) &&
                        (session.letterCatFilter === 'ALL' || l.category === session.letterCatFilter) &&
-                       matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo]))
+                       matchesSearchAndLc(l.lc, [l.lc, l.refNo, l.subject, l.fromText, l.toText, l.category, l.trackingNo, l.approvedBy]))
           .sort(compareLettersDesc)
           .map((l, idx) => ({
             'Sl. No.': idx + 1,
@@ -6317,6 +6956,7 @@ function doPost(e) {
             'From': l.fromText,
             'To': l.toText,
             'Subject': l.subject,
+            'Approved By (HO)': l.approvedBy || '',
             'Acknowledgement': (l.enclosures || []).map(e => (e.name || '').replace(/\.[^/.]+$/, '')).join(', ') || (l.driveUrl || '—')
           }));
       } else if (tab === 'Design & Drawings') {
@@ -6328,9 +6968,24 @@ function doPost(e) {
           .filter(c => matchesSearchAndLc(c.lc, [c.lc, c.quarter, c.remarks]))
           .map(c => ({ LC: c.lc, Quarter: c.quarter, TargetDate: c.targetDate, ActualDate: c.actualDate, Amount: c.amountClaimed }));
       } else if (tab === 'Bill Copies') {
-        rows = state.bills
-          .filter(b => matchesSearchAndLc(b.lc, [b.lc, b.billNo, b.billType, b.remarks]))
-          .map(b => ({ LC: b.lc, BillNo: b.billNo, Type: b.billType, Date: b.billDate, Gross: b.grossAmount, NetPayable: b.netPayable, Received: b.amountReceived }));
+        rows = computeBillRegisterRows(state.bills.filter(b => matchesSearchAndLc(b.lc, [b.lc, b.billNo, b.billType, b.remarks])))
+          .map(row => ({
+            'Sl. No': row.slNo,
+            'LC': row.bill.lc,
+            'Bill No': row.bill.billNo,
+            'Date': formatDateIn(row.bill.billDate),
+            'Amount': row.amount,
+            'Security Deposit': row.sd,
+            'Income Tax': row.it,
+            'IGST': row.igst,
+            'SGST': row.sgst,
+            'Labour Cess': row.labourCess,
+            'Advances': row.advances,
+            'Any other Recoveries': row.otherRec,
+            'Total Recovery': row.totalRecovery,
+            'Amount Received': row.amountReceived,
+            'Date of Receipt': row.bill.receivedDate ? formatDateIn(row.bill.receivedDate) : ''
+          }));
       } else if (tab === 'Land Acquisition') {
         const la = getLaData();
         if (session.laDetailLc) {
@@ -6644,17 +7299,7 @@ function doPost(e) {
       const visLcSet = new Set(visProjects.map(p => p.lc));
       const claimsAlerts = state.claims.filter(c => visLcSet.has(c.lc) && !c.actualDate).filter(c => daysBetween(TODAY_ISO, c.targetDate) <= 15);
       const pendingDraftLetters = state.letters.filter(l => visLcSet.has(l.lc) && l.direction === 'DRAFT');
-      const bgAlerts = [];
-      visProjects.forEach(p => {
-        [
-          { type: 'PBG (Performance BG)', ref: p.perfBgNo, bank: p.perfBgBank || '', expiry: p.perfBgExpiry, claimExpiry: p.perfBgClaimExpiry || '', status: p.perfBgStatus || 'Active' },
-          { type: 'EMD (EMD / Mob BG)', ref: p.emdBgNo, bank: p.emdBgBank || '', expiry: p.emdBgExpiry, claimExpiry: p.emdBgClaimExpiry || '', status: p.emdBgStatus || 'Active' }
-        ].forEach(c => {
-          if (!c.expiry || c.status === 'Released') return;
-          const rem = daysBetween(TODAY_ISO, c.expiry);
-          if (rem <= 30) bgAlerts.push({ lc: p.lc, ...c, rem });
-        });
-      });
+      const bgAlerts = getExpiryAlerts(30);
 
       const lines = [
         `*${state.settings.orgName} — Monthly PMIS Alerts Summary (${formatDateIn(TODAY_ISO)})*`,
@@ -6671,7 +7316,7 @@ function doPost(e) {
       if (!pendingDraftLetters.length) lines.push('  - None');
       pendingDraftLetters.forEach(l => lines.push(`  - [Draft Letter] ${l.lc}: ${l.subject} (By ${l.submittedBy})`));
 
-      lines.push('', `*3. PBG & EMD Expiring <=30 Days / Expired (${bgAlerts.length}):*`);
+      lines.push('', `*3. PBG Expiring <=30 Days / Expired (${bgAlerts.length}):*`);
       if (!bgAlerts.length) lines.push('  - None');
       else bgAlerts.forEach(a => lines.push(`  - ${a.lc} ${a.type} (${a.ref}${a.bank ? ' | Bank: ' + a.bank : ''}): ${a.rem < 0 ? 'EXPIRED ' + Math.abs(a.rem) + 'd ago' : 'Expires in ' + a.rem + 'd'} (${formatDateIn(a.expiry)}${a.claimExpiry ? ', Claim Exp: ' + formatDateIn(a.claimExpiry) : ''})`));
 
@@ -6726,8 +7371,12 @@ function doPost(e) {
 
     // Boot
     window.addEventListener('DOMContentLoaded', () => {
-      initLoginScreen();
-      if (state.settings.appsScriptUrl) pullFromCloud(true);
+      if (restoreSessionUi()) {
+        enterApp();
+      } else {
+        initLoginScreen();
+        if (state.settings.appsScriptUrl) pullFromCloud(true);
+      }
     });
   </script>
 </body>
