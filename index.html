@@ -1090,50 +1090,10 @@ body.full-reader{overflow:hidden}
       </div>
     </div>
     <div class="sign-panel"><button type="button" class="tiny" id="login-theme" aria-label="Dark mode" title="Dark mode" onclick="changeTheme()"><i data-lucide="moon"></i></button>
-      <div class="sign-inner" id="sign-content">
+      <div class="sign-inner cloud-choice" id="sign-content">
         <h2>Welcome back</h2>
-        <p id="login-intro">Sign in to your project workspace.</p>
-        <div class="roles" role="group" aria-label="Select role">
-          <button type="button" id="login-mode-site-btn" onclick="switchLoginMode('site')" aria-pressed="true" aria-controls="site-login-form"><i data-lucide="hard-hat"></i>Site Engineer</button>
-          <button type="button" id="login-mode-ho-btn" onclick="switchLoginMode('ho')" aria-pressed="false" aria-controls="ho-login-form"><i data-lucide="building-2"></i>Head Office</button>
-        </div>
-        <form id="site-login-form" onsubmit="handleSiteLogin(event)">
-          <label for="login-engineer-select">Site engineer</label>
-          <div class="field">
-            <i data-lucide="user-round"></i>
-            <select id="login-engineer-select" required onchange="updateScope()"></select>
-            <i data-lucide="chevron-down"></i>
-          </div>
-          <label for="login-site-password">Password</label>
-          <div class="field">
-            <i data-lucide="lock-keyhole"></i>
-            <input id="login-site-password" type="password" required autocomplete="current-password" placeholder="Enter your password">
-            <button type="button" aria-label="Show password" onclick="toggleSecret(this)"><i data-lucide="eye"></i></button>
-          </div>
-          <button type="submit">Sign in <i data-lucide="arrow-right"></i></button>
-          <div class="access"><i data-lucide="shield-check"></i><span id="site-login-scope-hint"></span></div>
-        </form>
-        <form id="ho-login-form" onsubmit="handleHoLogin(event)" class="hidden">
-          <label for="login-ho-pin">Head Office PIN</label>
-          <div class="field">
-            <i data-lucide="key-round"></i>
-            <input id="login-ho-pin" type="password" maxlength="12" required autocomplete="current-password" placeholder="Enter your PIN">
-            <button type="button" aria-label="Show PIN" onclick="toggleSecret(this)"><i data-lucide="eye"></i></button>
-          </div>
-          <button type="submit">Sign in <i data-lucide="arrow-right"></i></button>
-          <div class="access"><i data-lucide="shield-check"></i>Full portfolio and settings access</div>
-        </form>
-        <form id="cloud-login" hidden onsubmit="cloudLogin(event)">
-          <details id="endpoint-box">
-            <summary>Google Apps Script connection</summary>
-            <label for="cloud-endpoint">Verified web app URL</label>
-            <div class="field"><i data-lucide="link"></i><input id="cloud-endpoint" oninput="byId('cloud-endpoint-result').textContent=''" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
-            <small>Use only the deployment address provided by your Head Office.</small>
-            <div class="check-row"><button type="button" class="test-url" onclick="testDeployment('cloud-endpoint',this)">Test connection</button><span role="status" id="cloud-endpoint-result"></span></div>
-            <div id="first-import" hidden><label for="first-json">First upload from a backup (optional)</label>
-            <input id="first-json" type="file" accept="application/json,.json" style="display:block;width:100%;font-size:12px">
-            <small>HO only. Used once for an empty sheet, after confirmation. Leave blank to use records saved in this browser.</small></div>
-          </details>
+        <p id="login-intro">Sign in with your registered work email to receive a one-time code.</p>
+        <form id="cloud-login" onsubmit="cloudLogin(event)">
           <label for="cloud-email">Work email</label>
           <div class="field"><i data-lucide="mail"></i><input id="cloud-email" type="email" autocomplete="email" placeholder="Your registered email" required></div>
           <div id="otp-entry" hidden>
@@ -1144,8 +1104,6 @@ body.full-reader{overflow:hidden}
           <div id="cloud-note" role="status"></div>
           <button id="cloud-resend" hidden type="button" onclick="selectLogin(true)">Change email or request another code</button>
         </form>
-        <button type="button" id="login-switch" onclick="selectLogin(byId('cloud-login').hidden)">Sign in with email for cloud access</button>
-        <button type="button" id="login-setup" hidden onclick="howToConnect()">Set up cloud sync</button>
         <div id="login-error" role="alert" class="hidden"></div>
       </div>
     </div>
@@ -1329,7 +1287,8 @@ body.full-reader{overflow:hidden}
     // =========================================================================
     // 1. CONSTANTS, REFERENCE DATE & UTILITIES
     // =========================================================================
-    const TEAM_ONLY=false;
+    const TEAM_ONLY=true;
+    const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbyr1bWIC0JHFQbPaje5EePetPXxxvjNVRqmZp515fnS9iW314EBp3d6H2pM7uxWtnagIQ/exec';
     const STORAGE_KEY = 'krishi_rob_pmis_v4';
     const TODAY_ISO = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const MILESTONE_STAGES = [
@@ -2028,9 +1987,7 @@ body.full-reader{overflow:hidden}
     const PROTOCOL='krishi-rob-3';
     const cloud={token:'',url:'',expires:0,actor:null,dirty:false,version:0,job:null,paused:false,error:'',timer:null,history:[],busy:false,queuedDrafts:new Map()};
     function endpoint(value){
-      const url=String(value||'').trim();
-      if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url))throw Error('Enter the Apps Script web app URL ending in /exec.');
-      return url;
+      return DEFAULT_ENDPOINT;
     }
     function validPortfolio(s){
       return s&&Array.isArray(s.projects)&&s.projects.length>0&&s.settings&&Array.isArray(s.settings.engineers)&&Array.isArray(s.settings.recipients)&&Array.isArray(s.settings.categories)&&s.settings.lcNumbering&&s.landAcquisition?.matrix&&Array.isArray(s.landAcquisition.activities)&&['letters','claims','drawings','bills'].every(k=>Array.isArray(s[k]));
@@ -2058,19 +2015,18 @@ body.full-reader{overflow:hidden}
       if(!Number.isSafeInteger(data.revision)||data.revision<0||!validPortfolio(data.snapshot))throw Error('Invalid or empty cloud response. Current records retained.');
     }
     function selectLogin(useCloud){
-      const on=TEAM_ONLY||useCloud;
-      byId('login-setup').hidden=TEAM_ONLY;
-      byId('first-import').hidden=TEAM_ONLY;
-      byId('cloud-endpoint-result').textContent='';
-      byId('cloud-endpoint').readOnly=false;
+      const on=true;
+      const setup=byId('login-setup'),fi=byId('first-import'),res=byId('cloud-endpoint-result'),ep=byId('cloud-endpoint'),sw=byId('login-switch'),box=byId('endpoint-box');
+      if(setup)setup.hidden=true;
+      if(fi)fi.hidden=true;
+      if(res)res.textContent='';
+      if(ep){ep.readOnly=true;ep.value=DEFAULT_ENDPOINT}
+      if(box)box.open=false;
+      if(sw)sw.hidden=true;
       byId('sign-content').classList.toggle('cloud-choice',on);
-      byId('cloud-login').hidden=!on;
+      byId('cloud-login').hidden=false;
       byId('login-error').classList.add('hidden');
-      byId('login-switch').hidden=TEAM_ONLY;
-      byId('login-switch').textContent=on?'Use local workspace':'Sign in with email for cloud access';
-      byId('login-intro').textContent=on?'Use your registered project email.':'Sign in to this device’s local workspace.';
-      byId('cloud-endpoint').value=preference('endpoint')||'';
-      byId('endpoint-box').open=!byId('cloud-endpoint').value;
+      byId('login-intro').textContent='Sign in with your registered work email to receive a one-time code.';
       byId('otp-entry').hidden=true;byId('cloud-code').required=false;
       byId('cloud-email').readOnly=false;byId('cloud-code').value='';
       byId('cloud-go').textContent='Email sign-in code';
@@ -2085,12 +2041,11 @@ body.full-reader{overflow:hidden}
       ev.preventDefault();const btn=byId('cloud-go');
       byId('login-error').classList.add('hidden');btn.disabled=true;
       try{
-        if(!byId('cloud-endpoint').value.trim())byId('endpoint-box').open=true;
-        const url=endpoint(byId('cloud-endpoint').value),email=byId('cloud-email').value.trim();
+        const url=DEFAULT_ENDPOINT,email=byId('cloud-email').value.trim();
         if(byId('otp-entry').hidden){
           btn.textContent='Requesting code…';
           await rpc('requestCode',{email},'',url);
-          byId('cloud-endpoint').readOnly=true;preference('endpoint',url);
+          preference('endpoint',url);
           byId('otp-entry').hidden=false;byId('cloud-code').required=true;byId('cloud-email').readOnly=true;
           byId('cloud-code').focus();byId('cloud-resend').hidden=false;
           byId('cloud-note').textContent='Registered accounts receive a code valid for 10 minutes. Allow one minute before requesting another.';
@@ -2104,7 +2059,7 @@ body.full-reader{overflow:hidden}
         if(!data.actor||verified.role!==data.actor.role)throw Error('Missing account or role.');
         if(data.snapshot===null&&data.revision===0&&verified.role==='HO'){
           if(TEAM_ONLY)throw Error('The sheet is empty. Initialize it from the private HO file first.');
-          const file=byId('first-json').files[0];
+          const file=byId('first-json')?.files?.[0];
           const raw=file?await file.text():localStorage.getItem(STORAGE_KEY);
           if(!raw)throw Error('No saved portfolio here. Choose a verified portfolio JSON under Google Apps Script connection, or use the browser that has your original records.');
           let src;
@@ -2120,7 +2075,7 @@ body.full-reader{overflow:hidden}
         state=data.snapshot;cloud.actor=data.actor;cloud.loginEmail=email.toLowerCase();
         cloud.accounts=data.actor.role==='HO'?data.siteAccounts:null;
         Object.assign(session,{loggedIn:true,role:data.actor.role,engineerId:data.actor.id,userName:data.actor.name,assignedLc:data.actor.assignedLc,globalLc:data.actor.assignedLc,serverRevision:data.revision,activeTab:data.actor.role==='HO'?'Overview':'Letters',hoSettingsUnlocked:data.actor.role==='HO',syncConflict:false,quickDraftLc:'',searchQuery:''});
-        byId('first-json').value='';byId('cloud-code').value='';preference('useCloud','yes');
+        const fj=byId('first-json');if(fj)fj.value='';byId('cloud-code').value='';preference('useCloud','yes');
         armExpiry();enterApp();
       }catch(e){
         if(cloud.token){rpc('logout').catch(()=>{});cloud.token='';cloud.actor=null;selectLogin(true)}
@@ -2299,9 +2254,9 @@ body.full-reader{overflow:hidden}
       const input=byId(field);
       if(session.hoSettingsDirty){showToast('Save your HO settings before switching.','warning');return}
       try{
-        const url=endpoint(input.value);
+        const url=DEFAULT_ENDPOINT;
         preference('endpoint',url);logoutToLogin();selectLogin(true);
-        byId('cloud-endpoint').value=url;byId('endpoint-box').open=false;
+        const ep=byId('cloud-endpoint'),box=byId('endpoint-box');if(ep)ep.value=url;if(box)box.open=false;
         byId('cloud-email').focus();
       }catch(e){
         const msg=byId(field+'-result');
@@ -2503,14 +2458,7 @@ body.full-reader{overflow:hidden}
     // 5. AUTHENTICATION, RBAC & LC LOCKING
     // =========================================================================
     function initLoginScreen() {
-      const sel = document.getElementById('login-engineer-select');
-      const previousId = sel.value;
-      sel.innerHTML = state.settings.engineers.map(e =>
-        `<option value="${esc(e.id)}">${esc(e.name)}</option>`
-      ).join('');
-      if (previousId && [...sel.options].some(opt=>opt.value===previousId)) sel.value=previousId;
-      updateScope();
-      switchLoginMode(document.getElementById('site-login-form').classList.contains('hidden')?'ho':'site');
+      selectLogin(true);
       lucide.createIcons();
     }
 
@@ -2544,7 +2492,7 @@ body.full-reader{overflow:hidden}
     }
 
     function handleSiteLogin(e) {
-      if(TEAM_ONLY||cloud.token){e.preventDefault();return}preference("useCloud","no");
+      e.preventDefault();return;
       e.preventDefault();
       const engId = document.getElementById('login-engineer-select').value;
       const pwd = document.getElementById('login-site-password').value;
@@ -2569,7 +2517,7 @@ body.full-reader{overflow:hidden}
     }
 
     function handleHoLogin(e) {
-      if(TEAM_ONLY||cloud.token){e.preventDefault();return}preference("useCloud","no");
+      e.preventDefault();return;
       e.preventDefault();
       const pin = document.getElementById('login-ho-pin').value;
       const errEl = document.getElementById('login-error');
