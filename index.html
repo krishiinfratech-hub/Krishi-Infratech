@@ -1083,6 +1083,17 @@ body.full-reader{overflow:hidden}
 .ops .fig{font-size:23px;line-height:1.3;font-weight:750}
 .ops .soft{background:var(--soft);padding:12px;border-radius:10px}
 .ops .push{margin-left:auto}
+#tracker [hidden]{display:none!important}
+#tracker .track-check{display:inline-flex;min-height:32px;gap:8px;align-items:center;cursor:pointer;font-weight:650}
+#tracker input[type="checkbox"]{height:18px;width:18px;accent-color:#075c65;flex-shrink:0;cursor:pointer}
+#tracker .line:has(input[data-mark]:checked){background:#effaf7;box-shadow:inset 3px 0 #0e8175}
+#tracker .line{padding:10px;border-radius:6px}
+#tracker #track-tools button:disabled{cursor:default}
+#tracker #track-feedback:not(:empty){padding:9px 12px;margin-top:10px;background:#eaf4fa;border-radius:8px;font-weight:600}
+#tracker #track-review .bar{margin-top:12px}
+#tracker #track-body{max-height:43vh}
+#tracker #track-search{flex:1;min-width:min(100%,165px)}
+@media(max-width:500px){#tracker #track-tools button{width:100%}#tracker .bar{gap:6px}#tracker #track-body{max-height:37vh}}
 #reader-desk{max-width:1080px;margin:auto;padding:clamp(12px,4vw,44px)}
 
 </style>
@@ -5643,22 +5654,47 @@ function trackerButton(){
   const items=replyItems(),late=items.filter(r=>r.status==='Overdue').length;
   return `<button class="drive-find" type="button" onclick="showTracker()">Reply tracker · ${late} overdue</button>${isHO()?'<button class="drive-find" onclick="letterChanges()">Revision history</button>':''}`;
 }
+function mayBulkTrack(){
+  return !!(isHO()&&cloud.token&&cloud.actor?.role==='HO');
+}
+function trackerRows(filter,search){
+  const q=search.trim().toLowerCase();
+  return replyItems().filter(({status,l})=>(filter==='All'||(filter==='Open'?!['Replied','Exempt'].includes(status):status===filter))
+    && [...getLetterAllLcs(l),l.refNo,l.subject,l.fromText].join(' ').toLowerCase().includes(q));
+}
+function trackerEligible(row,reopen){
+  return row.l.direction==='IN'&&!row.l.sharedReadOnly&&!row.sent&&
+    (reopen?row.status==='Exempt':['Overdue','Pending','Review'].includes(row.status));
+}
 function showTracker(){
-  openModal('Inward correspondence',`<div class="ops">
-    <div class="bar"><select aria-label="Reply status" onchange="drawTracker()" id="track-filter"><option>Open</option><option>Overdue</option><option>Pending</option><option>Replied</option><option>Exempt</option><option>All</option></select>
-    <input type="search" placeholder="LC, reference or subject" aria-label="Find inward letter" id="track-search" oninput="drawTracker()"></div>
-    <p>Due 7 calendar days after the letter date unless changed. A linked draft stays open until dispatch. Check contract deadlines separately.</p>
-    <div id="track-body" class="scroll"></div></div>`);
+  openModal('Inward correspondence',`<div class="ops" id="tracker">
+    <div id="track-picker">
+      <div class="bar"><select aria-label="Reply status" onchange="drawTracker()" id="track-filter"><option>Open</option><option>Overdue</option><option>Pending</option><option>Replied</option><option>Exempt</option><option>All</option></select>
+      <input type="search" placeholder="LC, reference or subject" aria-label="Find inward letter" id="track-search" oninput="drawTracker()">
+      <span class="pill">${esc(session.globalLc==='ALL'?'All visible projects':session.globalLc)}</span></div>
+      <p>Follow up seven days after the letter date unless a specific due date is set. A linked draft stays open until dispatch.</p>
+      ${mayBulkTrack()?'<div id="track-tools"></div>':''}
+      <div id="track-body" class="scroll"></div>
+    </div>
+    <div id="track-review" hidden></div>
+    <div role="status" aria-live="polite" id="track-feedback"></div>
+  </div>`);
   drawTracker();
 }
 function drawTracker(){
-  const filter=byId('track-filter').value,q=byId('track-search').value.toLowerCase();
-  const rows=replyItems().filter(({status,l})=>(filter==='All'||(filter==='Open'?!['Replied','Exempt'].includes(status):status===filter))&&[l.lc,l.refNo,l.subject,l.fromText].join(' ').toLowerCase().includes(q));
+  const filter=byId('track-filter').value,search=byId('track-search').value;
+  const rows=trackerRows(filter,search),reopen=filter==='Exempt',ho=mayBulkTrack();
   const body=byId('track-body');
-  body.innerHTML=rows.map(({l,replies,due,status},i)=>`<div class="line"><div class="bar"><span class="pill ${status}">${status}</span><b>${esc(l.lc)} · ${esc(l.refNo||'No reference')}</b><span class="push">${status==='Exempt'?'':'Due '+esc(displayStamp(due)||'unknown')}</span></div>
+  const note=byId('track-feedback');if(note)note.textContent='';
+  body.scrollTop=0;
+  body.innerHTML=rows.map((row,i)=>{
+    const {l,replies,due,status}=row;
+    const selection=ho&&trackerEligible(row,reopen)?`<label class="track-check"><input type="checkbox" data-mark="${i}" aria-label="Select ${esc([l.lc,l.refNo,l.subject].filter(Boolean).join(' · '))}"></label>`:'';
+    return `<div class="line"><div class="bar">${selection}<span class="pill ${status}">${status}</span><b>${esc(l.lc)} · ${esc(l.refNo||'No reference')}</b><span class="push">${status==='Exempt'?'':'Due '+esc(displayStamp(due)||'unknown')}</span></div>
     <div>${esc(l.subject)}</div><p>${esc(l.fromText)} · ${esc(displayStamp(l.date))}</p>
     ${replies.map(x=>'<small>↳ '+esc(x.refNo||x.subject)+' · '+esc(x.dispatchDate||x.hoStatus||x.direction)+'</small>').join('')}
-    <div class="bar"><button data-thread="${i}">View thread</button>${l.sharedReadOnly?'':`<button data-edit="${i}">Manage reply</button><button data-create="${i}">Draft reply</button>`}</div></div>`).join('')||'<p>No inward letters match this filter.</p>';
+    <div class="bar"><button data-thread="${i}">View thread</button>${l.sharedReadOnly?'':`<button data-edit="${i}">Manage reply</button><button data-create="${i}">Draft reply</button>`}</div></div>`;
+  }).join('')||'<p>No inward letters match this filter.</p>';
   body.querySelectorAll('[data-thread]').forEach(b=>b.onclick=()=>openLetterThreadModal(rows[b.dataset.thread].l.id));
   body.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>manageReply(rows[b.dataset.edit].l));
   body.querySelectorAll('[data-create]').forEach(b=>b.onclick=()=>{
@@ -5668,6 +5704,94 @@ function drawTracker(){
     byId('cmp-reply-to').value=l.id;byId('cmp-subject').value='Re: '+(l.subject||'');
     byId('cmp-ref-line').value=[l.refNo,l.date].filter(Boolean).join(' dated ');queueDraft();
   });
+  if(ho)bindTrackerSelection(rows,filter,search,reopen);
+}
+function bindTrackerSelection(rows,filter,search,reopen){
+  const tools=byId('track-tools'),checks=[...byId('track-body').querySelectorAll('[data-mark]')];
+  if(!checks.length){tools.replaceChildren();return}
+  tools.innerHTML=`<div class="bar soft">
+    <label class="track-check"><input type="checkbox" id="track-all"> Select all (${checks.length})</label>
+    <span id="track-count" aria-live="polite"></span>
+    <button class="main push" type="button" id="track-action" disabled>${reopen?'Resume tracking':'No reply required'}</button></div>
+    <small>Only matching ${reopen?'exempt':'open'} letters can be selected. Changing the search or filter clears selections.</small>`;
+  const all=byId('track-all'),action=byId('track-action'),count=byId('track-count');
+  const selected=()=>checks.filter(c=>c.checked).map(c=>rows[Number(c.dataset.mark)]);
+  function refresh(){
+    const n=selected().length;
+    count.textContent=n+' selected';
+    action.disabled=!n;all.checked=n===checks.length;all.indeterminate=n>0&&!all.checked;
+  }
+  all.onchange=()=>{checks.forEach(c=>{c.checked=all.checked});refresh()};
+  checks.forEach(c=>{c.onchange=refresh});
+  action.onclick=()=>reviewTracker(selected(),filter,search,reopen);
+  refresh();
+}
+function reviewTracker(selected,filter,search,reopen){
+  if(!mayBulkTrack()||!selected.length||selected.some(r=>!trackerEligible(r,reopen)))return;
+  const box=byId('track-review'),picker=byId('track-picker'),note=byId('track-feedback');
+  const title=reopen?'Resume tracking':'No reply required';
+  const amount=selected.length+' letter'+(selected.length===1?'':'s');
+  const links=selected.filter(x=>x.replies.length).length;
+  const shared=selected.some(x=>getLetterAllLcs(x.l).length>1);
+  box.innerHTML=`<h3>${title} · ${amount}</h3>
+    <p>${reopen?'These letters will return to the open list with their existing due dates.':'These letters will move to Exempt and their reply reminders will stop. You can resume tracking from Exempt.'}</p>
+    ${shared?'<p class="soft">A shared letter has one reply status across all its listed LCs.</p>':''}
+    ${links?'<p class="soft">Letters with linked drafts or unsent replies · '+links+'. This will leave those records unchanged.</p>':''}
+    <div class="scroll" tabindex="0" aria-label="Letters in this update">${selected.map(({l,replies})=>`<div class="line"><b>${esc(getLetterAllLcs(l).join(', '))} · ${esc(l.refNo||'No reference')}</b> · ${esc(displayStamp(l.date))}<div>${esc(l.subject)}</div>${replies.length?'<small>Linked reply in progress</small>':''}</div>`).join('')}</div>
+    <div class="bar"><button id="track-back" type="button">Back to selection</button>
+    <button id="track-confirm" type="button" class="main push">Confirm · ${amount}</button></div>`;
+  picker.hidden=true;box.hidden=false;note.textContent='';
+  byId('track-back').onclick=()=>{
+    box.hidden=true;picker.hidden=false;box.replaceChildren();note.textContent='';byId('track-action').focus();
+  };
+  byId('track-confirm').onclick=()=>commitTracker(selected,filter,search,reopen);
+  byId('track-back').focus();
+}
+let trackerSaving=false;
+async function commitTracker(selected,filter,search,reopen){
+  if(trackerSaving||!mayBulkTrack()||!selected.length)return;
+  const note=byId('track-feedback'),review=byId('track-review'),dialog=byId('modal-root');
+  if(!note||!review||review.hidden)return;
+  trackerSaving=true;
+  dialog.inert=true;
+  note.textContent='Saving '+selected.length+' selected…';
+  let started=false,confirmed=false;
+  try{
+    await synced();
+    if(!mayBulkTrack()||cloud.busy||cloud.dirty||cloud.paused||session.hoSettingsDirty)throw Error('Save any pending changes and try again.');
+    const ids=new Set(selected.map(({l})=>l.id));
+    const current=trackerRows(filter,search).filter(r=>ids.has(r.l.id));
+    if(!review.isConnected||byId('track-filter').value!==filter||byId('track-search').value!==search||reopen!==(filter==='Exempt')||
+      ids.size!==selected.length||current.length!==ids.size||current.some((r,i)=>r.l!==selected[i].l||!trackerEligible(r,reopen)))
+      throw Error('The selection changed. Return to the tracker and review the letters again.');
+    const rev=session.serverRevision;
+    if(!Number.isSafeInteger(rev)||!validPortfolio(state))throw Error('Refresh PMIS before updating these letters.');
+    const action=reopen?'Resumed reply tracking':'Marked no reply required';
+    const amount=ids.size+' letter'+(ids.size===1?'':'s');
+    const letters=state.letters.map(l=>ids.has(l.id)?{...l,noReply:!reopen}:l);
+    const entry={id:uid('aud'),timestamp:localStamp(Date.now()),user:session.userName,role:session.role,action,
+      module:'Letters',target:amount,details:current.map(({l})=>l.lc+' · '+(l.refNo||l.id)).join(', ').slice(0,1500)};
+    const auditLog=[entry,...(state.auditLog||[])].slice(0,500);
+    const snapshot=forCloud({...state,letters,auditLog});
+    cloud.busy=true;started=true;updateSyncBadge('syncing');
+    const ack=await rpc('push',{expectedRevision:rev,snapshot});
+    if(ack.revision!==rev+1||!(ack.chunks>0))throw Error('Could not confirm the saved revision.');
+    state.letters=letters;state.auditLog=auditLog;
+    session.serverRevision=ack.revision;cloud.version++;cloud.history=[];confirmed=true;
+    syncLabel();renderApp();
+    review.hidden=true;review.replaceChildren();byId('track-picker').hidden=false;
+    drawTracker();
+    note.textContent=amount+(reopen?' returned to tracking.':' marked No reply required. View under Exempt.');
+    byId('track-filter').focus();
+  }catch(e){
+    if(confirmed){note.textContent='Saved. Refresh PMIS to see the updated list.';return}
+    if(started)cloudProblem(e);
+    note.textContent=started?(e.conflict?'Another user saved a change. Close this window and reload cloud data before selecting again.':'Save unconfirmed. Close this window and refresh cloud data before retrying.'):e.message;
+    if(started)byId('track-confirm').disabled=true;
+  }finally{
+    if(started)cloud.busy=false;
+    dialog.inert=false;trackerSaving=false;
+  }
 }
 function manageReply(l){
   const candidates=state.letters.filter(x=>relatedLetter_(x,l)&&!x.sharedReadOnly&&(!x.replyToId||x.replyToId===l.id)&&(x.direction==='DRAFT'||isHO()&&x.direction==='OUT'));
@@ -6038,6 +6162,7 @@ function pendingButtons(kind){
     }
 
     function closeModal() {
+      if(trackerSaving)return;
       leaveDraft();
       if(byId('scan-status')||byId('vault')||byId('changes-view'))byId('modal-body').replaceChildren();
       const root = document.getElementById('modal-root');
