@@ -1097,6 +1097,116 @@ body.full-reader{overflow:hidden}
 #reader-desk{max-width:1080px;margin:auto;padding:clamp(12px,4vw,44px)}
 
 </style>
+<style>
+
+/* Project land registers */
+.land-ui{--la-teal:#08765e;--la-sky:#165fbe;--la-red:#b12741;--la-gold:#905900;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-size:13px;line-height:1.5;color:var(--ink);min-width:0;font-variant-numeric:tabular-nums;container:la / inline-size}
+.dark-ui .land-ui{--la-teal:#67d9b1;--la-sky:#98c5ff;--la-red:#ff9ba9;--la-gold:#ffc276}
+.land-ui .la-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.land-ui .la-flex{flex:1 1 185px;min-width:0}
+.land-ui :is(h2,h3,h4){font-size:16px;color:var(--ink);font-weight:700;line-height:1.4;margin:0;letter-spacing:-.02em}
+.land-ui h2{font-size:21px}
+.land-ui :is(small,.la-foot){color:var(--dim);display:block;font-size:12px;line-height:1.45;margin-top:3px;font-weight:400}
+.land-ui b{font-weight:630;color:var(--ink)}
+.land-ui :is(.la-kicker,.la-form label){color:var(--dim);font-weight:600;font-size:12px;display:block;margin-bottom:5px}
+.land-ui svg{width:16px;height:16px;flex:none}
+:is(#main-content,#modal-body) .land-ui .la-btn,.land-ui .la-tabs button,.land-ui select{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.3;padding:8px 12px;min-height:36px;max-width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+:is(#main-content,#modal-body) .land-ui .la-btn:hover,.land-ui .la-tabs button:hover{background:var(--hover);color:var(--accent)}
+:is(#main-content,#modal-body) .land-ui .la-btn.primary{background:#145bc2;color:#fff;border-color:#145bc2}
+:is(#main-content,#modal-body) .land-ui .la-btn.primary:hover{background:#10479b}
+:is(#main-content,#modal-body) .land-ui .la-btn:is(.link,.quiet){background:none;border:0;padding-inline:3px;color:var(--accent);min-height:30px}
+:is(#main-content,#modal-body) .land-ui .la-btn.quiet{color:var(--dim);margin-left:5px}
+:is(#main-content,#modal-body) .land-ui .la-btn:is(.link,.quiet):hover{text-decoration:underline}
+#modal-body .land-ui .la-btn.danger{color:var(--la-red)}
+.land-ui :is(button,input,textarea,select,summary,div[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.land-ui :is(.la-cards,.la-stats){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.land-ui .la-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.land-ui :is(.la-panel,.la-counter,.la-stats>div){background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 2px 4px #13285605;min-width:0}
+.land-ui :is(.la-counter,.la-stats>div){text-align:left;padding:15px 17px;color:var(--dim);overflow-wrap:anywhere}
+.land-ui .la-counter{cursor:pointer}
+.land-ui .la-counter span,.land-ui .la-stats span{display:flex;align-items:center;gap:7px;font-weight:550;font-size:12px;line-height:1.25}
+.land-ui .la-counter b,.land-ui .la-stats b{display:block;font-size:26px;line-height:1.2;letter-spacing:-.035em;margin-top:9px}
+.land-ui .la-stats b{font-size:20px}
+.land-ui .la-counter svg{color:var(--accent)}
+.land-ui .la-counter:nth-child(2) svg{color:var(--la-teal)}
+.land-ui .la-counter:nth-child(4) svg{color:var(--la-gold)}
+.land-ui .la-counter:nth-child(5) :is(svg,b){color:var(--la-red)}
+#main-content .land-ui .la-counter:is(:hover,[aria-pressed=true]){background:var(--hover);border-color:var(--accent);color:var(--ink)}
+.land-ui .la-panel>.la-bar:first-child,.land-ui .la-foot{padding:15px 18px}
+.land-ui .la-foot{margin:0;padding-block:12px}
+.land-ui .la-panel{overflow:hidden}
+.land-ui .la-project{display:grid;grid-template-columns:minmax(200px,1fr) minmax(200px,1fr) auto;gap:16px;align-items:center;padding:19px;overflow-wrap:anywhere}
+.land-ui .la-project>div+div{padding-left:18px;border-left:1px solid var(--rule)}
+.land-ui .la-project .la-meter{max-width:250px;margin-top:10px}
+.land-ui .la-meter{min-width:94px}
+.land-ui .la-meter span{font-size:11px;color:var(--dim);white-space:nowrap}
+.land-ui .la-meter div{background:var(--wash);height:6px;border-radius:12px;overflow:hidden;margin-top:4px}
+.land-ui .la-meter i{display:block;height:100%;background:var(--la-teal);border-radius:12px}
+.land-ui .la-notice,.land-ui .la-note{padding:12px 15px;border-radius:10px;font-size:13px;background:var(--wash);overflow-wrap:anywhere;white-space:pre-wrap}
+.land-ui .la-notice{color:var(--la-gold);background:color-mix(in srgb,var(--la-gold) 9%,var(--panel));border-left:3px solid currentColor}
+.land-ui .la-tabs{display:flex;gap:6px;padding:4px;background:var(--wash);border-radius:12px;flex-wrap:wrap}
+.land-ui .la-tabs button{flex:1;border-color:transparent;color:var(--dim);background:transparent}
+#main-content .land-ui .la-tabs button[aria-pressed=true]{background:var(--panel);color:var(--accent);border-color:var(--rule);box-shadow:0 1px 3px #172a470e}
+.land-ui .la-tag{display:inline-flex;font-size:11px;font-weight:600;line-height:1.5;border-radius:6px;padding:3px 8px;color:var(--dim);background:var(--wash);background:color-mix(in srgb,currentColor 9%,var(--panel));margin:2px 0}
+.land-ui .la-good{color:var(--la-teal)}
+.land-ui .la-info{color:var(--la-sky)}
+.land-ui .la-bad{color:var(--la-red)}
+.land-ui .la-warn{color:var(--la-gold)}
+.land-ui .la-wrap{max-width:100%;overflow:auto;border-block:1px solid var(--rule)}
+#main-content .land-ui .la-wrap table{width:100%;margin:0;min-width:0;border-collapse:separate;border-spacing:0;font-size:12.5px}
+#main-content .land-ui .la-wrap :is(th,td){vertical-align:middle;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:13px 14px;color:var(--ink);font-size:12.5px;border:0;background:var(--panel)}
+#main-content .land-ui .la-wrap th{color:var(--dim);background:var(--wash);text-transform:none;letter-spacing:0;font-size:12px;font-weight:600}
+#main-content .land-ui .la-wrap tr+tr td{border-top:1px solid var(--rule)}
+#main-content .land-ui .la-wrap tr:hover td{background:var(--hover)}
+#main-content .land-ui .la-wide :is(th,td){min-width:122px}
+#main-content .land-ui .la-wide :is(th,td):first-child{position:sticky;left:0;z-index:1;min-width:95px;border-right:1px solid var(--rule)}
+#main-content .land-ui .la-wide :is(th,td):last-child{min-width:235px}
+.land-ui .la-wrap summary{font-size:12px;color:var(--accent);margin-top:5px;cursor:pointer}
+.land-ui .la-wrap details small{max-width:340px;white-space:pre-line}
+.land-ui .la-empty{text-align:center;padding:40px 18px;color:var(--dim)}
+#modal-body .land-ui .la-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px;padding:2px;min-width:0;border:0;margin:0}
+.land-ui .la-form>div{min-width:0;overflow-wrap:anywhere}
+.land-ui .la-form :is(h4,.la-full){grid-column:1/-1}
+.land-ui .la-form h4{font-size:14px;margin-top:8px;padding:8px 0;border-bottom:1px solid var(--rule)}
+#modal-body .land-ui .la-form :is(input:not([type=date]),textarea,select){display:block;font-size:13px;min-height:39px;width:100%;padding:8px 10px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-weight:400}
+#modal-body .land-ui .la-form textarea{resize:vertical}
+#modal-body .land-ui .la-form :disabled{opacity:1;cursor:default}
+.land-ui .la-submit{background:var(--panel);border-top:1px solid var(--rule);padding:12px 2px 2px}
+.land-ui .la-error{font-size:13px;color:var(--la-red);overflow-wrap:anywhere}
+.land-ui .la-error:empty{display:none}
+@container la (max-width:920px){
+ .land-ui .la-counter{padding:13px 10px}
+ .land-ui .la-counter span{font-size:12px;gap:5px}
+ .land-ui .la-project{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .land-ui .la-project>div:last-child{grid-column:1/-1;padding-left:0;border:0}
+ #main-content .land-ui .la-wrap:not(.la-wide) :is(table,tbody,tr){display:block}
+ #main-content .land-ui .la-wrap:not(.la-wide) thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #main-content .land-ui .la-wrap:not(.la-wide) tr+tr{border-top:6px solid var(--wash)}
+ #main-content .land-ui .la-wrap:not(.la-wide) tr td{display:block;border:0;min-height:36px;padding:7px 14px 7px 39%;position:relative}
+ #main-content .land-ui .la-wrap:not(.la-wide) tr td:before{content:attr(data-caption);position:absolute;left:14px;top:8px;width:33%;color:var(--dim);font-size:12px;font-weight:550}
+ #main-content .land-ui .la-wrap:not(.la-wide) td:first-child{padding-block:12px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+ #main-content .land-ui .la-wrap:not(.la-wide) td:first-child:before{top:14px}
+ #main-content .land-ui .la-wrap:not(.la-wide) td:last-child{padding-bottom:13px}
+}
+@container la (max-width:685px){
+ .land-ui :is(.la-cards,.la-stats){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .land-ui .la-cards button:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+ .land-ui .la-cards button:first-child b{margin:0}
+ .land-ui .la-tabs button{flex-basis:calc(50% - 6px);white-space:normal}
+ .land-ui .la-project{grid-template-columns:1fr}
+ .land-ui .la-project>div+div{border:0;padding-left:0}
+ .land-ui .la-flex:not(:empty){flex-basis:100%}
+ .land-ui .la-panel>.la-bar:first-child,.land-ui .la-project{padding:14px}
+ .land-ui .la-stats>div{padding:12px}
+ #main-content .land-ui .la-btn{min-height:40px}
+}
+@container la (max-width:480px){
+ #modal-body .land-ui .la-form{grid-template-columns:minmax(0,1fr)}
+ .land-ui .la-bar{gap:6px}
+ .land-ui .la-tabs button{font-size:12px;padding-inline:6px}
+}
+
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
 
@@ -2841,6 +2951,9 @@ body.full-reader{overflow:hidden}
         document.getElementById('global-search').value='';
         document.getElementById('clear-search-btn').classList.add('hidden');
       }
+      if(tabId!==session.activeTab&&[tabId,session.activeTab].includes('Land Acquisition')){
+        session.laDetailLc='';Object.assign(landView,{tab:0,scope:0,matrix:false,filter:'All',parcelFilter:'All',docs:null});landClearSearch();
+      }
       session.activeTab = tabId;
       saveSessionUi();
       renderApp();
@@ -2848,6 +2961,9 @@ body.full-reader{overflow:hidden}
 
     function setGlobalLc(lc) {
       if (isLcLocked()) return;
+      if(session.activeTab==='Land Acquisition'){
+        session.laDetailLc='';landView.scope=0;landView.matrix=false;landClearSearch();
+      }
       session.globalLc = lc;
       if (lc && lc !== 'ALL') {
         session.quickDraftLc = lc;
@@ -3005,64 +3121,7 @@ body.full-reader{overflow:hidden}
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function getLaDeadlineAlerts() {
-      const la = getLaData();
-      const laMatrix = la.matrix || {};
-      const alerts = [];
-      getVisibleProjects().forEach(p => {
-        const m = (la.meta && la.meta[p.lc]) || {};
-        const row = laMatrix[p.lc] || {};
-        const is20ADone = isLaCompleted(row['20A(1)']) || Boolean(m.gazette20ADate);
-        const is20EDone = isLaCompleted(row['20E(1)']) || Boolean(m.gazette20EDate);
-        const is20FDone = isLaCompleted(row['20F(4&5)']);
 
-        if (is20ADone && !is20EDone) {
-          if (m.gazette20ADate) {
-            const due = addOneYearIso(m.gazette20ADate);
-            const rem = daysBetween(TODAY_ISO, due);
-            alerts.push({ lc: p.lc, rule: 'Sec 20E(3) Lapse (1-Yr from 20A)', ref: m.gazette20A || m.gazette20ADate, due, rem, hasDate: true });
-          } else {
-            alerts.push({ lc: p.lc, rule: '20A(1) Completed — 20E(1) Pending', ref: '', due: '', rem: 99999, hasDate: false });
-          }
-        }
-        if (m.gazette20EDate && !is20FDone) {
-          const due = addOneYearIso(m.gazette20EDate);
-          const rem = daysBetween(TODAY_ISO, due);
-          alerts.push({ lc: p.lc, rule: 'Sec 20F Award (1-Yr from 20E)', ref: m.gazette20EDate, due, rem, hasDate: true });
-        }
-      });
-      return alerts.sort((a, b) => a.rem - b.rem);
-    }
-
-    function openSetLa20ADateModal(lc) {
-      const la = getLaData();
-      const m = (la.meta && la.meta[lc]) || {};
-      openModal(`Set 20A(1) Gazette Date — ${lc.replace('-', ' ')}`, `
-        <form onsubmit="saveLa20ADate(event, '${esc(lc)}')" class="space-y-3 text-xs">
-          <div>
-            <label class="font-semibold text-slate-700">Section 20A(1) Gazette Notification Date</label>
-            <input id="la-20a-date" type="date" value="${esc(m.gazette20ADate || '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
-            <p class="mt-1 text-[11px] text-slate-500">Used to compute the 1-year statutory lapse deadline under Section 20E(3).</p>
-          </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Save Date</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveLa20ADate(e, lc) {
-      e.preventDefault();
-      const la = getLaData();
-      if (!la.meta) la.meta = {};
-      if (!la.meta[lc]) la.meta[lc] = {};
-      la.meta[lc].gazette20ADate = document.getElementById('la-20a-date').value;
-      logAudit('Set 20A(1) Date', 'Land Acquisition', lc, la.meta[lc].gazette20ADate);
-      saveState(); closeModal(); showToast('20A(1) Gazette date saved.', 'success'); renderApp();
-    }
-
-    // =========================================================================
     // 8. OVERVIEW TAB (HO ONLY)
     // =========================================================================
     function renderOverviewTab() {
@@ -4674,37 +4733,6 @@ body.full-reader{overflow:hidden}
       return state.landAcquisition;
     }
 
-    function laStatusBadgeClass(status) {
-      switch (status) {
-        case 'Completed':
-        case 'Completed & Complied':
-          return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        case 'In Progress':
-          return 'bg-sky-50 text-sky-700 border-sky-200';
-        case 'Delayed':
-          return 'bg-rose-50 text-rose-700 border-rose-200';
-        case 'On Hold':
-          return 'bg-amber-50 text-amber-800 border-amber-200';
-        case 'Not Applicable':
-          return 'bg-slate-100 text-slate-500 border-slate-200';
-        default:
-          return 'bg-slate-50 text-slate-700 border-slate-200';
-      }
-    }
-
-    function ensureLaMatrixRow(lc) {
-      const la = getLaData();
-      if (!la.matrix) la.matrix = {};
-      if (!la.matrix[lc]) {
-        la.matrix[lc] = {};
-        LA_SECTIONS.forEach(sec => { la.matrix[lc][sec] = ''; });
-        la.matrix[lc].Remarks = '';
-        la.matrix[lc].docs = [];
-      } else if (!Array.isArray(la.matrix[lc].docs)) {
-        la.matrix[lc].docs = [];
-      }
-      return la.matrix[lc];
-    }
 
     function getLaActivityDocs(a) {
       const list = [];
@@ -4714,7 +4742,7 @@ body.full-reader{overflow:hidden}
         });
       }
       // Backward compatibility for legacy single fileUrl/fileName/driveUrl fields
-      const hasLegacyInList = list.some(d => (a.fileName && d.name === a.fileName) || (a.driveUrl && d.driveUrl === a.driveUrl));
+      const hasLegacyInList = list.some(d => a.driveUrl ? d.driveUrl === a.driveUrl : a.fileUrl ? d.dataUrl === a.fileUrl : a.fileName && d.name === a.fileName);
       if (!hasLegacyInList && (a.fileUrl || a.fileName || safeUrl(a.driveUrl))) {
         list.push({
           id: 'legacy',
@@ -4732,8 +4760,8 @@ body.full-reader{overflow:hidden}
       const drv = safeUrl(doc.driveUrl);
       if (drv) return { kind: 'url', url: drv };
       const blobUrl = session.localFileUrls && doc.name ? session.localFileUrls[doc.name] : '';
-      if (blobUrl) return { kind: 'url', url: blobUrl };
       if (doc.dataUrl) return { kind: 'data', dataUrl: doc.dataUrl };
+      if (blobUrl) return { kind: 'url', url: blobUrl };
       return null;
     }
 
@@ -4751,513 +4779,645 @@ body.full-reader{overflow:hidden}
       }
     }
 
-    function viewLaMatrixDoc(lc, idx = 0) {
-      const row = ensureLaMatrixRow(lc);
-      viewLaDocObj((row.docs || [])[idx]);
+
+// Land registers. Reading an LC never populates or rewrites stored rows.
+const landSteps=[
+ ['20A(1)','Acquisition notification'],['20A(4)','Newspaper publication'],
+ ['20B','Land survey'],['20D','Objections'],['20D(2)','Hearing and decision'],
+ ['20E(1)','Acquisition declaration'],['20F(4&5)','Compensation claims'],
+ ['20F(2)','Compensation award'],['20F(6)','Arbitration, if applicable'],
+ ['20H(2)','Compensation payment'],['20-I','Possession handover'],['20J','Entry and access']
+];
+const landOptions=['Not Started','In Progress','On Hold','Completed','Not Applicable'];
+const landTabs=['Stage Tracker','Land Schedule','Compensation','Documents'];
+const landMeters=['Total LCs','Completed','In Progress','Pending','Overdue'];
+const landView={tab:0,scope:0,matrix:false,filter:'All',parcelFilter:'All'};
+let landSaving=false;
+function landIso(s){
+  const v=String(s||'').trim().replace(/^(\d{2})[-/.](\d{2})[-/.](\d{4})$/,'$3-$2-$1');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v)))return '';
+  return new Date(v).toISOString().slice(0,10)===v?v:'';
+}
+function landNum(v){
+  if(v==null||String(v).trim()===''||!Number.isFinite(Number(v)))return null;
+  return Number(v);
+}
+const landRound=n=>Math.round(n*1e6)/1e6;
+const landMoney=n=>n==null?'—':'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
+const landAc=n=>n==null?'—':landRound(n).toLocaleString('en-IN',{maximumFractionDigits:6});
+const landDay=v=>v?esc(formatLaDateDisplay(v)):'—';
+const landSearch=(...xs)=>!session.searchQuery||flatSearch(xs.flat(2).join(' ')).includes(flatSearch(session.searchQuery));
+const landNormSec=v=>String(v||'').replace(/[\s-]/g,'').toUpperCase();
+const landNormStatus=v=>isLaCompleted(v)?'Completed':(!v||['Pending','-','—'].includes(v)?'Not Started':v);
+const landClosed=v=>['Completed','Not Applicable'].includes(v);
+function landStageRows(lc,la=getLaData()){
+  const row=la.matrix?.[lc]||{},acts=(la.activities||[]).filter(a=>a.lc===lc).slice().sort((a,b)=>a.slNo-b.slNo);
+  const used=new Set(),out=[];
+  function add(key,section,title,act,standard){
+    if(act)used.add(act);
+    const meta=row.stageRecords?.[key]||{};
+    const raw=act?.status||meta.status||'';
+    const cell=standard?row[section]:'';
+    const conflict=!!(raw&&cell&&landNormStatus(raw)!==landNormStatus(cell));
+    const status=conflict?'Review':landNormStatus(raw||cell);
+    const legacy=act?.date&&act.date!=='-'?String(act.date):'';
+    const old=landIso(legacy);
+    const wasComplete=landNormStatus(raw||cell)==='Completed';
+    const target=meta.target??(wasComplete?'':old);
+    const actual=meta.actual??(wasComplete?old:'');
+    const docs=act?getLaActivityDocs(act):[...(meta.docs||[])];
+    const closed=landClosed(status);
+    out.push({key,section,title,standard,act,conflict,cell,raw,status,meta,docs,closed,target,actual,
+      original:meta.original??legacy,owner:meta.owner||'',next:meta.next||'',
+      details:act?.details||meta.details||'',remarks:act?.evidence||meta.remarks||'',
+      late:!closed&&!!target&&target<TODAY_ISO});
+  }
+  landSteps.forEach(([sec,title],i)=>{
+    const match=acts.find(a=>!used.has(a)&&[a.section,a.clauseRef].some(x=>landNormSec(x)===landNormSec(sec)));
+    add('step'+i,sec,title,match,true);
+  });
+  for(const a of acts)if(!used.has(a))add('task_'+a.id,a.section||a.clauseRef||'Local',a.title||'Additional milestone',a,false);
+  return out;
+}
+function landParcel(p,i){
+  const required=landNum(p.requiredAcres),available=landNum(p.availableAcres);
+  const award=landNum(p.awardAmount),paid=landNum(p.paidAmount);
+  return {p,i,required,available,award,paid,
+    balance:required==null||available==null?null:landRound(required-available),
+    unpaid:award==null||paid==null?null:Math.round((award-paid)*100)/100,
+    survey:p.newLpm||p.surveyNo||p.motherLpm||'',person:p.pattadar||p.ownerName||'',
+    blocked:!!(String(p.hindrance||'').trim()&&!['none','nil','-','no','clear','n/a'].includes(String(p.hindrance).trim().toLowerCase()))||['Encumbered','Disputed'].includes(p.encumbrance)};
+}
+function landTotal(items,k){
+  if(!items.length||items.some(x=>x[k]==null))return null;
+  return landRound(items.reduce((s,x)=>s+x[k],0));
+}
+function landRecord(project,la=getLaData()){
+  const lc=project.lc,row=la.matrix?.[lc]||{},meta=la.meta?.[lc]||{};
+  const stages=landStageRows(lc,la);
+  const parcels=(la.parcels||[]).map(landParcel).filter(x=>x.p.lc===lc);
+  const entries=[];
+  function addDocs(docs,name,stage){
+    (docs||[]).forEach((doc,pos)=>{if(doc)entries.push({doc,name,stage,pos})});
+  }
+  addDocs(row.docs,'General',-1);stages.forEach((s,i)=>addDocs(s.docs,s.title,i));
+  const applicable=stages.filter(a=>a.status!=='Not Applicable');
+  const done=applicable.filter(a=>a.status==='Completed').length,total=applicable.length;
+  const open=applicable.filter(a=>!a.closed);
+  const first=xs=>xs.slice().sort((a,b)=>(a.target||'9999').localeCompare(b.target||'9999'))[0];
+  let lead=first(open.filter(a=>a.late))||open.find(a=>a.conflict)||first(open.filter(a=>['In Progress','On Hold','Delayed'].includes(a.status)))||first(open.filter(a=>a.target||a.next))||open[0];
+  const progress=total?Math.round(100*done/total):0;
+  const required=landTotal(parcels,'required'),available=landTotal(parcels,'available'),balance=landTotal(parcels,'balance');
+  const blocked=parcels.filter(x=>x.blocked),missing=parcels.filter(x=>x.balance==null).length;
+  const issues=open.filter(x=>x.late);
+  const status=total&&total===done?'Completed':done||open.some(x=>x.status!=='Not Started')?'In Progress':'Pending';
+  const reminders=[];
+  const bySec=sec=>stages.find(x=>x.section===sec);
+  function remind(start,finish,source,description){
+    const a=bySec(start),b=bySec(finish);
+    if(b.closed||finish==='20E(1)'&&landIso(meta.gazette20EDate))return;
+    const date=landIso(meta[source]);
+    if(!date&&a.status!=='Completed')return;
+    const due=date?addOneYearIso(date):'';
+    reminders.push({lc,rule:description,due,rem:due?daysBetween(TODAY_ISO,due):99999,hasDate:!!due,section:finish,source:start});
+  }
+  remind('20A(1)','20E(1)','gazette20ADate','20E declaration review');
+  remind('20E(1)','20F(2)','gazette20EDate','20F award review');
+  const lateReviews=reminders.filter(r=>r.hasDate&&r.rem<0).sort((a,b)=>a.rem-b.rem);
+  for(const check of lateReviews)bySec(check.section).reviewDue=check.due;
+  const overdue=issues.length>0||lateReviews.length>0;
+  if(lateReviews.length&&(!lead?.late||lateReviews[0].due<lead.target))lead=bySec(lateReviews[0].section);
+  const next=lead?.conflict?'Verify the two recorded statuses':lead?.reviewDue&&!lead.late?'Review '+lead.title.toLowerCase()+' with HO':lead?.next||(!lead?(blocked.length?'Resolve site hindrance':balance>0?'Verify land availability':!total?'Review applicability':'Review handover records'):'Update '+lead.title.toLowerCase());
+  return {project,lc,meta,row,stages,parcels,entries,done,total,lead,progress,status,issues,overdue,reminders,blocked,missing,required,available,balance,next,
+    remarks:row.Remarks??row.remarks??'',section:project.section||project.name||'',award:landTotal(parcels,'award'),paid:landTotal(parcels,'paid'),unpaid:landTotal(parcels,'unpaid')};
+}
+function getLaDeadlineAlerts(){
+  return getVisibleProjects().flatMap(p=>{
+    const r=landRecord(p);
+    return r.reminders.concat(r.stages.filter(s=>!s.closed&&s.target).map(s=>({lc:r.lc,rule:s.title+' · target',due:s.target,rem:daysBetween(TODAY_ISO,s.target),hasDate:true,section:s.section})));
+  }).sort((a,b)=>a.rem-b.rem);
+}
+function landCurrent(){
+  const p=getVisibleProjects().find(p=>p.lc===session.laDetailLc);
+  return p?landRecord(p):null;
+}
+function landMatches(r){
+  return landSearch(r.lc,r.section,r.meta.villages,r.meta.gazette20A,r.meta.gazette20E,r.meta.district,r.meta.mandal,r.remarks,r.status,r.next,
+    r.stages.map(s=>[s.owner,s.next,s.title,s.details,s.remarks,s.section,s.act?.title,s.status]),
+    r.parcels.map(x=>[x.survey,x.person,x.p.village,x.p.hindrance,x.p.chainFrom,x.p.chainTo]),r.entries.map(x=>x.doc.name));
+}
+function landGroup(rows,i){
+  return rows.filter(r=>i===0||i===4&&r.overdue||i!==4&&r.status===landMeters[i]);
+}
+function landRows(){
+  return getVisibleProjects().map(p=>landRecord(p)).filter(landMatches).sort((a,b)=>Number(b.overdue)-Number(a.overdue)||b.blocked.length-a.blocked.length||a.lc.localeCompare(b.lc,undefined,{numeric:true}));
+}
+function landActRows(r){
+  return r.stages.filter(s=>(landView.filter==='All'||landView.filter==='Open'&&!s.closed||landView.filter==='Overdue'&&(s.late||s.reviewDue)||landView.filter===s.status)
+    &&landSearch(r.lc,s.title,s.section,s.act?.title,s.status,s.next,s.owner,s.details,s.remarks,s.docs.map(d=>d.name)));
+}
+function landParcelRows(r){
+  return r.parcels.filter(x=>landSearch(r.lc,x.survey,x.person,...Object.values(x.p))&&
+    (landView.parcelFilter==='All'||landView.parcelFilter==='Hindrances'&&x.blocked||landView.parcelFilter==='Balance land'&&x.balance>0||
+    landView.parcelFilter==='Missing area'&&x.balance==null||landView.parcelFilter==='Outstanding'&&x.unpaid>0||landView.parcelFilter==='Missing amount'&&x.unpaid==null));
+}
+function landDocs(r){
+  return r.entries.filter(e=>landSearch(r.lc,e.name,e.doc.name,e.doc.uploadedBy,e.doc.category,e.doc.driveUrl));
+}
+
+
+
+function landClearSearch(){
+  clearTimeout(searchDebounceTimer);
+  session.searchQuery='';
+  if(byId('global-search'))byId('global-search').value='';
+  byId('clear-search-btn')?.classList.add('hidden');
+}
+function landOpen(i,tab=0){
+  const p=state.projects[i];if(!p||!getVisibleProjects().includes(p))return;
+  session.laDetailLc=p.lc;landView.matrix=false;landSwitch(tab);
+}
+function landSwitch(i,docs=null){
+  landView.tab=i;landView.docs=docs;landView.filter='All';landView.parcelFilter='All';
+  landClearSearch();renderApp();
+}
+function landBack(matrix=false){
+  session.laDetailLc='';landView.matrix=matrix;
+  landView.scope=0;landSwitch(0);
+}
+function landBtn(title,act,cls='',icon=''){
+  return `<button type="button" class="la-btn ${cls}" onclick="${esc(act)}">${icon?'<i data-lucide="'+icon+'"></i>':''}${esc(title)}</button>`;
+}
+function landBadge(txt,mode=''){
+  const theme=mode||({'Completed':'good','In Progress':'info','Overdue':'bad','Disbursed':'good','Delayed':'bad','On Hold':'warn','Review':'warn','Pending':'warn','Disputed (Civil Court)':'bad'}[txt]||'soft');
+  return `<span class="la-tag la-${theme}">${esc(txt)}</span>`;
+}
+function landProgress(r){
+  return `<div class="la-meter"><b>${r.total?r.progress+'%':'—'}</b> <span>${r.done}/${r.total} stages</span><div><i style="width:${r.progress}%"></i></div></div>`;
+}
+function landTools(){
+  return landBtn('Excel','landExport()','','download')+landBtn('Print / PDF','landPrint()','','printer');
+}
+function landTable(head,rows,empty='No matching records.',wide=false){
+  return `<div class="la-wrap ${wide?'la-wide':''}" tabindex="0" aria-label="Scrollable register"><table><thead><tr>${head.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')}</tr></thead>
+    <tbody>${rows.map(row=>'<tr>'+row.map((x,i)=>'<td data-caption="'+esc(head[i])+'">'+x+'</td>').join('')+'</tr>').join('')}</tbody></table>
+    ${!rows.length?'<div class="la-empty">'+esc(empty)+'</div>':''}</div>`;
+}
+function landStats(metrics){
+  return '<div class="la-stats">'+metrics.map(([label,val,note])=>`<div><span>${esc(label)}</span><b>${esc(val)}</b>${note?'<small>'+esc(note)+'</small>':''}</div>`).join('')+'</div>';
+}
+function landMainCell(a,b=''){return '<b>'+esc(a)+'</b>'+(b?'<small>'+esc(b)+'</small>':'')}
+function landControls(title,note,actions=''){
+  return `<div class="la-bar"><div class="la-flex"><h3>${esc(title)}</h3>${note?'<small>'+esc(note)+'</small>':''}</div>${actions}</div>`;
+}
+function landLeadDate(s){
+  if(s?.reviewDue&&(!s.late||s.reviewDue<s.target))return 'Review '+formatLaDateDisplay(s.reviewDue);
+  return s?.target?formatLaDateDisplay(s.target):'';
+}
+function landDashboard(){
+  const all=landRows(),subset=landGroup(all,landView.scope);
+  const rows=subset.map(r=>{
+    const idx=state.projects.indexOf(r.project),s=r.lead;
+    const area=r.parcels.length?(r.balance==null?'Area incomplete':landAc(r.available)+' / '+landAc(r.required)+' ac'):'No parcels';
+    return [landBtn(r.lc,'landOpen('+idx+')','link')+'<small>'+esc(r.section)+'</small>',
+      landMainCell(s?.title||(r.total?'All stages complete':'Check applicability'),s?.section||'')+(r.stages.some(a=>a.conflict)?landBadge('Review'):''),
+      landProgress(r),landMainCell(area,r.blocked.length?r.blocked.length+' blocked':r.balance!=null?landAc(r.balance)+' ac remaining':'') ,
+      landMainCell(r.next,[s?.owner||'',landLeadDate(s)].filter(Boolean).join(' · ')),
+      landBadge(r.status)+(r.overdue?'<div>'+landBadge('Overdue')+'</div>':''),
+      landBtn('Open','landOpen('+idx+')','','arrow-right')];
+  });
+  return landControls('Acquisition dashboard','Project status and land availability for construction.',landBtn('Reports','landBack(true)','primary','table-2')+landTools())+
+    '<div class="la-cards">'+landMeters.map((name,i)=>`<button type="button" class="la-counter" aria-pressed="${landView.scope===i}" onclick="landView.scope=${i};renderApp()"><span><i data-lucide="${['layers','check-circle-2','clock','circle-dashed','alert-triangle'][i]}"></i>${name}</span><b>${landGroup(all,i).length}</b></button>`).join('')+'</div>'+
+    '<section class="la-panel">'+landControls('Project register · '+subset.length,'Overdue includes missed targets and review dates. It can overlap other statuses.')+
+    landTable(['LC / section','Current stage','Progress','Available / required','Next action · owner','Status','Details'],rows,'No matching projects. Change the status, search or LC filter.')+
+    '<div class="la-foot">Progress counts applicable stages. Land availability uses recorded areas only.</div></section>';
+}
+function landMatrix(){
+  const rows=landRows();
+  return landControls('Reports · Compliance Matrix','Original ten sections. Use the Stage Tracker to update a status.',landBtn('Dashboard','landBack()','','arrow-left')+landTools())+
+    '<section class="la-panel">'+landTable(['LC',...LA_SECTIONS,'Completed','Remarks'],rows.map(r=>{
+      const list=LA_SECTIONS.map(sec=>r.stages.find(x=>x.section===sec));
+      return [landBtn(r.lc,'landOpen('+state.projects.indexOf(r.project)+')','link'),...list.map(s=>landBadge(s.status)),list.filter(x=>x.status==='Completed').length+' / '+list.filter(x=>x.status!=='Not Applicable').length,esc(r.remarks||'—')];
+    }),'No matching projects.',true)+
+    '<div class="la-foot">Review indicates conflicting saved statuses. Additional milestones, award and possession are tracked separately in the project view.</div></section>';
+}
+function landFilter(items,field){
+  return `<select aria-label="Filter records" onchange="landView.${field}=this.value;renderApp()">${items.map(x=>'<option '+(landView[field]===x?'selected':'')+'>'+esc(x)+'</option>').join('')}</select>`;
+}
+function landStages(r){
+  const actions=landFilter(['All','Open','Overdue',...landOptions,'Review','Delayed'],'filter')+(isHO()?landBtn('Add milestone','landEditStage(-1)','','plus'):'');
+  const alerts=r.reminders.map(a=>!a.hasDate?'Record the '+a.source+' Gazette date':a.rule+' · '+formatLaDateDisplay(a.due)+(a.rem<0?' · review overdue':''));
+  const needs=r.stages.filter(s=>s.conflict).length;
+  const note=alerts.length?'<div class="la-notice">'+alerts.map(esc).join('<br>')+'<small>One-year planning reminders only. Check the applicable orders, stays and extensions with HO.</small></div>':'';
+  const active=landActRows(r);
+  const rows=active.map(s=>{
+    const i=r.stages.indexOf(s);
+    const brief=[s.act?.title!==s.title?s.act?.title:'',s.details,s.remarks==='-'?'':s.remarks,s.original&&(!landIso(s.original)||![s.actual,s.target].includes(landIso(s.original)))?'Earlier date record · '+s.original:''].filter(Boolean);
+    return [landMainCell(s.title,s.section)+(brief.length?'<details><summary>Work details</summary>'+brief.map(x=>'<small>'+esc(x)+'</small>').join('')+'</details>':''),
+      landBadge(s.status)+(s.late?'<div>'+landBadge('Overdue')+'</div>':'')+(s.reviewDue?'<div>'+landBadge('Review overdue','bad')+'</div>':''),
+      landDay(s.target)+(s.reviewDue?'<small>Review · '+landDay(s.reviewDue)+'</small>':''),landDay(s.actual),landMainCell(s.closed?'—':s.next||'—',s.owner),
+      s.docs.length?landBtn(s.docs.length+' file'+(s.docs.length===1?'':'s'),'landSeeFiles('+i+')','link','paperclip'):'—',
+      landBtn('Update','landEditStage('+i+')','')];
+  });
+  return note+(needs?'<div class="la-notice">'+needs+' conflicting stage records. Open Update to compare the two statuses and select the correct one.</div>':'')+
+    '<section class="la-panel">'+landControls('Stage Tracker',r.done+' of '+r.total+' applicable stages completed',actions)+
+    landTable(['Milestone','Status','Target','Completed','Next action · owner','Evidence','Edit'],rows)+
+    '<div class="la-foot">Use Update to record work, dates, responsibility and evidence. Mark conditional stages as Not Applicable where appropriate.</div></section>';
+}
+function landSchedule(r,money=false){
+  const actions=landFilter(money?['All','Outstanding','Missing amount']:['All','Balance land','Hindrances','Missing area'],'parcelFilter')+
+    (isHO()?landBtn('Add parcel','landEditParcel(-1)','primary','plus'):'');
+  const ready=r.parcels.length>0;
+  const stats=money?landStats([['Awarded',landMoney(r.award)],['Paid out',landMoney(r.paid)],['Outstanding',landMoney(r.unpaid)],['Missing amounts',r.parcels.filter(x=>x.unpaid==null).length]]):
+    landStats([['Required · ac',landAc(r.required)],['Available · ac',landAc(r.available)],['Balance · ac',landAc(r.balance)],['With hindrances',r.blocked.length]]);
+  const head=money?['Village / survey','Pattadar','Award','Paid out','Outstanding','Payment status','Details']:['Village / survey','Location','Required (ac)','Available (ac)','Balance (ac)','Possession / hindrance','Details'];
+  const rows=landParcelRows(r).map(x=>{
+    const p=x.p,place=landMainCell(p.village||'—',x.survey||'—');
+    const act=landBtn(isHO()?'Edit':'View','landEditParcel('+x.i+','+money+')');
+    return money?[place,esc(x.person||'—'),landMoney(x.award),landMoney(x.paid),landMoney(x.unpaid),landBadge(p.paymentStatus||'Pending')+'<small>'+landDay(p.paymentDate)+'</small>',act]:
+      [place+ '<small>'+esc(x.person||'')+'</small>',landMainCell([p.side,p.workType].filter(Boolean).join(' · ')||'—',[p.chainFrom,p.chainTo].filter(Boolean).join(' – ')),
+        landAc(x.required)+(x.required==null&&landNum(p.extentAcres)!=null?'<small>Legacy extent '+landAc(p.extentAcres)+'</small>':''),landAc(x.available),landAc(x.balance),
+        landDay(p.possessionDate)+(x.blocked?'<div>'+landBadge('Blocked','bad')+'</div>':'')+'<small>'+esc(p.hindrance||p.encumbrance||p.laStatus||'')+'</small>',act];
+  });
+  return stats+'<section class="la-panel">'+landControls(money?'Compensation':'Land Schedule',r.parcels.length+(r.parcels.length===1?' parcel · ':' parcels · ')+(isHO()?'HO edit access':'Read only · contact HO for changes'),actions)+
+    landTable(head,rows,ready?'No matching parcels.':isHO()?'Add a parcel to begin tracking this LC.':'No parcels recorded. Ask Head Office to add the schedule.')+
+    '<div class="la-foot">'+(money?'Outstanding equals award minus the amount paid out. Deposits are tracked separately.':'Available area means land released for construction. Possession dates do not change the area automatically.')+' A dash means the figure is unrecorded or incomplete.</div></section>';
+}
+function landSeeFiles(i){
+  landSwitch(3,i);
+}
+function landDocEntries(r){return landDocs(r).filter(e=>landView.docs==null||landView.docs===e.stage)}
+function landDocuments(r){
+  const action=`<select aria-label="Document location" onchange="landView.docs=this.value===''?null:Number(this.value);renderApp()"><option value="">All locations</option>${['General',...r.stages.map(s=>s.title)].map((x,i)=>'<option value="'+(i-1)+'" '+(landView.docs===i-1?'selected':'')+'>'+esc(x)+'</option>').join('')}</select>`+landBtn('Add document','landAddDocument()','primary','upload');
+  return '<section class="la-panel">'+landControls('Documents',r.entries.length+' linked files · General and milestone evidence',action)+
+   landTable(['File','Filed under','Uploaded by','Date','Actions'],landDocEntries(r).map(e=>{
+    const i=r.entries.indexOf(e);
+    return [landMainCell(e.doc.name||'Document',e.doc.category||''),esc(e.name),esc(e.doc.uploadedBy||'—'),landDay(String(e.doc.uploadedAt||'').slice(0,10)),
+      landBtn('Open','landShowDoc('+i+')','link','external-link')+(isHO()?landBtn('Unlink','landUnlink('+i+')','quiet'):'')];
+   }),'No matching evidence. Choose Add document to attach a file or Drive link.')+'</section>';
+}
+function landDetail(r){
+  const s=r.lead;
+  return '<div class="la-bar">'+landBtn('Dashboard','landBack()','link','arrow-left')+'<span class="la-flex"></span>'+landBtn('Reports','landBack(true)','','table-2')+landTools()+'</div>'+
+    `<section class="la-panel la-project"><div><div class="la-bar"><h2>${esc(r.lc)}</h2>${landBadge(r.status)}${r.overdue?landBadge('Overdue'):''}</div>
+    <small>${esc([r.section,r.meta.mandal,r.meta.district].filter(Boolean).join(' · '))}</small>${landProgress(r)}</div>
+    <div><div class="la-kicker">Next action</div><b>${esc(r.next)}</b><small>${esc([s?.owner||'',landLeadDate(s),r.blocked.length?r.blocked.length+' blocked parcels':''].filter(Boolean).join(' · '))}</small></div>
+    <div class="la-bar">${landBtn('Remarks','landRemarks()')}${landBtn(isHO()?'Project details':'View details','landMetadata()')}</div></section>
+    ${r.remarks?'<div class="la-note"><b>LC remarks</b> '+esc(r.remarks)+'</div>':''}
+    <nav class="la-tabs" aria-label="Land records">${landTabs.map((t,i)=>`<button type="button" aria-pressed="${i===landView.tab}" onclick="landSwitch(${i})">${esc(t)}${i===3?' ('+r.entries.length+')':''}</button>`).join('')}</nav>
+    ${landView.tab===0?landStages(r):landView.tab===1?landSchedule(r):landView.tab===2?landSchedule(r,true):landDocuments(r)}`;
+}
+function renderLandAcquisitionTab(){
+  const r=landCurrent();
+  return '<div class="land-ui">'+(r?landDetail(r):landView.matrix?landMatrix():landDashboard())+'</div>';
+}
+
+
+
+function landField(id,label,value='',type='text',attrs='',wide=false){
+  const v=esc(value??''),key='land-'+id;
+  const html=type==='area'?`<textarea id="${key}" rows="2" ${attrs}>${v}</textarea>`:
+    Array.isArray(type)?`<select id="${key}" ${attrs}>${[...new Set([...type,...(value?[value]:[])])].map(x=>'<option value="'+esc(x)+'" '+(String(x)===String(value??'')?'selected':'')+'>'+esc(x||'Choose…')+'</option>').join('')}</select>`:
+    `<input id="${key}" type="${type}" value="${v}" ${attrs}>`;
+  return `<div class="${wide?'la-full':''}"><label for="${key}">${esc(label)}</label>${html}</div>`;
+}
+function landVal(k){return byId('land-'+k)?.value?.trim()||''}
+function landForm(title,html,button,process,ho=false,extra=''){
+  const r=landCurrent();
+  if(!r||landSaving||!cloud.token||!['HO','SITE'].includes(session.role)||cloud.actor?.accessRole&&cloud.actor.accessRole!=='SITE')return;
+  const readOnly=ho&&!isHO(),openedRevision=session.serverRevision;
+  openModal(title+' · '+r.lc,`<form id="land-form" class="land-ui"><fieldset class="la-form" ${readOnly?'disabled':''}>${html}</fieldset>
+    <div id="land-error" role="alert" class="la-error"></div>
+    <div class="la-bar la-submit">${readOnly?'':extra}<span class="la-flex"></span>${landBtn(readOnly?'Close':'Cancel','closeModal()')}
+    ${readOnly?'':'<button type="submit" class="la-btn primary">'+esc(button)+'</button>'}</div></form>`);
+  const form=byId('land-form');
+  if(!form)return;
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(readOnly||landSaving||!cloud.token||ho&&!isHO())return;
+    const dlg=byId('modal-root'),msg=byId('land-error');
+    const btn=form.querySelector('[type=submit]');
+    let sending=false,confirmed=false;
+    landSaving=true;dlg.inert=true;msg.textContent='';btn.textContent='Saving…';
+    try{
+      await synced();
+      if(session.serverRevision!==openedRevision)throw Error('The project changed while this form was open. Close and reopen it before saving.');
+      if(!form.isConnected||session.hoSettingsDirty||landCurrent()?.lc!==r.lc||cloud.dirty||cloud.busy)throw Error('Refresh the project and save any pending changes first.');
+      const rev=session.serverRevision;
+      const la=JSON.parse(JSON.stringify(getLaData()));
+      la.matrix=la.matrix||{};la.activities=la.activities||[];
+      const row=la.matrix[r.lc]||(la.matrix[r.lc]={});
+      const result=await process(la,row,r,btn);
+      if(!result)return;
+      if(!form.isConnected||!cloud.token||cloud.busy||cloud.dirty||session.serverRevision!==rev)throw Error('The project changed. Refresh before saving.');
+      const audit={id:uid('aud'),timestamp:localStamp(Date.now()),user:session.userName,role:session.role,action:result[0],module:'Land Acquisition',target:r.lc,details:result[1]||''};
+      const auditLog=[audit,...(state.auditLog||[])].slice(0,500);
+      const snapshot=forCloud({...state,landAcquisition:la,auditLog});
+      sending=true;cloud.busy=true;updateSyncBadge('syncing');
+      const ack=await rpc('push',{expectedRevision:rev,snapshot});
+      if(ack.revision!==rev+1||!(ack.chunks>0))throw Error('Save unconfirmed. Check sync before retrying.');
+      state.landAcquisition=la;state.auditLog=auditLog;session.serverRevision=ack.revision;
+      cloud.version++;cloud.history=[];confirmed=true;
+      syncLabel();
+    }catch(err){
+      if(sending&&!confirmed)cloudProblem(err);
+      msg.textContent=(err.message||'Could not save.')+(sending?' Reload cloud data before retrying.':'');
+    }finally{
+      if(sending)cloud.busy=false;
+      dlg.inert=false;landSaving=false;btn.textContent=button;
     }
-
-    function viewLaActivityDoc(actId, idx = 0) {
-      const a = (getLaData().activities || []).find(x => x.id === actId);
-      if (!a) return;
-      const docs = getLaActivityDocs(a);
-      viewLaDocObj(docs[idx]);
+    if(confirmed){
+      closeModal();landView.filter='All';landView.parcelFilter='All';landView.docs=null;
+      landClearSearch();renderApp();showToast(r.lc+' · Saved to PMIS','success');
     }
-
-    function updateLaMatrixCell(lc, sec, val) {
-      const row = ensureLaMatrixRow(lc);
-      row[sec] = val;
-      // Sync with detailed activities if present for this LC & section
-      const la = getLaData();
-      const act = (la.activities || []).find(a => a.lc === lc && (a.section === sec || a.clauseRef === sec));
-      if (act && val) {
-        act.status = val;
-        if (isLaCompleted(val) && (!act.date || act.date === '-')) {
-          act.date = formatLaDateDisplay(TODAY_ISO);
-        }
-      }
-      logAudit('Updated LA Matrix', 'Land Acquisition', `${lc} ${sec}`, val || 'Cleared');
-      saveState();
-      renderApp();
+  };
+}
+function landDocFields(){
+  return `<h4>Attach evidence</h4><div class="la-full"><label for="land-files">Files · PDF, JPG, PNG or WebP · 10 MB each</label>
+    <input id="land-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp"></div>`+
+    landField('link','Drive or HTTPS link','','url','placeholder="https://…"')+landField('label','Link title')+
+    landField('category','Document type','General',['General','Gazette','Survey','Objections','Award','Payment','Possession','Site record','Other']);
+}
+function landMergeDocs(list,docs){
+  const all=[...list];
+  for(const d of docs)if(!all.some(x=>x.driveUrl&&x.driveUrl===d.driveUrl))all.push(d);
+  return all;
+}
+async function landUploads(lc,btn){
+  const input=byId('land-files'),files=[...(input?.files||[])],url=landVal('link');
+  if(url&&!/^https:\/\/[^\s"'<>\\]+$/i.test(url))throw Error('Use a valid HTTPS document link.');
+  if(files.some(f=>!f.size||f.size>10485760||!/\.(pdf|png|jpg|jpeg|webp)$/i.test(f.name)))throw Error('Select non-empty PDF, JPG, PNG or WebP files up to 10 MB each.');
+  const docs=[],meta={category:landVal('category'),uploadedBy:session.userName,uploadedAt:new Date().toISOString()};
+  if(url)docs.push({...meta,id:uid('la_doc'),driveUrl:url,name:(landVal('label')||'Linked document').replace(/['"<>\\]/g,'_')});
+  for(const [i,file] of files.entries()){
+    btn.textContent='Uploading '+(i+1)+' / '+files.length;
+    const cache=input._landDone||(input._landDone=new Map());
+    const doc=cache.get(file)||await uploadBinaryFile(file,lc,'Land Acquisition');
+    if(!doc?.driveUrl)throw Error('Upload interrupted at '+file.name+'. Keep this form open to retry. Check Drive before selecting files again.');
+    cache.set(file,doc);
+    docs.push({...doc,...meta,id:uid('la_doc'),name:file.name.replace(/['"<>\\]/g,'_')});
+  }
+  btn.textContent='Saving…';return docs;
+}
+function landStoreDocs(la,row,s,docs){
+  if(!s){row.docs=docs;return}
+  if(s.act){
+    const a=la.activities.find(x=>x.id===s.act.id&&x.lc===s.act.lc);
+    if(!a)throw Error('Milestone unavailable.');
+    a.docs=docs;
+    if(a.fileName||a.driveUrl||a.fileUrl){
+      const head=docs.find(d=>a.driveUrl&&d.driveUrl===a.driveUrl)||docs[0]||{};
+      a.fileName=head.name||'';a.fileUrl=head.dataUrl||'';a.driveUrl=head.driveUrl||'';
     }
-
-    function updateLaMatrixRemark(lc, val) {
-      const row = ensureLaMatrixRow(lc);
-      const trimmed = String(val || '').trim();
-      if (row.Remarks === trimmed) return;
-      row.Remarks = trimmed;
-      logAudit('Updated LA Remarks', 'Land Acquisition', lc, row.Remarks.slice(0, 50));
-      saveState();
-      // Sync matching summary textarea/input if both matrix & summary card are on screen
-      document.querySelectorAll(`[data-la-remark-lc="${lc}"]`).forEach(el => {
-        if (el !== document.activeElement) el.value = trimmed;
-      });
+  }else{
+    row.stageRecords=row.stageRecords||{};
+    row.stageRecords[s.key]={...row.stageRecords[s.key],docs};
+  }
+}
+function landWriteStage(la,row,r,s,v,docs){
+  const lc=r.lc;
+  if(!s&&!isHO())throw Error('Only HO can create milestones.');
+  if(!v.title||!v.section||!v.status)throw Error('Enter a milestone, section and status.');
+  if(v.status==='Completed'&&!v.actual&&!(s?.status==='Completed'&&s.original))throw Error('Enter the actual completion date.');
+  if(v.actual&&v.status!=='Completed')throw Error('Clear the actual completion date or choose Completed.');
+  if(v.actual&&v.actual>TODAY_ISO)throw Error('Actual completion dates cannot be in the future.');
+  if(!s&&r.stages.some(a=>landNormSec(a.section)===landNormSec(v.section)&&a.title.toLowerCase()===v.title.toLowerCase()))throw Error('That milestone already exists.');
+  let a=s?.act?la.activities.find(x=>x.id===s.act.id&&x.lc===lc):null;
+  if(!s){
+    if(landSteps.some(([sec])=>landNormSec(v.section)===landNormSec(sec)))throw Error('Use Update for an existing section. Choose a unique local code for extra work.');
+    a={id:uid('la'),lc,slNo:Math.max(landSteps.length, ...la.activities.filter(x=>x.lc===lc).map(x=>Number(x.slNo)||0))+1,section:v.section,clauseRef:v.section,title:v.title,docs:[]};
+    la.activities.push(a);
+  }
+  const key=s?.key||'task_'+a.id;
+  row.stageRecords=row.stageRecords||{};
+  row.stageRecords[key]={...(row.stageRecords[key]||{}),target:v.target,actual:v.actual,owner:v.owner,next:v.next,
+    original:s?.original||'',updatedBy:session.userName,updatedAt:new Date().toISOString()};
+  if(s?.standard)row[s.section]=v.status;
+  if(a){
+    a.status=v.status;a.details=v.details;a.evidence=v.remarks;
+    if(!s?.standard&&isHO())a.title=v.title;
+    a.date=(v.actual||v.target)?formatLaDateDisplay(v.actual||v.target):s?.original||'-';
+  }else{
+    Object.assign(row.stageRecords[key],{status:v.status,details:v.details,remarks:v.remarks});
+  }
+  if(docs?.length)landStoreDocs(la,row,s||{act:a,key},landMergeDocs(s?.docs||[],docs));
+}
+function landEditStage(i){
+  const r=landCurrent();if(!r)return;
+  const s=r.stages[i];
+  if(!s&&(i!==-1||!isHO()))return;
+  const another=s&&!s.standard&&isHO();
+  const status=s?.conflict?'':s?.status||'Not Started';
+  const title=s?landMainCell(s.title,s.section):'Add milestone';
+  let fields=s?`<div class="la-full">${title}${s.act?.title&&s.act.title!==s.title?'<small>'+esc(s.act.title)+'</small>':''}</div>`:
+   landField('sec','Local code','','text','required placeholder="e.g. SITE-01"');
+  if(!s||another)fields+=landField('task','Milestone',s?.title||'','text','required');
+  if(s?.conflict)fields+=`<div class="la-notice la-full">Matrix · ${esc(s.cell)} &nbsp; Register · ${esc(s.raw)}<small>Select the verified status to reconcile both records.</small></div>`;
+  fields+=landField('status','Status',status,['',...landOptions],'required')+landField('owner','Responsible person / office',s?.owner)+
+    landField('target','Target date',s?.target,'date')+landField('actual','Actual completion date',s?.actual,'date')+
+    (s?.original?'<small class="la-full">Original date entry · '+esc(s.original)+'</small>':'')+
+    landField('next','Pending action',s?.next,'text','placeholder="What should happen next?"',true)+
+    landField('work','Work completed',s?.details,'area')+landField('remarks','Remarks / reference',s?.remarks,'area')+
+    (s?.docs?.length?'<small class="la-full">Attached · '+s.docs.map(x=>esc(x.name)).join(', ')+'</small>':'')+landDocFields();
+  landForm(s?'Update milestone':'Add milestone',fields,'Save milestone',async(la,row,r,btn)=>{
+    const v={section:s?.section||landVal('sec'),title:(!s||another)?landVal('task'):s.title,
+      status:landVal('status'),owner:landVal('owner'),target:landVal('target'),actual:landVal('actual'),next:landVal('next'),details:landVal('work'),remarks:landVal('remarks')};
+    landWriteStage(la,row,r,s,v,[]);
+    const docs=await landUploads(r.lc,btn);
+    if(docs.length){
+      const updated=s||{act:la.activities.at(-1)};
+      landStoreDocs(la,row,updated,landMergeDocs(s?.docs||[],docs));
     }
+    return [s?'Updated land milestone':'Added land milestone',v.section+' · '+v.status];
+  },!s,another?landBtn('Remove milestone','landRemoveStage('+i+')','danger'):'');
+}
+function landRemoveStage(i){
+  const s=landCurrent()?.stages[i];if(!s||s.standard||!isHO())return;
+  landForm('Remove additional milestone','<p class="la-full">Remove '+esc(s.title)+' from this register? Linked records will move to General documents. Drive files will stay in place.</p>','Confirm removal',async(la,row,r)=>{
+    row.docs=landMergeDocs(row.docs||[],s.docs);
+    la.activities=la.activities.filter(a=>a.lc!==r.lc||a.id!==s.act.id);
+    if(row.stageRecords)delete row.stageRecords[s.key];
+    return ['Removed milestone',s.title];
+  },true);
+}
+function landAddDocument(){
+  const r=landCurrent();if(!r)return;
+  const options=[{title:'General project documents'},...r.stages];
+  landForm('Add document',`<div class="la-full"><label for="land-location">File under</label><select id="land-location">${options.map((x,i)=>`<option value="${i-1}" ${landView.docs===i-1?'selected':''}>${esc((x.section?x.section+' · ':'')+x.title)}</option>`).join('')}</select></div>`+landDocFields(),'Save document',async(la,row,r,btn)=>{
+    const s=r.stages[Number(landVal('location'))],added=await landUploads(r.lc,btn);
+    if(!added.length)throw Error('Choose a file or paste a Drive link.');
+    const list=s?s.docs:(row.docs||[]),docs=landMergeDocs(list,added);
+    if(list.length===docs.length)throw Error('This link is already filed here.');
+    landStoreDocs(la,row,s,docs);
+    return ['Linked supporting document',s?.title||'General'];
+  });
+}
+function landShowDoc(i){const item=landCurrent()?.entries[i];if(item)viewLaDocObj(item.doc)}
+function landUnlink(i){
+  const e=landCurrent()?.entries[i];if(!e||!isHO())return;
+  landForm('Unlink document','<p class="la-full">Remove '+esc(e.doc.name)+' from '+esc(e.name)+'? The Drive file will stay in place.</p>','Confirm unlink',async(la,row,r)=>{
+    const s=r.stages[e.stage],list=[...(s?s.docs:row.docs)];
+    list.splice(e.pos,1);landStoreDocs(la,row,s,list);return ['Unlinked evidence',e.doc.name];
+  },true);
+}
+function landRemarks(){
+  const r=landCurrent();if(!r)return;
+  landForm('Project remarks',landField('remarks','Progress, bottlenecks and references',r.remarks,'area','',true),'Save remarks',async(la,row)=>{
+    row.Remarks=landVal('remarks');if(Object.hasOwn(row,'remarks'))row.remarks=row.Remarks;
+    return ['Updated land remarks',row.Remarks.slice(0,90)];
+  });
+}
+function landMetadata(){
+  const m=landCurrent()?.meta;if(!m)return;
+  const keys=[['contractRef','Contract reference'],['agreementNo','Agreement no.'],['loaDate','LOA date'],['district','District'],['division','Division'],['mandal','Mandal'],['villages','Villages'],['currentStage','Stage note / original description'],['gazette20A','20A Gazette reference'],['gazette20ADate','20A Gazette date'],['gazette20E','20E Gazette reference'],['gazette20EDate','20E Gazette date']];
+  landForm('Project details',keys.map(([k,t])=>landField(k,t,k.endsWith('Date')?landIso(m[k]):m[k],k.endsWith('Date')?'date':'text')).join('')+'<small class="la-full">Gazette dates drive review reminders. Update the matching milestone separately when verified.</small>','Save project details',async(la,row,r)=>{
+    const patch=Object.fromEntries(keys.map(([k])=>[k,landVal(k)]));
+    if(patch.gazette20EDate&&patch.gazette20ADate>patch.gazette20EDate)throw Error('Check the order of the Gazette dates.');
+    la.meta=la.meta||{};la.meta[r.lc]={...m,...patch};
+    return ['Updated land references',r.lc];
+  },true);
+}
 
-    function printLandAcquisitionReport(targetLc = '') {
-      const la = getLaData();
-      const visProjects = targetLc
-        ? state.projects.filter(p => p.lc === targetLc)
-        : getVisibleProjects();
-      if (!visProjects.length) {
-        showToast('No Land Acquisition records to print.', 'warning');
-        return;
-      }
-      if (targetLc) {
-        const acts = (la.activities || [])
-          .filter(a => a.lc === targetLc)
-          .slice()
-          .sort((a, b) => (Number(a.slNo) || 0) - (Number(b.slNo) || 0));
-        const row = ensureLaMatrixRow(targetLc);
-        const sheetHtml = `
-          <div style="font-family:Arial,sans-serif; color:#0f172a;">
-            <div style="border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:12px;">
-              <div style="font-size:17px; font-weight:800;">${esc(state.settings.orgName)}</div>
-              <div style="font-size:12px; color:#475569;">Land Acquisition Compliance Register — ${esc(targetLc)} (Railways Act Sec. 20A–20J) &middot; Printed ${formatDateIn(TODAY_ISO)}</div>
-              ${row.remarks ? `<div style="margin-top:6px; font-size:11px; background:#f8fafc; border:1px solid #cbd5e1; padding:6px 8px;"><b>Overall LC Remarks:</b> ${esc(row.remarks)}</div>` : ''}
-            </div>
-            <table style="width:100%; border-collapse:collapse; font-size:10px;">
-              <thead>
-                <tr style="background:#f1f5f9;">
-                  <th style="border:1px solid #cbd5e1; padding:5px; width:36px;">Sl.</th>
-                  <th style="border:1px solid #cbd5e1; padding:5px; width:75px;">Section</th>
-                  <th style="border:1px solid #cbd5e1; padding:5px;">Milestone / Activity</th>
-                  <th style="border:1px solid #cbd5e1; padding:5px; width:76px;">Status</th>
-                  <th style="border:1px solid #cbd5e1; padding:5px; width:78px;">Date</th>
-                  <th style="border:1px solid #cbd5e1; padding:5px;">Remarks / Details</th>
-                  <th style="border:1px solid #cbd5e1; padding:5px; width:46px; text-align:center;">Docs</th>
-                </tr>
-              </thead>
-              <tbody>${acts.map((a, idx) => `
-                <tr>
-                  <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${esc(a.slNo || idx + 1)}</td>
-                  <td style="border:1px solid #cbd5e1; padding:5px;">${esc(a.section || '—')}</td>
-                  <td style="border:1px solid #cbd5e1; padding:5px;"><b>${esc(a.title || '')}</b></td>
-                  <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${esc(a.status || 'Not Started')}</td>
-                  <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${a.date ? formatDateIn(a.date) : '—'}</td>
-                  <td style="border:1px solid #cbd5e1; padding:5px;">${esc(a.details || '—')}</td>
-                  <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${getLaActivityDocs(a).length}</td>
-                </tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-        triggerA4Print(sheetHtml, `Land Acquisition — ${targetLc}`);
-        return;
-      }
 
-      const sheetHtml = `
-        <div style="font-family:Arial,sans-serif; color:#0f172a;">
-          <div style="border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:12px;">
-            <div style="font-size:17px; font-weight:800;">${esc(state.settings.orgName)}</div>
-            <div style="font-size:12px; color:#475569;">Land Acquisition Statutory Matrix (Sec. 20A–20J) &middot; Printed ${formatDateIn(TODAY_ISO)}</div>
-          </div>
-          <table style="width:100%; border-collapse:collapse; font-size:9.5px;">
-            <thead>
-              <tr style="background:#f1f5f9;">
-                <th style="border:1px solid #cbd5e1; padding:5px; text-align:left;">LC No</th>
-                ${LA_SECTIONS.map(sec => `<th style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${esc(sec)}</th>`).join('')}
-                <th style="border:1px solid #cbd5e1; padding:5px; text-align:center;">Docs</th>
-                <th style="border:1px solid #cbd5e1; padding:5px; text-align:left;">Remarks</th>
-              </tr>
-            </thead>
-            <tbody>${visProjects.map(p => {
-              const r = ensureLaMatrixRow(p.lc);
-              const mDocs = (r.docs || []).length;
-              const aDocs = (la.activities || []).filter(a => a.lc === p.lc).reduce((s, a) => s + getLaActivityDocs(a).length, 0);
-              return `<tr>
-                <td style="border:1px solid #cbd5e1; padding:5px;"><b>${esc(p.lc)}</b></td>
-                ${LA_SECTIONS.map(sec => {
-                  const v = r[sec] || '';
-                  const lbl = isLaCompleted(v) ? 'Done' : (v === 'In Progress' ? 'In Prog.' : '—');
-                  return `<td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${lbl}</td>`;
-                }).join('')}
-                <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${mDocs + aDocs}</td>
-                <td style="border:1px solid #cbd5e1; padding:5px;">${esc(r.remarks || '—')}</td>
-              </tr>`;
-            }).join('')}</tbody>
-          </table>
-        </div>
-      `;
-      triggerA4Print(sheetHtml, 'Land Acquisition Status Matrix');
-    }
 
-    function renderLandAcquisitionTab() {
-      const la = getLaData();
-      const visProjects = getVisibleProjects();
-      const visLcSet = new Set(visProjects.map(p => p.lc));
+const landParcelFields=['village','mandal','motherLpm','newLpm','pattadar','landType','classification','side','chainFrom','chainTo','workType','encumbrance','hindrance','laStatus','possessionDate','structures','trees','paymentDate','paymentStatus','paymentRef'];
+const landAmounts=['extentAcres','requiredAcres','availableAcres','awardAmount','paidAmount','depositAmount'];
+function landParcelCheck(p){
+  for(const key of landAmounts){
+    if(p[key]!=null&&(!Number.isFinite(p[key])||p[key]<0))throw Error('Enter a non-negative value or leave unknown figures blank.');
+  }
+  if(!p.village||!p.newLpm)throw Error('Enter the village and survey or LPM number.');
+  if(p.availableAcres!=null&&(p.requiredAcres==null||p.availableAcres>p.requiredAcres))throw Error('Available land needs a required area and cannot exceed it.');
+  if(p.paidAmount!=null&&(p.awardAmount==null||p.paidAmount>p.awardAmount))throw Error('Enter the award first. Amount paid cannot exceed the award.');
+  if(p.paymentStatus==='Disbursed'&&p.paidAmount!=null&&p.paidAmount!==p.awardAmount)throw Error('For an outstanding balance, choose Partly disbursed.');
+  if(p.paymentStatus==='Partly disbursed'&&!(p.paidAmount>0&&p.paidAmount<p.awardAmount))throw Error('Enter a partial payment greater than zero and less than the award.');
+  const station=v=>{
+    if(!v)return null;
+    const m=v.match(/^(\d+)\+(\d{1,3}(?:\.\d+)?)$/);
+    if(m)return Number(m[1])*1000+Number(m[2]);
+    if(/^\d+(\.\d+)?$/.test(v))return Number(v);
+    throw Error('Enter chainage in metres or as km+m, such as 1+250.');
+  };
+  const a=station(p.chainFrom),b=station(p.chainTo);
+  if(a!=null&&b!=null&&b<a)throw Error('End chainage must be at or beyond the start.');
+}
+function landEditParcel(i,payment=false){
+  const r=landCurrent(),item=r?.parcels.find(x=>x.i===i);
+  if(!r||i!==-1&&!item||i===-1&&!isHO())return;
+  const p=item?.p||{};
+  const field=(k,t,opts='text',attrs='',wide=false,val=p[k])=>landField(k,t,val??'',opts,attrs,wide);
+  const number=(k,t,ac=false)=>field(k,t,'number','min="0" step="'+(ac?'0.000001':'0.01')+'" placeholder="Unknown"');
+  const core='<h4>Parcel and ownership</h4>'+
+    field('village','Village','text','required')+field('mandal','Mandal','text','',false,p.mandal??r.meta.mandal)+
+    field('motherLpm','Mother LPM / survey no.')+field('newLpm','New LPM / survey no.','text','required',false,item?.survey)+
+    field('pattadar','Pattadar / landowner','text','',true,item?.person)+
+    field('landType','Land type',['','PRIVATE','GOVERNMENT','Railway','Other'])+
+    field('classification','Classification',['','Dry','Manavari','Wet','Poramboke','Other'])+
+    '<h4>Area and site access</h4>'+number('requiredAcres','Required area (ac)',true)+number('availableAcres','Available for work (ac)',true)+
+    number('extentAcres','Acquired extent (ac)',true)+field('possessionDate','Possession date','date','',false,landIso(p.possessionDate))+
+    field('side','Side',['','LHS','RHS','Railway side','Both sides'])+field('workType','Work',['','Approach road','Service road','ROB','Other'])+
+    field('chainFrom','Chainage from','text','placeholder="0+000"')+field('chainTo','Chainage to','text','placeholder="0+250"')+
+    field('encumbrance','Encumbrance',['','Clear','Encumbered','Disputed','Under verification'])+
+    field('laStatus','Parcel stage',['','Pending',...LA_PARCEL_STATUSES])+
+    field('trees','Trees')+field('structures','Structures')+field('hindrance','Construction hindrance','area','placeholder="Describe any restriction on access"',true);
+  const payments='<h4>Compensation</h4>'+number('awardAmount','Award amount (₹)')+number('depositAmount','Deposited (₹)')+number('paidAmount','Paid out (₹)')+
+    field('paymentStatus','Payment status',['','Pending','Partly disbursed',...LA_PAYMENT_STATUSES.filter(x=>x!=='Pending')])+
+    field('paymentDate','Last payment date','date','',false,landIso(p.paymentDate))+field('paymentRef','Payment reference')+
+    '<small class="la-full">Record cumulative amounts. Leave unknown values blank. Use zero only for a verified zero.</small>';
+  const extra=i!==-1?landBtn('Remove parcel','landRemoveParcel('+i+')','danger'):'';
+  landForm(item?(payment?'Compensation':'Land parcel')+' · '+(item.survey||p.village):'Add parcel',payment?payments+core:core+payments,'Save parcel',async(la,row,project)=>{
+    const updated={...p,id:p.id||uid('land'),lc:project.lc};
+    for(const k of landParcelFields)updated[k]=landVal(k);
+    for(const k of landAmounts)updated[k]=landNum(landVal(k));
+    landParcelCheck(updated);
+    la.parcels=la.parcels||[];
+    if(item){
+      if(la.parcels[i]?.lc!==project.lc||la.parcels[i]?.id!==p.id)throw Error('Refresh the schedule first.');
+      la.parcels[i]=updated;
+    }else la.parcels.push(updated);
+    return [item?'Edited land parcel':'Added land parcel',updated.village+' · '+updated.newLpm];
+  },true,extra);
+}
+function landRemoveParcel(i){
+  const item=landCurrent()?.parcels.find(x=>x.i===i);
+  if(!item||!isHO())return;
+  landForm('Remove parcel','<p class="la-full">Remove '+esc(item.p.village)+' · '+esc(item.survey)+' and its compensation details from this LC?</p>','Confirm removal',async(la,row,r)=>{
+    if(la.parcels[i]?.lc!==r.lc||la.parcels[i].id!==item.p.id)throw Error('Refresh before removing a parcel.');
+    la.parcels.splice(i,1);
+    return ['Removed parcel',item.survey];
+  },true);
+}
 
-      // If user clicked into a specific LC's detailed milestone register
-      if (session.laDetailLc && visLcSet.has(session.laDetailLc)) {
-        const lc = session.laDetailLc;
-        const lcActivities = (la.activities || [])
-          .filter(a => a.lc === lc)
-          .slice()
-          .sort((a, b) => (Number(a.slNo) || 0) - (Number(b.slNo) || 0));
 
-        const totalActs = lcActivities.length;
-        const doneActs = lcActivities.filter(a => isLaCompleted(a.status)).length;
-        const inProgActs = lcActivities.filter(a => a.status === 'In Progress').length;
-        const notStartedActs = lcActivities.filter(a => a.status === 'Not Started').length;
-        const docsAttachedActs = lcActivities.reduce((sum, a) => sum + getLaActivityDocs(a).length, 0);
-        const pctDone = totalActs ? ((doneActs / totalActs) * 100).toFixed(0) : '0';
 
-        const filteredActs = lcActivities.filter(a => {
-          if (session.laStatusFilter !== 'ALL' && a.status !== session.laStatusFilter) return false;
-          const docNames = getLaActivityDocs(a).map(d => d.name || '').join(' ');
-          return matchesSearchAndLc(a.lc, [
-            a.lc, a.slNo, a.section, a.clauseRef, a.title, a.status, a.date, a.details, a.evidence, docNames
-          ]);
-        });
+function landReportRows(){
+  const r=landCurrent();
+  if(!r){
+    const projects=landRows();
+    if(landView.matrix)return {name:'Compliance Matrix',rows:projects.map(x=>{
+      const row={LC:x.lc};
+      for(const sec of LA_SECTIONS)row[sec]=x.stages.find(s=>s.section===sec).status;
+      row.Remarks=x.remarks;
+      row['Supporting documents']=x.entries.map(e=>e.doc.driveUrl||e.doc.name).join(' | ');
+      return row;
+    })};
+    return {name:'Land dashboard',rows:landGroup(projects,landView.scope).map(x=>({
+      LC:x.lc,Section:x.section,Status:x.status,Overdue:x.overdue?'Yes':'No','Current stage':x.lead?.title||'—',
+      'Completed stages':x.done,'Applicable stages':x.total,'Progress %':x.total?x.progress:'',
+      'Required (ac)':x.required,'Available (ac)':x.available,'Balance (ac)':x.balance,'Blocked parcels':x.blocked.length,
+      'Next action':x.next,'Responsible person':x.lead?.owner,'Target date':x.lead?.target,'Overdue review date':x.lead?.reviewDue,Remarks:x.remarks
+    }))};
+  }
+  const name=r.lc+' '+landTabs[landView.tab];
+  if(landView.tab===0)return {name,rows:landActRows(r).map(s=>({Section:s.section,Activity:s.title,'Agreement description':s.act?.title,Status:s.status,
+    'Target date':s.target,'Completion date':s.actual,'Original date':s.original,Overdue:s.late||s.reviewDue?'Yes':'No','Overdue review date':s.reviewDue,Responsible:s.owner,'Pending action':s.next,
+    'Work completed':s.details,Remarks:s.remarks,Documents:s.docs.map(d=>d.driveUrl||d.name).join(' | ')
+  }))};
+  if(landView.tab===3)return {name,rows:landDocEntries(r).map(({doc,name})=>({File:doc.name,'Filed under':name,Category:doc.category,'Uploaded by':doc.uploadedBy,'Uploaded on':doc.uploadedAt,'Drive link':doc.driveUrl}))};
+  return {name,rows:landParcelRows(r).map(x=>{
+    const p=x.p;
+    const place={Village:p.village,Mandal:p.mandal,'Mother LPM':p.motherLpm,'New LPM / survey':x.survey,Pattadar:x.person};
+    if(landView.tab===2)return {...place,'Award (INR)':x.award,'Deposited (INR)':p.depositAmount,'Paid (INR)':x.paid,'Outstanding (INR)':x.unpaid,'Payment status':p.paymentStatus,'Last payment':p.paymentDate,Reference:p.paymentRef};
+    return {...place,'Land type':p.landType,Classification:p.classification,'Required (ac)':x.required,'Available (ac)':x.available,'Balance (ac)':x.balance,
+      'Acquired (ac)':p.extentAcres,Side:p.side,Work:p.workType,'Chainage from':p.chainFrom,'Chainage to':p.chainTo,Stage:p.laStatus,
+      Possession:p.possessionDate,Encumbrance:p.encumbrance,Hindrance:p.hindrance,Trees:p.trees,Structures:p.structures};
+  })};
+}
+function landExport(){
+  const {rows,name}=landReportRows();
+  if(!rows.length)return showToast('No matching rows to export.','warning');
+  if(typeof XLSX==='undefined'||!XLSX.utils?.json_to_sheet)return exportActiveTabCsv();
+  try{
+    const sheet=XLSX.utils.json_to_sheet(rows),book=XLSX.utils.book_new();
+    if(landView.tab===3&&landCurrent())rows.forEach((row,i)=>{
+      const url=row['Drive link'];
+      if(typeof url==='string'&&/^https:\/\//i.test(url)&&safeUrl(url)&&sheet['A'+(i+2)])sheet['A'+(i+2)].l={Target:url,Tooltip:'Open supporting document'};
+    });
+    sheet['!autofilter']={ref:sheet['!ref']};
+    sheet['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.min(46,Math.max(14,k.length+3,...rows.slice(0,100).map(r=>String(r[k]??'').length+2)))}));
+    XLSX.utils.book_append_sheet(book,sheet,landView.matrix?'Matrix':'Land');
+    XLSX.writeFile(book,(name+'_'+TODAY_ISO).replace(/[^\w-]/g,'_')+'.xlsx');
+  }catch(e){showToast('Excel export unavailable. Preparing CSV.','warning');exportActiveTabCsv()}
+}
+function landPrint(){
+  const {rows,name}=landReportRows();
+  if(!rows.length)return showToast('No matching rows to print.','warning');
+  const r=landCurrent(),matrix=!r&&landView.matrix;
+  const fields=Object.keys(rows[0]);
+  const labels=matrix?fields.filter(x=>x!=='Remarks'&&x!=='Supporting documents'):r?[
+    ['Section','Activity','Status','Target date','Overdue review date','Completion date','Responsible','Pending action','Work completed','Remarks'],
+    ['Village','New LPM / survey','Pattadar','Required (ac)','Available (ac)','Balance (ac)','Side','Chainage from','Chainage to','Possession','Hindrance'],
+    ['Village','New LPM / survey','Pattadar','Award (INR)','Deposited (INR)','Paid (INR)','Outstanding (INR)','Payment status'],
+    fields][landView.tab]:['LC','Current stage','Progress %','Required (ac)','Available (ac)','Balance (ac)','Next action','Responsible person','Target date','Overdue review date','Status','Overdue'];
+  const num=v=>typeof v==='number'?v.toLocaleString('en-IN',{maximumFractionDigits:6}):v||'—';
+  const prior=r&&landView.tab===0?'<p>'+esc(r.remarks||'')+'</p>':'';
+  const appendix=matrix?rows.filter(row=>row.Remarks).map(row=>'<p><b>'+esc(row.LC)+'</b> '+esc(row.Remarks)+'</p>').join(''):'';
+  const page=`<style>@page{size:A4 landscape;margin:10mm}.sheet{max-width:296mm}.lar{font-size:10px}.lar h2{font-size:17px}.lar table{width:100%;border-collapse:collapse}.lar th,.lar td{border:1px solid #b8c4cb;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.lar th{background:#edf4f6}.lar tr{break-inside:avoid}</style>
+  <div class="lar"><b>${esc(state.settings.orgName)}</b><h2>${esc(name)}</h2><p>${esc(formatDateIn(TODAY_ISO))} · ${rows.length} rows</p>${prior}
+  <table><thead><tr>${labels.map(k=>'<th>'+esc(k)+'</th>').join('')}</tr></thead><tbody>${rows.map(x=>'<tr>'+labels.map(k=>'<td>'+esc(num(x[k]))+'</td>').join('')+'</tr>').join('')}</tbody></table>${appendix}</div>`;
+  triggerA4Print(page,name);
+}
 
-        const matrixRow = ensureLaMatrixRow(lc);
-        const lcMatrixDocs = matrixRow.docs || [];
-
-        return `
-          <div class="space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div>
-                  <button type="button" onclick="session.laDetailLc=null; renderApp();" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:text-sky-700 mb-2">
-                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to All LCs Matrix
-                  </button>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200 text-[11px] font-bold">${esc(lc)}</span>
-                    <span class="text-xs font-semibold text-slate-500">Railways Act Sec. 20A–20J</span>
-                  </div>
-                  <h2 class="mt-1.5 text-lg font-extrabold text-slate-900">Land Acquisition Compliance Register — ${esc(lc)}</h2>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
-                    Completed: ${doneActs} / ${totalActs} (${pctDone}%)
-                  </div>
-                  <div class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-800">
-                    In Progress: ${inProgActs}
-                  </div>
-                  <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
-                    Not Started: ${notStartedActs}
-                  </div>
-                  <button type="button" onclick="openLaMatrixDocsModal('${esc(lc)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-bold transition">
-                    <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> LC Docs (${lcMatrixDocs.length})
-                  </button>
-                  <button type="button" onclick="printLandAcquisitionReport('${esc(lc)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold transition">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print PDF
-                  </button>
-                  ${isHO() ? `
-                    <button type="button" onclick="openAddLaActivityModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm">
-                      <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Milestone
-                    </button>
-                  ` : ''}
-                </div>
-              </div>
-              <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                <span><b>${docsAttachedActs}</b> milestone supporting doc${docsAttachedActs === 1 ? '' : 's'} attached &middot; Click <b>+ Upload Doc</b> on any row to attach Gazette notifications, newspaper cuttings, or survey reports.</span>
-                <div class="flex items-center gap-1.5">
-                  <span>Filter:</span>
-                  ${['ALL', 'Completed', 'In Progress', 'Not Started'].map(st => {
-                    const act = (session.laStatusFilter || 'ALL') === st;
-                    return `<button type="button" onclick="session.laStatusFilter='${st}'; renderApp();" class="px-2 py-0.5 rounded-md font-semibold border transition ${act ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${st === 'ALL' ? 'All' : st}</button>`;
-                  }).join('')}
-                </div>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
-                      <th class="py-3 px-2.5 w-12 text-center">Sl</th>
-                      <th class="py-3 px-2.5 w-20">Section</th>
-                      <th class="py-3 px-3 min-w-[200px]">Activity / Milestone (as per Agreement)</th>
-                      <th class="py-3 px-2.5 w-36">Status</th>
-                      <th class="py-3 px-2.5 w-32">Date</th>
-                      <th class="py-3 px-3 min-w-[250px]">Details of Work Done This Period</th>
-                      <th class="py-3 px-3 min-w-[250px]">Remarks &amp; Supporting Documents</th>
-                      <th class="py-3 px-2.5 w-20 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-200">
-                    ${filteredActs.length === 0 ? `
-                      <tr><td colspan="8" class="p-8 text-center text-slate-500">No milestones match the active filter for ${esc(lc)}.</td></tr>
-                    ` : filteredActs.map(a => {
-                      const docs = getLaActivityDocs(a);
-                      return `
-                        <tr class="hover:bg-slate-50/80 align-top">
-                          <td class="py-3 px-2.5 text-center font-bold text-slate-700">${esc(a.slNo)}</td>
-                          <td class="py-3 px-2.5 whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 font-bold text-[11px]">${esc(a.section || a.clauseRef || '—')}</span>
-                          </td>
-                          <td class="py-3 px-3 font-semibold text-slate-900 leading-snug">${esc(a.title)}</td>
-                          <td class="py-3 px-2.5 whitespace-nowrap">
-                            <select onchange="updateLaActivityStatus('${esc(a.id)}', this.value)"
-                              class="px-2.5 py-1 rounded-full border text-[11px] font-bold cursor-pointer ${laStatusBadgeClass(a.status)}">
-                              ${LA_STATUSES.map(st => `<option value="${esc(st)}" ${a.status === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
-                            </select>
-                          </td>
-                          <td class="py-3 px-2.5 whitespace-nowrap font-semibold text-slate-700">${esc(formatLaDateDisplay(a.date))}</td>
-                          <td class="py-3 px-3 text-slate-700 leading-relaxed whitespace-pre-wrap break-words">${esc(a.details || '—')}</td>
-                          <td class="py-3 px-3 text-slate-700 leading-relaxed">
-                            <div class="whitespace-pre-wrap break-words ${(!a.evidence || a.evidence === '-') ? 'text-slate-400 italic' : 'text-slate-800 font-medium'}">${esc(a.evidence && a.evidence !== '-' ? a.evidence : 'No remarks yet')}</div>
-                            <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                              ${docs.map((d, dIdx) => `
-                                <button type="button" onclick="viewLaActivityDoc('${esc(a.id)}', ${dIdx})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold transition max-w-[200px]" title="View ${esc(d.name || 'Document')}">
-                                  <i data-lucide="file-text" class="w-3 h-3 shrink-0 text-emerald-600"></i>
-                                  <span class="truncate">${esc(d.name || 'View PDF')}</span>
-                                </button>
-                              `).join('')}
-                              <button type="button" onclick="openLaActivityDocsModal('${esc(a.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[10px] font-bold transition">
-                                <i data-lucide="upload" class="w-2.5 h-2.5"></i> ${docs.length ? 'Manage' : 'Upload Doc'}
-                              </button>
-                            </div>
-                          </td>
-                          <td class="py-3 px-2.5 text-right whitespace-nowrap space-x-1">
-                            <button type="button" onclick="openEditLaActivityModal('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold">Edit</button>
-                            ${isHO() ? `<button type="button" onclick="deleteLaActivity('${esc(a.id)}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded align-middle" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i></button>` : ''}
-                          </td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      // Default: Portfolio-wide LC x 10-Section Matrix View + Clear Remarks & Supporting Docs
-      const preferredOrder = ['LC-364','LC-337','LC-335','LC-333','LC-339','LC-336','LC-352','LC-342','LC-356','LC-350','LC-340','LC-338','LC-361','LC-362'];
-      const orderMap = new Map(preferredOrder.map((lc, i) => [lc, i]));
-      const orderedProjects = visProjects.slice().sort((a, b) => {
-        const ia = orderMap.has(a.lc) ? orderMap.get(a.lc) : 999;
-        const ib = orderMap.has(b.lc) ? orderMap.get(b.lc) : 999;
-        return ia - ib;
-      });
-
-      const filteredProjects = orderedProjects.filter(p => {
-        const row = ensureLaMatrixRow(p.lc);
-        const docNames = (row.docs || []).map(d => d.name || '').join(' ');
-        const searchFields = [p.lc, p.lc.replace('-', ' '), p.section, row.Remarks || '', docNames, ...LA_SECTIONS.map(s => row[s] || '')];
-        return matchesSearchAndLc(p.lc, searchFields);
-      });
-
-      const totalCells = filteredProjects.length * LA_SECTIONS.length;
-      let completedCells = 0;
-      let inProgCells = 0;
-      let totalMatrixDocs = 0;
-      filteredProjects.forEach(p => {
-        const r = ensureLaMatrixRow(p.lc);
-        LA_SECTIONS.forEach(sec => {
-          if (isLaCompleted(r[sec])) completedCells++;
-          else if (r[sec] === 'In Progress') inProgCells++;
-        });
-        totalMatrixDocs += (r.docs || []).length;
-      });
-      const totalMilestoneDocs = filteredProjects.reduce((sum, p) => {
-        return sum + (la.activities || []).filter(a => a.lc === p.lc).reduce((s2, a) => s2 + getLaActivityDocs(a).length, 0);
-      }, 0);
-      const allDocsCount = totalMatrixDocs + totalMilestoneDocs;
-      const remarksCount = filteredProjects.filter(p => (ensureLaMatrixRow(p.lc).remarks || '').trim().length > 0).length;
-
-      const matrixStatusOptions = [
-        { value: '', label: '—' },
-        { value: 'Completed', label: 'Done' },
-        { value: 'In Progress', label: 'In Prog.' }
-      ];
-
-      return `
-        <div class="space-y-4">
-          <!-- KPI Summary Strip -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Active LCs</span>
-                <i data-lucide="landmark" class="w-4 h-4 text-sky-600"></i>
-              </div>
-              <div class="mt-1.5 text-xl font-bold text-slate-900">${filteredProjects.length}</div>
-              <div class="mt-0.5 text-[11px] text-slate-500">Sec. 20A–20J compliance</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Sections Completed</span>
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
-              </div>
-              <div class="mt-1.5 text-xl font-bold text-emerald-700">${completedCells} <span class="text-sm font-medium text-slate-400">/ ${totalCells}</span></div>
-              <div class="mt-0.5 text-[11px] text-slate-500">${totalCells ? Math.round((completedCells / totalCells) * 100) : 0}% complete</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>In Progress</span>
-                <i data-lucide="clock" class="w-4 h-4 text-sky-600"></i>
-              </div>
-              <div class="mt-1.5 text-xl font-bold text-sky-700">${inProgCells}</div>
-              <div class="mt-0.5 text-[11px] text-slate-500">Active statutory stages</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-              <div class="flex items-center justify-between text-xs font-medium text-slate-500">
-                <span>Supporting Docs</span>
-                <i data-lucide="paperclip" class="w-4 h-4 text-indigo-600"></i>
-              </div>
-              <div class="mt-1.5 text-xl font-bold text-indigo-700">${allDocsCount}</div>
-              <div class="mt-0.5 text-[11px] text-slate-500">${totalMatrixDocs} LC &middot; ${totalMilestoneDocs} milestone</div>
-            </div>
-          </div>
-
-          <!-- Compact Matrix Table -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="font-bold text-slate-900 text-sm">Land Acquisition Statutory Matrix (Sec. 20A–20J)</h2>
-                <p class="text-[11px] text-slate-500">Click an LC number to open its milestone register &middot; Use <b>Upload</b> to attach supporting PDFs/images</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Done</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> In Prog.</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Pending</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">${remarksCount} LC${remarksCount === 1 ? '' : 's'} with remarks</span>
-                <button type="button" onclick="printLandAcquisitionReport()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-bold transition">
-                  <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Matrix PDF
-                </button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
-                    <th class="py-2.5 px-2.5 whitespace-nowrap sticky left-0 bg-slate-100 z-10 border-r border-slate-200">LC No</th>
-                    ${LA_SECTIONS.map(sec => `<th class="py-2.5 px-1 text-center whitespace-nowrap border-r border-slate-200 min-w-[74px]">${esc(sec)}</th>`).join('')}
-                    <th class="py-2.5 px-2.5 text-center whitespace-nowrap border-r border-slate-200 min-w-[116px]">Supporting Docs</th>
-                    <th class="py-2.5 px-2.5 text-center whitespace-nowrap min-w-[78px]">Progress</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-200">
-                  ${filteredProjects.length === 0 ? `
-                    <tr><td colspan="${LA_SECTIONS.length + 3}" class="p-8 text-center text-slate-500">No LCs match the active search or filter.</td></tr>
-                  ` : filteredProjects.map(p => {
-                    const row = ensureLaMatrixRow(p.lc);
-                    const hasDetail = (la.activities || []).some(a => a.lc === p.lc);
-                    const lcDocs = row.docs || [];
-                    const rowDone = LA_SECTIONS.filter(s => isLaCompleted(row[s])).length;
-                    const rowPct = Math.round((rowDone / LA_SECTIONS.length) * 100);
-                    return `
-                      <tr class="hover:bg-slate-50/80">
-                        <td class="py-2 px-2.5 whitespace-nowrap font-bold text-slate-900 sticky left-0 bg-white z-10 border-r border-slate-200">
-                          ${hasDetail ? `
-                            <button type="button" onclick="session.laDetailLc='${esc(p.lc)}'; renderApp();" class="inline-flex items-center gap-1 text-sky-700 hover:text-sky-900 hover:underline font-bold" title="Open ${esc(p.lc)} detailed milestones">${esc(p.lc.replace('-', ' '))}<i data-lucide="chevron-right" class="w-3 h-3"></i></button>
-                          ` : `<span>${esc(p.lc.replace('-', ' '))}</span>`}
-                        </td>
-                        ${LA_SECTIONS.map(sec => {
-                          const val = row[sec] || '';
-                          const badgeCls = val ? laStatusBadgeClass(val) : 'bg-white text-slate-400 border-slate-200';
-                          return `
-                            <td class="py-1.5 px-1 text-center whitespace-nowrap border-r border-slate-100">
-                              <select onchange="updateLaMatrixCell('${esc(p.lc)}', '${esc(sec)}', this.value)"
-                                aria-label="${esc(p.lc)} ${esc(sec)} status"
-                                title="${esc(sec)}: ${esc(val || 'Not set')}"
-                                class="w-full min-w-[68px] px-1 py-1 rounded-md border text-[10px] font-bold cursor-pointer ${badgeCls}">
-                                ${matrixStatusOptions.map(opt => `<option value="${esc(opt.value)}" ${val === opt.value ? 'selected' : ''}>${esc(opt.label)}</option>`).join('')}
-                              </select>
-                            </td>
-                          `;
-                        }).join('')}
-                        <td class="py-1.5 px-2 text-center whitespace-nowrap border-r border-slate-100">
-                          <div class="inline-flex items-center justify-center gap-1">
-                            ${lcDocs.length > 0 ? `
-                              <button type="button" onclick="viewLaMatrixDoc('${esc(p.lc)}', 0)" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold transition" title="View ${esc(lcDocs[0].name || 'PDF')}">
-                                <i data-lucide="file-text" class="w-3 h-3 text-emerald-600"></i> ${lcDocs.length > 1 ? `View (${lcDocs.length})` : 'View'}
-                              </button>
-                            ` : ''}
-                            <button type="button" onclick="openLaMatrixDocsModal('${esc(p.lc)}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[10px] font-bold transition" title="Upload or manage supporting documents for ${esc(p.lc)}">
-                              <i data-lucide="upload" class="w-2.5 h-2.5"></i> ${lcDocs.length > 0 ? 'Manage' : 'Upload'}
-                            </button>
-                          </div>
-                        </td>
-                        <td class="py-1.5 px-2.5 text-center whitespace-nowrap">
-                          <div class="flex items-center justify-center gap-1.5">
-                            <div class="w-10 h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${rowPct}%"></div></div>
-                            <span class="text-[10px] font-bold text-slate-700">${rowDone}/${LA_SECTIONS.length}</span>
-                          </div>
-                        </td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Always-Visible Remarks & Supporting Documents Panel (No Horizontal Scroll Needed) -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="font-bold text-slate-900 text-sm">Remarks &amp; Supporting Documents</h3>
-                <p class="text-[11px] text-slate-500">Full-width view so remarks and uploaded Gazette / survey / compensation files are always clearly visible</p>
-              </div>
-            </div>
-            <div class="divide-y divide-slate-200">
-              ${filteredProjects.length === 0 ? `
-                <div class="p-6 text-center text-xs text-slate-500">No LCs match the active search or filter.</div>
-              ` : filteredProjects.map(p => {
-                const row = ensureLaMatrixRow(p.lc);
-                const lcDocs = row.docs || [];
-                const hasDetail = (la.activities || []).some(a => a.lc === p.lc);
-                const actDocsCount = (la.activities || []).filter(a => a.lc === p.lc).reduce((s, a) => s + getLaActivityDocs(a).length, 0);
-                return `
-                  <div class="p-4 flex flex-col lg:flex-row lg:items-start gap-4 hover:bg-slate-50/60 transition">
-                    <div class="lg:w-36 shrink-0 space-y-1">
-                      <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 font-bold text-xs">${esc(p.lc.replace('-', ' '))}</span>
-                      </div>
-                      <div class="text-[11px] text-slate-500 leading-snug">${esc(p.district || p.section || '')}</div>
-                      ${hasDetail ? `
-                        <button type="button" onclick="session.laDetailLc='${esc(p.lc)}'; renderApp();" class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 hover:text-sky-800 hover:underline pt-0.5">
-                          <i data-lucide="list-checks" class="w-3 h-3"></i> View Milestones${actDocsCount ? ` (${actDocsCount} doc${actDocsCount === 1 ? '' : 's'})` : ''}
-                        </button>
-                      ` : ''}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Remarks</label>
-                      <textarea rows="2"
-                        data-la-remark-lc="${esc(p.lc)}"
-                        onchange="updateLaMatrixRemark('${esc(p.lc)}', this.value)"
-                        onblur="updateLaMatrixRemark('${esc(p.lc)}', this.value)"
-                        placeholder="Enter land acquisition remarks, bottlenecks, Gazette reference, valuation status, or pending actions..."
-                        class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 focus:outline-none text-xs text-slate-800 bg-white leading-relaxed resize-y">${esc(row.Remarks || '')}</textarea>
-                    </div>
-                    <div class="lg:w-80 shrink-0 space-y-1.5">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Supporting Documents (${lcDocs.length})</span>
-                        <button type="button" onclick="openLaMatrixDocsModal('${esc(p.lc)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold transition">
-                          <i data-lucide="upload" class="w-3 h-3"></i> Upload / Link
-                        </button>
-                      </div>
-                      ${lcDocs.length === 0 ? `
-                        <div class="px-3 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-[11px] text-slate-400">No supporting PDFs or links uploaded yet.</div>
-                      ` : `
-                        <div class="flex flex-col gap-1.5">
-                          ${lcDocs.map((d, dIdx) => `
-                            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs">
-                              <button type="button" onclick="viewLaMatrixDoc('${esc(p.lc)}', ${dIdx})" class="flex items-center gap-1.5 min-w-0 text-left text-emerald-900 hover:text-emerald-700 font-semibold" title="Open ${esc(d.name || 'Document')}">
-                                <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i>
-                                <span class="truncate">${esc(d.name || 'Supporting Document')}</span>
-                              </button>
-                              <button type="button" onclick="deleteLaMatrixDoc('${esc(p.lc)}', ${dIdx})" class="p-1 rounded text-rose-600 hover:bg-rose-100 shrink-0" title="Remove document">
-                                <i data-lucide="trash-2" class="w-3 h-3"></i>
-                              </button>
-                            </div>
-                          `).join('')}
-                        </div>
-                      `}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
 
     function computeBillRegisterRows(rawBills) {
       const sorted = rawBills.slice().sort((a, b) => {
@@ -6162,7 +6322,7 @@ function pendingButtons(kind){
     }
 
     function closeModal() {
-      if(trackerSaving)return;
+      if(trackerSaving||landSaving)return;
       leaveDraft();
       if(byId('scan-status')||byId('vault')||byId('changes-view'))byId('modal-body').replaceChildren();
       const root = document.getElementById('modal-root');
@@ -7403,492 +7563,6 @@ function pendingButtons(kind){
       window.open(url, '_blank', 'noopener');
     }
 
-    // --- Land Acquisition Activity, Parcel & Metadata Modals ---
-    function updateLaActivityStatus(actId, newStatus) {
-      const a = getLaData().activities.find(x => x.id === actId);
-      if (!a) return;
-      a.status = newStatus;
-      if (isLaCompleted(newStatus) && (!a.date || a.date === '-')) {
-        a.date = formatLaDateDisplay(TODAY_ISO);
-      }
-      logAudit('Updated LA Status', 'Land Acquisition', `${a.lc} ${a.section}`, `${a.title.slice(0, 40)} -> ${newStatus}`);
-      saveState();
-      renderApp();
-    }
-
-    function openLaMatrixDocsModal(lc) {
-      const row = ensureLaMatrixRow(lc);
-      const docs = row.docs || [];
-      openModal(`Supporting Documents & Remarks — ${lc}`, `
-        <div class="space-y-4 text-xs">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Remarks</label>
-            <textarea id="la-md-remarks" rows="3" placeholder="Enter land acquisition remarks, Gazette references, valuation status, or pending issues..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-sky-500 focus:outline-none">${esc(row.Remarks || '')}</textarea>
-            <div class="flex justify-end mt-1.5">
-              <button type="button" onclick="saveLaMatrixRemarksFromModal('${esc(lc)}')" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Save Remarks</button>
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
-            <div class="font-bold text-sky-950">Add Supporting Document (PDF / Image or Drive Link)</div>
-            <form onsubmit="addLaMatrixDoc(event, '${esc(lc)}')" class="space-y-2.5">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="font-semibold text-slate-700">Upload File(s) (PDF / Image)</label>
-                  <input id="la-md-file" type="file" multiple accept=".pdf,image/*" class="mt-1 w-full text-[11px] bg-white rounded-lg border border-slate-300 p-1.5" />
-                </div>
-                <div>
-                  <label class="font-semibold text-slate-700">Document Label (Optional)</label>
-                  <input id="la-md-label" type="text" placeholder="e.g. 20E Gazette Notification" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-                </div>
-              </div>
-              <div>
-                <label class="font-semibold text-slate-700">Or Paste Google Drive / Document URL</label>
-                <input id="la-md-drive" type="url" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-              </div>
-              <div class="flex justify-end">
-                <button type="submit" id="la-md-submit-btn" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold inline-flex items-center gap-1.5">
-                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Attach Document
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="space-y-2">
-            <div class="font-bold text-slate-800">Attached Documents (${docs.length})</div>
-            ${docs.length === 0 ? `<div class="p-3 rounded-xl border border-dashed border-slate-300 text-slate-400 text-center">No supporting documents attached yet.</div>` : `
-              <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
-                ${docs.map((d, idx) => `
-                  <div class="p-2.5 bg-white flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <i data-lucide="file-text" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                      <div class="min-w-0">
-                        <div class="font-semibold text-slate-900 truncate">${esc(d.name || 'Supporting Document')}</div>
-                        <div class="text-[10px] text-slate-500">${d.driveUrl ? 'Drive / Link' : 'Uploaded locally'}${d.uploadedAt ? ' &middot; ' + formatDateIn(d.uploadedAt) : ''}</div>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="viewLaMatrixDoc('${esc(lc)}', ${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">View</button>
-                      <button type="button" onclick="deleteLaMatrixDoc('${esc(lc)}', ${idx}, true)" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Remove"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-          <div class="flex justify-end pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Done</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function saveLaMatrixRemarksFromModal(lc) {
-      const val = (document.getElementById('la-md-remarks')?.value || '').trim();
-      const row = ensureLaMatrixRow(lc);
-      row.Remarks = val;
-      logAudit('Updated LA Remarks', 'Land Acquisition', lc, val.slice(0, 50));
-      saveState();
-      showToast('Remarks saved.', 'success');
-      renderApp();
-    }
-
-    async function addLaMatrixDoc(e, lc) {
-      e.preventDefault();
-      const row = ensureLaMatrixRow(lc);
-      const remarksEl = document.getElementById('la-md-remarks');
-      if (remarksEl) row.Remarks = remarksEl.value.trim();
-      const fInput = document.getElementById('la-md-file');
-      const files = fInput ? Array.from(fInput.files || []) : [];
-      const customLabel = (document.getElementById('la-md-label')?.value || '').trim();
-      const driveUrl = (document.getElementById('la-md-drive')?.value || '').trim();
-
-      if (!files.length && !driveUrl) {
-        showToast('Please select a file to upload or paste a Drive/Document URL.', 'warning');
-        return;
-      }
-
-      const btn = document.getElementById('la-md-submit-btn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Uploading...'; }
-      try {
-        if (files.length) {
-          for (const f of files) {
-            const up = await uploadBinaryFile(f, lc, 'Land Acquisition');
-        if(!up.dataUrl&&!up.driveUrl){return}
-            row.docs.push({
-              id: uid('la_doc'),
-              name: (files.length === 1 && customLabel) ? customLabel : up.name,
-              dataUrl: up.dataUrl || '',
-              driveUrl: up.driveUrl || (files.length === 1 ? driveUrl : ''),
-              type: up.type || f.type || 'application/pdf',
-              uploadedAt: TODAY_ISO,
-              uploadedBy: session.userName || 'User'
-            });
-          }
-        } else if (driveUrl) {
-          row.docs.push({
-            id: uid('la_doc'),
-            name: customLabel || 'Supporting Document Link',
-            dataUrl: '',
-            driveUrl,
-            type: 'text/uri-list',
-            uploadedAt: TODAY_ISO,
-            uploadedBy: session.userName || 'User'
-          });
-        }
-        logAudit('Added LA Supporting Doc', 'Land Acquisition', lc, files.length ? `${files.length} file(s)` : (customLabel || driveUrl));
-        saveState();
-        showToast('Supporting document attached.', 'success');
-        renderApp();
-        openLaMatrixDocsModal(lc);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Attach Document'; }
-      }
-    }
-
-    function deleteLaMatrixDoc(lc, idx, reopenModal = false) {
-      const row = ensureLaMatrixRow(lc);
-      const doc = (row.docs || [])[idx];
-      if (!doc) return;
-      openConfirmModal('Remove Supporting Document', `Remove "${doc.name || 'Document'}" from ${lc}?`, () => {
-        row.docs.splice(idx, 1);
-        logAudit('Deleted LA Supporting Doc', 'Land Acquisition', lc, doc.name || '');
-        saveState();
-        showToast('Document removed.', 'info');
-        renderApp();
-        if (reopenModal) openLaMatrixDocsModal(lc);
-      });
-    }
-
-    function openLaActivityDocsModal(actId) {
-      const a = (getLaData().activities || []).find(x => x.id === actId);
-      if (!a) return;
-      const docs = getLaActivityDocs(a);
-      openModal(`Supporting Docs — ${a.lc} ${a.section || ''}`, `
-        <div class="space-y-4 text-xs">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="font-bold text-slate-900">#${esc(a.slNo)} &middot; ${esc(a.title)}</div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2.5">
-            <div class="font-bold text-sky-950">Upload Supporting File or Add Link</div>
-            <form onsubmit="addLaActivityDoc(event, '${esc(a.id)}')" class="space-y-2.5">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="font-semibold text-slate-700">Upload File(s) (PDF / Image)</label>
-                  <input id="la-ad-file" type="file" multiple accept=".pdf,image/*" class="mt-1 w-full text-[11px] bg-white rounded-lg border border-slate-300 p-1.5" />
-                </div>
-                <div>
-                  <label class="font-semibold text-slate-700">Document Label (Optional)</label>
-                  <input id="la-ad-label" type="text" placeholder="e.g. Gazette Notification Copy" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-                </div>
-              </div>
-              <div>
-                <label class="font-semibold text-slate-700">Or Paste Google Drive / Document URL</label>
-                <input id="la-ad-drive" type="url" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-              </div>
-              <div class="flex justify-end">
-                <button type="submit" id="la-ad-submit-btn" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold inline-flex items-center gap-1.5">
-                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Attach Document
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="space-y-2">
-            <div class="font-bold text-slate-800">Attached Documents (${docs.length})</div>
-            ${docs.length === 0 ? `<div class="p-3 rounded-xl border border-dashed border-slate-300 text-slate-400 text-center">No supporting documents attached yet.</div>` : `
-              <div class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
-                ${docs.map((d, idx) => `
-                  <div class="p-2.5 bg-white flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <i data-lucide="file-text" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                      <div class="min-w-0">
-                        <div class="font-semibold text-slate-900 truncate">${esc(d.name || 'Supporting Document')}</div>
-                        <div class="text-[10px] text-slate-500">${d.driveUrl ? 'Drive / Link' : 'Uploaded locally'}</div>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="viewLaActivityDoc('${esc(a.id)}', ${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">View</button>
-                      <button type="button" onclick="deleteLaActivityDoc('${esc(a.id)}', ${idx})" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Remove"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-          <div class="flex justify-end pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Done</button>
-          </div>
-        </div>
-      `);
-    }
-
-    async function addLaActivityDoc(e, actId) {
-      e.preventDefault();
-      const a = (getLaData().activities || []).find(x => x.id === actId);
-      if (!a) return;
-      const fInput = document.getElementById('la-ad-file');
-      const files = fInput ? Array.from(fInput.files || []) : [];
-      const customLabel = (document.getElementById('la-ad-label')?.value || '').trim();
-      const driveUrl = (document.getElementById('la-ad-drive')?.value || '').trim();
-      if (!files.length && !driveUrl) {
-        showToast('Please select a file to upload or paste a Drive/Document URL.', 'warning');
-        return;
-      }
-      if (!Array.isArray(a.docs)) a.docs = getLaActivityDocs(a).map(d => ({ ...d, id: d.id === 'legacy' ? uid('la_doc') : d.id }));
-      const btn = document.getElementById('la-ad-submit-btn');
-      if (btn) { btn.disabled = true; btn.textContent = 'Uploading...'; }
-      try {
-        if (files.length) {
-          for (const f of files) {
-            const up = await uploadBinaryFile(f, a.lc, 'Land Acquisition');
-        if(!up.dataUrl&&!up.driveUrl){return}
-            const docObj = {
-              id: uid('la_doc'),
-              name: (files.length === 1 && customLabel) ? customLabel : up.name,
-              dataUrl: up.dataUrl || '',
-              driveUrl: up.driveUrl || (files.length === 1 ? driveUrl : ''),
-              type: up.type || f.type || 'application/pdf',
-              uploadedAt: TODAY_ISO,
-              uploadedBy: session.userName || 'User'
-            };
-            a.docs.push(docObj);
-            a.fileName = docObj.name;
-            if (docObj.dataUrl) a.fileUrl = docObj.dataUrl;
-            if (docObj.driveUrl) a.driveUrl = docObj.driveUrl;
-          }
-        } else if (driveUrl) {
-          const docObj = {
-            id: uid('la_doc'),
-            name: customLabel || 'Supporting Document Link',
-            dataUrl: '',
-            driveUrl,
-            type: 'text/uri-list',
-            uploadedAt: TODAY_ISO,
-            uploadedBy: session.userName || 'User'
-          };
-          a.docs.push(docObj);
-          if (!a.driveUrl) a.driveUrl = driveUrl;
-        }
-        logAudit('Added LA Milestone Doc', 'Land Acquisition', `${a.lc} ${a.section || ''}`, files.length ? `${files.length} file(s)` : (customLabel || driveUrl));
-        saveState();
-        showToast('Supporting document attached.', 'success');
-        renderApp();
-        openLaActivityDocsModal(actId);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Attach Document'; }
-      }
-    }
-
-    function deleteLaActivityDoc(actId, idx) {
-      const a = (getLaData().activities || []).find(x => x.id === actId);
-      if (!a) return;
-      const normalized = getLaActivityDocs(a);
-      const doc = normalized[idx];
-      if (!doc) return;
-      openConfirmModal('Remove Supporting Document', `Remove "${doc.name || 'Document'}"?`, () => {
-        normalized.splice(idx, 1);
-        a.docs = normalized;
-        if (normalized.length === 0) {
-          a.fileUrl = '';
-          a.fileName = '';
-          a.driveUrl = '';
-        } else {
-          a.fileName = normalized[0].name || '';
-          a.fileUrl = normalized[0].dataUrl || '';
-          a.driveUrl = normalized[0].driveUrl || '';
-        }
-        logAudit('Deleted LA Milestone Doc', 'Land Acquisition', `${a.lc} ${a.section || ''}`, doc.name || '');
-        saveState();
-        showToast('Document removed.', 'info');
-        renderApp();
-        openLaActivityDocsModal(actId);
-      });
-    }
-
-    function openEditLaActivityModal(actId) {
-      const a = getLaData().activities.find(x => x.id === actId);
-      if (!a) return;
-      const docs = getLaActivityDocs(a);
-      openModal(`Edit LA Milestone #${a.slNo} (${a.section || a.clauseRef || ''})`, `
-        <form onsubmit="saveLaActivityEdit(event, '${esc(a.id)}')" class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">Sl No</label><input id="la-act-sl" type="number" min="1" value="${esc(a.slNo)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" required /></div>
-            <div><label class="font-semibold">Section</label><input id="la-act-sec" type="text" value="${esc(a.section || a.clauseRef || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" required /></div>
-            <div><label class="font-semibold">Status</label><select id="la-act-status" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_STATUSES.map(st => `<option value="${esc(st)}" ${a.status === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}</select></div>
-          </div>
-          <div><label class="font-semibold">Activity / Milestone (as per Agreement)</label><input id="la-act-title" type="text" value="${esc(a.title || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" required /></div>
-          <div><label class="font-semibold">Date (Completed / Target)</label><input id="la-act-date" type="text" value="${esc(displayStamp(a.date || '-'))}" placeholder="DD-MM-YYYY or -" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          <div><label class="font-semibold">Details of Work Done This Period</label><textarea id="la-act-details" rows="3" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(a.details || '')}</textarea></div>
-          <div><label class="font-semibold">Remarks / Supporting Reference</label><textarea id="la-act-ev" rows="2" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(a.evidence || '')}</textarea></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-sky-50/60 border border-sky-200">
-            <div><label class="font-semibold text-slate-800">Upload Supporting PDF / Image</label><input id="la-act-file" type="file" multiple accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
-            <div><label class="font-semibold text-slate-800">Drive / Document Link (Optional)</label><input id="la-act-drv" type="url" value="${esc(a.driveUrl || '')}" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" /></div>
-            ${docs.length ? `<div class="sm:col-span-2 flex flex-wrap items-center gap-1.5 pt-1 border-t border-sky-200/70">
-              <span class="text-[10px] font-bold text-slate-600">Already attached:</span>
-              ${docs.map((d, i) => `<button type="button" onclick="viewLaActivityDoc('${esc(a.id)}', ${i})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-emerald-200 text-emerald-800 text-[10px] font-semibold"><i data-lucide="file-text" class="w-2.5 h-2.5"></i> ${esc(d.name || 'Doc')}</button>`).join('')}
-            </div>` : ''}
-          </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Save Milestone</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function loadSeedLaFor352() {
-      if(cloud.token||TEAM_ONLY)return;
-      const seed = buildSeedData().landAcquisition;
-      state.landAcquisition = seed;
-      logAudit('Loaded Seed LA Data', 'Land Acquisition', 'LC-352', '10 LA milestones');
-      saveState();
-      showToast('Loaded LC-352 Land Acquisition Milestones (10 rows).', 'success');
-      renderApp();
-    }
-
-    async function saveLaActivityEdit(e, actId) {
-      e.preventDefault();
-      const a = getLaData().activities.find(x => x.id === actId);
-      if (!a) return;
-      a.slNo = Number(document.getElementById('la-act-sl').value) || a.slNo;
-      a.section = document.getElementById('la-act-sec').value.trim();
-      a.clauseRef = a.section;
-      a.title = document.getElementById('la-act-title').value.trim();
-      a.status = document.getElementById('la-act-status').value;
-      a.date = document.getElementById('la-act-date').value.trim() || '-';
-      a.details = document.getElementById('la-act-details').value.trim();
-      a.evidence = document.getElementById('la-act-ev').value.trim() || '-';
-      let driveUrl = document.getElementById('la-act-drv').value.trim();
-      const fInput = document.getElementById('la-act-file');
-      const files = fInput ? Array.from(fInput.files || []) : [];
-      if (!Array.isArray(a.docs)) a.docs = getLaActivityDocs(a).map(d => ({ ...d, id: d.id === 'legacy' ? uid('la_doc') : d.id }));
-      if (files.length) {
-        for (const f of files) {
-          const up = await uploadBinaryFile(f, a.lc, 'Land Acquisition');
-        if(!up.dataUrl&&!up.driveUrl){return}
-          a.fileUrl = up.dataUrl;
-          a.fileName = up.name;
-          if (up.driveUrl) driveUrl = up.driveUrl;
-          a.docs.push({
-            id: uid('la_doc'),
-            name: up.name,
-            dataUrl: up.dataUrl || '',
-            driveUrl: up.driveUrl || '',
-            type: up.type || f.type || 'application/pdf',
-            uploadedAt: TODAY_ISO,
-            uploadedBy: session.userName || 'User'
-          });
-          if (!a.evidence || a.evidence === '-') a.evidence = up.name;
-        }
-      }
-      a.driveUrl = driveUrl;
-      logAudit('Edited LA Milestone', 'Land Acquisition', `${a.lc} ${a.section}`, a.status);
-      saveState(); closeModal(); showToast('LA Milestone updated.', 'success'); renderApp();
-    }
-
-    function openAddLaActivityModal() {
-      if (!isHO()) return;
-      const la = getLaData();
-      const nextSl = (la.activities || []).reduce((m, x) => Math.max(m, Number(x.slNo) || 0), 0) + 1;
-      const defLc = session.laDetailLc || (session.globalLc !== 'ALL' ? session.globalLc : '');
-      openModal('Add Land Acquisition Milestone', `
-        <form onsubmit="saveNewLaActivity(event)" class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">LC</label><select id="nla-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(defLc)}</select></div>
-            <div><label class="font-semibold">Sl No</label><input id="nla-sl" type="number" min="1" value="${nextSl}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" required /></div>
-            <div><label class="font-semibold">Section</label><input id="nla-sec" placeholder="e.g. 20F(4&5)" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" required /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Status</label><select id="nla-status" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_STATUSES.map(st => `<option>${esc(st)}</option>`).join('')}</select></div>
-            <div><label class="font-semibold">Date (Completed / Target)</label><input id="nla-date" type="text" value="-" placeholder="DD-MM-YYYY or -" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div><label class="font-semibold">Activity / Milestone (as per Agreement)</label><input id="nla-title" type="text" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          <div><label class="font-semibold">Details of Work Done This Period</label><textarea id="nla-details" rows="2" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea></div>
-          <div><label class="font-semibold">Remarks / Supporting Reference</label><textarea id="nla-ev" rows="2" placeholder="Remarks or reference details..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-sky-50/60 border border-sky-200">
-            <div><label class="font-semibold text-slate-800">Upload Supporting PDF / Image</label><input id="nla-file" type="file" multiple accept=".pdf,image/*" class="mt-1 w-full text-[11px]" /></div>
-            <div><label class="font-semibold text-slate-800">Drive / Document Link (Optional)</label><input id="nla-drv" type="url" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" /></div>
-          </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Add Milestone</button>
-          </div>
-        </form>
-      `);
-    }
-
-    async function saveNewLaActivity(e) {
-      e.preventDefault();
-      const la = getLaData();
-      const lc = document.getElementById('nla-lc').value;
-      const slNo = Number(document.getElementById('nla-sl').value) || ((la.activities || []).length + 1);
-      const sec = document.getElementById('nla-sec').value.trim();
-      let driveUrl = (document.getElementById('nla-drv')?.value || '').trim();
-      let fileUrl = '';
-      let fileName = '';
-      const docs = [];
-      const fInput = document.getElementById('nla-file');
-      const files = fInput ? Array.from(fInput.files || []) : [];
-      for (const f of files) {
-        const up = await uploadBinaryFile(f, lc, 'Land Acquisition');
-        if(!up.dataUrl&&!up.driveUrl){return}
-        fileUrl = up.dataUrl || '';
-        fileName = up.name;
-        if (up.driveUrl) driveUrl = up.driveUrl;
-        docs.push({
-          id: uid('la_doc'),
-          name: up.name,
-          dataUrl: up.dataUrl || '',
-          driveUrl: up.driveUrl || '',
-          type: up.type || f.type || 'application/pdf',
-          uploadedAt: TODAY_ISO,
-          uploadedBy: session.userName || 'User'
-        });
-      }
-      if (!files.length && driveUrl) {
-        docs.push({
-          id: uid('la_doc'),
-          name: 'Supporting Document Link',
-          dataUrl: '',
-          driveUrl,
-          type: 'text/uri-list',
-          uploadedAt: TODAY_ISO,
-          uploadedBy: session.userName || 'User'
-        });
-      }
-      la.activities.push({
-        id: uid('la_ms'),
-        lc,
-        slNo,
-        section: sec,
-        clauseRef: sec,
-        title: document.getElementById('nla-title').value.trim(),
-        status: document.getElementById('nla-status').value,
-        date: document.getElementById('nla-date').value.trim() || '-',
-        details: document.getElementById('nla-details').value.trim(),
-        evidence: document.getElementById('nla-ev').value.trim() || '-',
-        fileUrl,
-        fileName,
-        driveUrl,
-        docs
-      });
-      logAudit('Added LA Milestone', 'Land Acquisition', `${lc} ${sec}`, '');
-      saveState(); closeModal(); showToast('LA Milestone added.', 'success'); renderApp();
-    }
-
-    function deleteLaActivity(actId) {
-      if (!isHO()) return;
-      const la = getLaData();
-      const a = (la.activities || []).find(x => x.id === actId);
-      if (!a) return;
-      openConfirmModal('Delete LA Milestone', `Remove #${a.slNo} (${a.section}) — "${a.title}"?`, () => {
-        la.activities = la.activities.filter(x => x.id !== actId);
-        logAudit('Deleted LA Milestone', 'Land Acquisition', `${a.lc} ${a.section}`, a.title.slice(0, 40));
-        saveState(); showToast('LA Milestone deleted.', 'info'); renderApp();
-      });
-    }
 
     function openConfirmModal(title, message, onConfirm) {
       window._pendingConfirmAction = onConfirm;
@@ -7909,278 +7583,6 @@ function pendingButtons(kind){
       if (typeof fn === 'function') fn();
     }
 
-    function openAddLaParcelModal() {
-      openEditLaParcelModal(null);
-    }
-
-    function openEditLaParcelModal(parcelId = null) {
-      const la = getLaData();
-      const p = parcelId ? la.parcels.find(x => x.id === parcelId) : null;
-      openModal(p ? `Edit Land Parcel — ${p.village} (${p.newLpm})` : 'Add Land Parcel (20E Schedule)', `
-        <form onsubmit="saveLaParcel(event, '${p ? esc(p.id) : ''}')" class="space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">LC</label><select id="lp-lc" ${isLcLocked() ? 'disabled' : ''} class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(p ? p.lc : (session.globalLc !== 'ALL' ? session.globalLc : ''))}</select></div>
-            <div><label class="font-semibold">Mandal</label><input id="lp-mandal" value="${esc(p ? p.mandal : 'Sompeta')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Village</label><input id="lp-village" value="${esc(p ? p.village : '')}" required placeholder="e.g. Korlam" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">Mother LPM / Sy No</label><input id="lp-mother" value="${esc(p ? p.motherLpm : '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">New LPM / Sy No</label><input id="lp-new" value="${esc(p ? p.newLpm : '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Acquired Extent (Acres)</label><input id="lp-ext" type="number" step="0.001" min="0" value="${p ? Number(p.extentAcres) : 0}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="font-semibold">Land Type</label><select id="lp-type" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="PRIVATE" ${p && p.landType === 'PRIVATE' ? 'selected' : ''}>PRIVATE</option><option value="GOVERNMENT" ${p && p.landType === 'GOVERNMENT' ? 'selected' : ''}>GOVERNMENT</option></select></div>
-            <div><label class="font-semibold">Classification</label><select id="lp-cls" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${['Dry', 'Manavari', 'Wet', 'Poramboke'].map(c => `<option ${p && p.classification.toLowerCase() === c.toLowerCase() ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-            <div><label class="font-semibold">LA Stage</label><select id="lp-stage" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_PARCEL_STATUSES.map(st => `<option ${p && p.laStatus === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}</select></div>
-          </div>
-          <div><label class="font-semibold">Pattadar / Enjoyer Name</label><input id="lp-pat" value="${esc(p ? p.pattadar : '')}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="font-semibold">Trees (if any)</label><input id="lp-trees" value="${esc(p ? p.trees : 'Nil')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Structures (if any)</label><input id="lp-struct" value="${esc(p ? p.structures : 'Nil')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div><label class="font-semibold">Award Amount (₹)</label><input id="lp-award" type="number" min="0" value="${p ? (Number(p.awardAmount) || 0) : 0}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" /></div>
-            <div><label class="font-semibold">Payment Status (20H)</label><select id="lp-pay" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${LA_PAYMENT_STATUSES.map(st => `<option ${(p && p.paymentStatus === st) ? 'selected' : ''}>${esc(st)}</option>`).join('')}</select></div>
-            <div><label class="font-semibold">Possession Date (20I)</label><input id="lp-poss" type="date" value="${esc(p ? (p.possessionDate || '') : '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" /></div>
-          </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">${p ? 'Update Parcel' : 'Save Parcel'}</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveLaParcel(e, parcelId = '') {
-      e.preventDefault();
-      const la = getLaData();
-      const ex = parcelId ? la.parcels.find(x => x.id === parcelId) : null;
-      const payload = {
-        id: ex ? ex.id : uid('la_prc'),
-        lc: document.getElementById('lp-lc').value,
-        mandal: document.getElementById('lp-mandal').value.trim(),
-        village: document.getElementById('lp-village').value.trim(),
-        motherLpm: document.getElementById('lp-mother').value.trim(),
-        newLpm: document.getElementById('lp-new').value.trim(),
-        extentAcres: Number(document.getElementById('lp-ext').value) || 0,
-        landType: document.getElementById('lp-type').value,
-        classification: document.getElementById('lp-cls').value,
-        laStatus: document.getElementById('lp-stage').value,
-        pattadar: document.getElementById('lp-pat').value.trim(),
-        trees: document.getElementById('lp-trees').value.trim() || 'Nil',
-        structures: document.getElementById('lp-struct').value.trim() || 'Nil',
-        awardAmount: Number(document.getElementById('lp-award').value) || 0,
-        paymentStatus: document.getElementById('lp-pay').value,
-        possessionDate: document.getElementById('lp-poss').value
-      };
-      if (ex) {
-        Object.assign(ex, payload);
-        logAudit('Edited Land Parcel', 'Land Acquisition', `${payload.village} ${payload.newLpm}`, '');
-        showToast('Land parcel updated.', 'success');
-      } else {
-        la.parcels.push(payload);
-        logAudit('Added Land Parcel', 'Land Acquisition', `${payload.village} ${payload.newLpm}`, '');
-        showToast('Land parcel added.', 'success');
-      }
-      saveState(); closeModal(); renderApp();
-    }
-
-    function deleteLaParcel(parcelId) {
-      if (!isHO()) return;
-      openConfirmModal('Delete Land Parcel', 'Delete this land parcel?', () => {
-        const la = getLaData();
-        la.parcels = la.parcels.filter(x => x.id !== parcelId);
-        saveState(); showToast('Land parcel deleted.', 'info'); renderApp();
-      });
-    }
-
-    function openEditLaMetaModal(lc) {
-      if (!isHO()) return;
-      const la = getLaData();
-      const m = (la.meta && la.meta[lc]) || {};
-      openModal(`Edit LA Metadata — ${lc}`, `
-        <form onsubmit="saveLaMeta(event, '${esc(lc)}')" class="space-y-3 text-xs">
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="font-semibold">Contract Ref</label><input id="lm-cref" value="${esc(m.contractRef || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">20A Gazette Ref</label><input id="lm-gaz" value="${esc(m.gazette20A || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">District</label><input id="lm-dist" value="${esc(m.district || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Division / Mandal</label><input id="lm-mandal" value="${esc(m.mandal || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Villages Covered</label><input id="lm-vil" value="${esc(m.villages || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">Current Statutory Stage</label><input id="lm-stage" value="${esc(m.currentStage || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">20A Gazette Date (1-Yr 20E Rule)</label><input id="lm-20a-date" type="date" value="${esc(m.gazette20ADate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-            <div><label class="font-semibold">20E Gazette Date (1-Yr 20F Rule)</label><input id="lm-20e-date" type="date" value="${esc(m.gazette20EDate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
-          </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Save Metadata</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function saveLaMeta(e, lc) {
-      e.preventDefault();
-      const la = getLaData();
-      if (!la.meta) la.meta = {};
-      la.meta[lc] = {
-        ...(la.meta[lc] || {}),
-        contractRef: document.getElementById('lm-cref').value.trim(),
-        gazette20A: document.getElementById('lm-gaz').value.trim(),
-        district: document.getElementById('lm-dist').value.trim(),
-        mandal: document.getElementById('lm-mandal').value.trim(),
-        villages: document.getElementById('lm-vil').value.trim(),
-        currentStage: document.getElementById('lm-stage').value.trim(),
-        gazette20ADate: document.getElementById('lm-20a-date').value,
-        gazette20EDate: document.getElementById('lm-20e-date').value
-      };
-      saveState(); closeModal(); showToast('LA metadata updated.', 'success'); renderApp();
-    }
-
-    function importLaExcel(e) {
-      const f = e.target.files[0];
-      e.target.value = '';
-      if (!f) return;
-      if (typeof XLSX === 'undefined') {
-        showToast('Excel parser library not loaded (check internet connection).', 'error');
-        return;
-      }
-      const targetLc = (session.globalLc !== 'ALL' ? session.globalLc : (state.projects[0] ? state.projects[0].lc : 'LC-352'));
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array', cellDates: true });
-          const imported = [];
-          let counter = 1;
-          wb.SheetNames.forEach(sname => {
-            if (sname.toLowerCase() === 'dashboard') return;
-            const ws = wb.Sheets[sname];
-            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-            let part = 'Part A: Scope of Work';
-            rows.forEach(r => {
-              const c0 = r[0];
-              if (typeof c0 === 'string' && c0.toUpperCase().includes('PART A')) { part = 'Part A: Scope of Work'; return; }
-              if (typeof c0 === 'string' && c0.toUpperCase().includes('PART B')) { part = 'Part B: Schedule & Deliverables'; return; }
-              const sl = Number(c0);
-              if (Number.isInteger(sl) && sl > 0 && r[1]) {
-                const fmtD = (v) => {
-                  if (v instanceof Date && !isNaN(v)) {
-                    return `${v.getFullYear()}-${String(v.getMonth() + 1).padStart(2, '0')}-${String(v.getDate()).padStart(2, '0')}`;
-                  }
-                  return String(v || '').trim();
-                };
-                if (part.startsWith('Part A')) {
-                  imported.push({
-                    id: uid('la_act_' + counter++), lc: targetLc, section: sname, part, slNo: sl,
-                    clauseRef: String(r[1] || '').trim(), title: String(r[2] || '').trim(),
-                    timeline: '', deliverable: '', status: String(r[3] || 'Not Started').trim(),
-                    date: fmtD(r[4]), evidence: String(r[5] || '').trim(), driveUrl: ''
-                  });
-                } else {
-                  imported.push({
-                    id: uid('la_act_' + counter++), lc: targetLc, section: sname, part, slNo: sl,
-                    clauseRef: String(r[3] || '').trim(), title: String(r[1] || '').trim(),
-                    timeline: String(r[2] || '').trim(), deliverable: String(r[4] || '').trim(),
-                    status: String(r[5] || 'Not Started').trim(), date: fmtD(r[6]),
-                    evidence: String(r[7] || '').trim(), driveUrl: ''
-                  });
-                }
-              }
-            });
-          });
-          if (!imported.length) {
-            showToast('No LA activity rows recognized in this workbook.', 'warning');
-            return;
-          }
-          const la = getLaData();
-          la.activities = la.activities.filter(a => a.lc !== targetLc).concat(imported);
-          logAudit('Imported LA Excel', 'Land Acquisition', targetLc, `${imported.length} items from ${f.name}`);
-          saveState();
-          showToast(`Imported ${imported.length} LA items for ${targetLc} from ${f.name}.`, 'success');
-          renderApp();
-        } catch (err) {
-          showToast('Failed to parse Excel file: ' + err.message, 'error');
-        }
-      };
-      reader.readAsArrayBuffer(f);
-    }
-
-    function print20eScheduleA4() {
-      const visProjects = getVisibleProjects();
-      const visLcSet = new Set(visProjects.map(p => p.lc));
-      const parcels = (getLaData().parcels || []).filter(p => visLcSet.has(p.lc));
-      const totalAcres = parcels.reduce((s, p) => s + (Number(p.extentAcres) || 0), 0);
-      const htmlContent = `
-        <div style="font-family: Inter, Arial, sans-serif; color:#111; padding:10px; font-size:11px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #008FD5; padding-bottom:8px; margin-bottom:12px;">
-            <div style="font-size:18px; font-weight:800; color:#F5008F;">KRISHI INFRATECH</div>
-            <div style="text-align:right;"><b>SECTION 20E LAND SCHEDULES</b><br/>Total: ${parcels.length} Parcels &middot; ${totalAcres.toFixed(2)} Acres</div>
-          </div>
-          <table style="width:100%; border-collapse:collapse; font-size:10px;">
-            <thead>
-              <tr style="background:#f1f5f9;">
-                <th style="border:1px solid #cbd5e1; padding:4px;">Sl.</th>
-                <th style="border:1px solid #cbd5e1; padding:4px;">Village</th>
-                <th style="border:1px solid #cbd5e1; padding:4px;">Mother LPM</th>
-                <th style="border:1px solid #cbd5e1; padding:4px;">New LPM</th>
-                <th style="border:1px solid #cbd5e1; padding:4px; text-align:right;">Extent (Ac)</th>
-                <th style="border:1px solid #cbd5e1; padding:4px;">Classification</th>
-                <th style="border:1px solid #cbd5e1; padding:4px;">Type</th>
-                <th style="border:1px solid #cbd5e1; padding:4px;">Pattadar / Enjoyer</th>
-                <th style="border:1px solid #cbd5e1; padding:4px;">Trees / Struct</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${parcels.map((p, i) => `<tr>
-                <td style="border:1px solid #cbd5e1; padding:4px; text-align:center;">${i + 1}</td>
-                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.village)}</td>
-                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.motherLpm)}</td>
-                <td style="border:1px solid #cbd5e1; padding:4px;"><b>${esc(p.newLpm)}</b></td>
-                <td style="border:1px solid #cbd5e1; padding:4px; text-align:right;">${(Number(p.extentAcres) || 0).toFixed(2)}</td>
-                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.classification)}</td>
-                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.landType)}</td>
-                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.pattadar)}</td>
-                <td style="border:1px solid #cbd5e1; padding:4px;">${esc(p.trees)} / ${esc(p.structures)}</td>
-              </tr>`).join('')}
-            </tbody>
-            <tfoot>
-              <tr style="background:#e2e8f0; font-weight:bold;">
-                <td colspan="4" style="border:1px solid #cbd5e1; padding:5px;">Total Acquired Land Extent</td>
-                <td style="border:1px solid #cbd5e1; padding:5px; text-align:right;">${totalAcres.toFixed(2)}</td>
-                <td colspan="4" style="border:1px solid #cbd5e1; padding:5px;"></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>`;
-      triggerA4Print(htmlContent, '20E Land Schedules');
-    }
-
-    function export20eExcel() {
-      const visProjects = getVisibleProjects();
-      const visLcSet = new Set(visProjects.map(p => p.lc));
-      const parcels = (getLaData().parcels || []).filter(p => visLcSet.has(p.lc));
-      if (!parcels.length) { showToast('No land parcels to export.', 'warning'); return; }
-      const totalAcres = parcels.reduce((s, p) => s + (Number(p.extentAcres) || 0), 0);
-      const rowsHtml = parcels.map((p, i) => `<tr>
-        <td>${i + 1}</td><td>${esc(p.lc)}</td><td>${esc(p.mandal)}</td><td>${esc(p.village)}</td>
-        <td>${esc(p.motherLpm)}</td><td>${esc(p.newLpm)}</td><td>${(Number(p.extentAcres) || 0).toFixed(2)}</td>
-        <td>${esc(p.classification)}</td><td>${esc(p.landType)}</td><td>${esc(p.pattadar)}</td>
-        <td>${esc(p.trees)}</td><td>${esc(p.structures)}</td><td>${Number(p.awardAmount) || 0}</td><td>${esc(p.paymentStatus || 'Pending')}</td>
-      </tr>`).join('');
-      const xls = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"/></head><body>
-        <table border="1">
-          <tr><th colspan="14">Section 20E Land Schedules (${parcels.length} Parcels — ${totalAcres.toFixed(2)} Acres)</th></tr>
-          <tr><th>Sl.</th><th>LC</th><th>Mandal</th><th>Village</th><th>Mother LPM</th><th>New LPM</th><th>Extent (Ac)</th><th>Classification</th><th>Type</th><th>Pattadar/Enjoyer</th><th>Trees</th><th>Structures</th><th>Award (INR)</th><th>Payment Status</th></tr>
-          ${rowsHtml}
-        </table></body></html>`;
-      const blob = new Blob([xls], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `krishi_rob_20E_land_schedules_${TODAY_ISO}.xls`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      showToast('Exported 20E Land Schedules to Excel.', 'success');
-    }
 
     // --- Project Detail Modal (Milestones & BG/CAR) ---
     function openProjectDetailModal(lc) {
@@ -9361,8 +8763,8 @@ function pendingButtons(kind){
       const totalContract = state.projects.reduce((s, p) => s + (Number(p.contractValue) || 0), 0);
       const totalBilled = state.bills.reduce((s, b) => s + (Number(b.grossAmount) || 0), 0);
       const la = getLaData();
-      const laMatrix = la.matrix || {};
-      const totalLaCells = state.projects.length * LA_SECTIONS.length;
+      const laMatrix=Object.fromEntries(state.projects.map(p=>[p.lc,Object.fromEntries(landStageRows(p.lc,la).filter(s=>s.standard).map(s=>[s.section,s.status]))]));
+      const totalLaCells = state.projects.reduce((n,p)=>n+LA_SECTIONS.filter(sec=>laMatrix[p.lc][sec]!=='Not Applicable').length,0);
       let doneLaCells = 0;
       state.projects.forEach(p => {
         const r = laMatrix[p.lc] || {};
@@ -9413,7 +8815,7 @@ function pendingButtons(kind){
                 <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${esc(pbgLabel)}</td>
                 <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${pLtr}</td>
                 <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${pClmDone}/8</td>
-                <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${pLaDone}/${LA_SECTIONS.length}</td>
+                <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${pLaDone}/${LA_SECTIONS.filter(sec=>row[sec]!=='Not Applicable').length}</td>
                 <td style="border:1px solid #cbd5e1; padding:5px; text-align:center;">${done}/8</td>
                 <td style="border:1px solid #cbd5e1; padding:5px; text-align:right;">${formatINR(billed)}</td>
               </tr>`;
@@ -9571,36 +8973,7 @@ function pendingButtons(kind){
             'Date of Receipt': row.bill.receivedDate ? formatDateIn(row.bill.receivedDate) : ''
           }));
       } else if (tab === 'Land Acquisition') {
-        const la = getLaData();
-        if (session.laDetailLc) {
-          rows = (la.activities || [])
-            .filter(a => a.lc === session.laDetailLc)
-            .sort((a, b) => (Number(a.slNo) || 0) - (Number(b.slNo) || 0))
-            .map(a => ({
-              'Sl No': a.slNo,
-              'Section': a.section || a.clauseRef || '',
-              'Activity / Milestone (as per Agreement)': a.title,
-              'Status': a.status,
-              'Date (Completed / Target)': formatLaDateDisplay(a.date),
-              'Details of Work Done This Period': a.details || '',
-              'Remarks / Supporting Reference': a.evidence || '-',
-              'Supporting Documents': getLaActivityDocs(a).map(d => d.driveUrl ? `${d.name} (${d.driveUrl})` : d.name).join(' | ')
-            }));
-        } else {
-          const preferredOrder = ['LC-364','LC-337','LC-335','LC-333','LC-339','LC-336','LC-352','LC-342','LC-356','LC-350','LC-340','LC-338','LC-361','LC-362'];
-          const orderMap = new Map(preferredOrder.map((lc, i) => [lc, i]));
-          rows = getVisibleProjects()
-            .slice()
-            .sort((a, b) => (orderMap.has(a.lc) ? orderMap.get(a.lc) : 999) - (orderMap.has(b.lc) ? orderMap.get(b.lc) : 999))
-            .map(p => {
-              const r = ensureLaMatrixRow(p.lc);
-              const out = { 'LC No': p.lc.replace('-', ' ') };
-              LA_SECTIONS.forEach(sec => { out[sec] = r[sec] || ''; });
-              out['Remarks'] = r.Remarks || '';
-              out['Supporting Documents'] = (r.docs || []).map(d => d.driveUrl ? `${d.name} (${d.driveUrl})` : d.name).join(' | ');
-              return out;
-            });
-        }
+        rows = landReportRows().rows.map(row=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'"+v:v])));
       } else if (tab === 'PBG Tracker') {
         const preferredOrder = ['LC-364','LC-337','LC-335','LC-333','LC-339','LC-336','LC-352','LC-342','LC-356','LC-350','LC-340','LC-338','LC-361','LC-362'];
         const orderMap = new Map(preferredOrder.map((lc, i) => [lc, i]));
@@ -10094,7 +9467,7 @@ function pendingButtons(kind){
         const late=p.targetDate<TODAY_ISO;
         push('Agreements',p.lc,p.agreementNo||p.name,late?'Completion target passed':'Completion target approaching',p.lc,p.targetDate,late?0:1);
       }
-      for(const a of getLaDeadlineAlerts())if(!a.hasDate||a.rem<=45)push('Land Acquisition',a.lc,a.rule,!a.hasDate?'Add gazette date':a.rem<0?'Overdue':'Due soon',a.lc,a.due,a.rem<0?0:1);
+      for(const a of getLaDeadlineAlerts())if(!a.hasDate||a.rem<=45)push('Land Acquisition',a.lc,a.rule,!a.hasDate?'Add gazette date':a.rem<0?'Overdue':'Due soon',a.section||a.lc,a.due,a.rem<0?0:1);
       if(isHO())for(const r of computeBillRegisterRows(state.bills.filter(b=>visible.has(b.lc)))){
         if(r.netPayable-r.amountReceived>.009)push('Bill Copies',r.bill.lc,r.bill.billNo||'Bill',formatINR(r.netPayable-r.amountReceived)+' outstanding',r.bill.billNo,r.bill.billDate,3);
       }
@@ -10127,8 +9500,21 @@ function pendingButtons(kind){
       }
       for(const d of state.drawings)if(visible.has(d.lc))add('Design & Drawings',d.lc,d.title,[d.drawingNo,d.revision,d.status],d.drawingNo||d.title,[d.approvalRef,d.category,d.submittedDate,d.approvalDate,d.fileName]);
       for(const c of state.claims)if(visible.has(c.lc))add('Claims 31(1)',c.lc,c.quarter+' claim',[getClaimStatus(c).label,c.actualDate||c.targetDate,c.remarks],c.quarter,[c.pdfName,c.amountClaimed,c.targetDate]);
-      for(const a of la.activities||[])if(visible.has(a.lc))add('Land Acquisition',a.lc,a.title,[a.section,a.clauseRef,a.status,a.date],a.title||a.section,[a.evidence,a.details,...getLaActivityDocs(a).map(d=>d.name)],true);
-      for(const a of la.parcels||[])if(visible.has(a.lc))add('Land Acquisition',a.lc,a.surveyNo||'Land parcel',[a.village,a.status,a.ownerName],a.lc,[a.paymentStatus,a.remarks]);
+      if(tabs.some(t=>t.id==='Land Acquisition'))for(const project of projects){
+        const r=landRecord(project);
+        for(const s of r.stages){
+          if(!s.act&&s.status==='Not Started'&&!s.target&&!s.docs.length&&!s.next&&!s.owner&&!s.remarks)continue;
+          add('Land Acquisition',r.lc,s.title,[s.section,s.status,s.target||s.actual],s.section,[s.owner,s.next,s.act?.title,s.details,s.remarks,...s.docs.map(d=>d.name)],true);
+        }
+        for(const x of r.parcels){
+          add('Land Acquisition',r.lc,x.survey||'Land parcel',[x.p.village,x.person,x.p.laStatus],x.survey||r.lc,[x.p.paymentStatus,x.p.hindrance,x.p.chainFrom,x.p.chainTo],true);
+          result[result.length-1].landTab=1;
+        }
+        for(const e of r.entries){
+          add('Land Acquisition',r.lc,e.doc.name||'Document',['Documents',e.name],e.doc.name||r.lc,[e.doc.category,e.doc.uploadedBy],true);
+          result[result.length-1].landTab=3;
+        }
+      }
       if(isHO())for(const b of state.bills)if(visible.has(b.lc))add('Bill Copies',b.lc,b.billNo,[b.billType,b.billDate,b.remarks],b.billNo,[b.pdfName,b.grossAmount,b.amountReceived,b.receivedDate]);
       for(const r of draftList())result.push({...r,tab:'Saved drafts',haystack:flatSearch(['saved drafts',r.title,r.lc,r.draft.fields['cmp-body']].join(' '))});
       return result;
@@ -10173,6 +9559,10 @@ function pendingButtons(kind){
       Object.assign(session,{letterDirFilter:'ALL',letterCatFilter:'ALL',letterSharedOnly:false,letterPage:1,agreementsFilter:'ALL',pbgFilter:'ALL',laStatusFilter:'ALL',laDetailLc:r.detailLc?r.lc:''});
       if(r.lc&&!isLcLocked()){session.globalLc=r.lc;session.quickDraftLc=r.lc}
       session.searchQuery='';switchTab(r.tab);
+      if(r.tab==='Land Acquisition'){
+        session.laDetailLc=r.lc||'';
+        Object.assign(landView,{tab:r.landTab||0,scope:0,matrix:false,filter:'All',parcelFilter:'All',docs:null});
+      }
       session.searchQuery=r.filter||'';
       byId('global-search').value=session.searchQuery;
       byId('clear-search-btn').classList.toggle('hidden',!session.searchQuery);
