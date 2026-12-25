@@ -1257,39 +1257,188 @@ body.full-reader{overflow:hidden}
  #modal-body #site-drawing-form .sd-controls button{padding-inline:10px}
 }
 .nav-group-label{padding:14px 13px 4px;color:var(--dim);font-size:10px;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
-.my-work{display:grid;gap:18px}
-.my-work-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid var(--rule);border-radius:18px;background:linear-gradient(125deg,var(--panel),var(--wash));box-shadow:0 4px 14px #1633540a}
-.my-work-hero h2{font-size:clamp(20px,3vw,28px);line-height:1.2;font-weight:750;color:var(--ink);margin:0}
-.my-work-hero p{margin:7px 0 0;color:var(--dim);font-size:14px;line-height:1.55;max-width:680px}
-.my-work-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.my-work-stat{min-height:96px;text-align:left;padding:16px;border:1px solid var(--rule);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 2px 8px #16335408}
-.my-work-stat strong{display:block;font-size:25px;line-height:1.2;margin-bottom:5px}
-.my-work-stat span{display:block;color:var(--dim);font-size:12px;font-weight:650}
-.my-work-stat[data-tone="urgent"] strong{color:#c2413b}.my-work-stat[data-tone="soon"] strong{color:#b56a06}.my-work-stat[data-tone="review"] strong{color:#155fbb}
-.my-work-panel{overflow:hidden;border:1px solid var(--rule);border-radius:16px;background:var(--panel)}
-.my-work-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--rule)}
-.my-work-panel-head h2{font-size:15px;font-weight:750;color:var(--ink);margin:0}
-.my-work-panel-head p{font-size:12px;color:var(--dim);margin:3px 0 0}
-.my-work-list{display:grid}
-.my-work-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:66px;padding:11px 18px;border:0;border-bottom:1px solid var(--rule);background:transparent;text-align:left;color:var(--ink)}
-.my-work-item:last-child{border-bottom:0}.my-work-item:hover{background:var(--wash)}
-.my-work-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--hover);color:var(--accent)}
-.my-work-item[data-rank="0"] .my-work-icon{background:#fff0ef;color:#bd3b35}.my-work-item[data-rank="1"] .my-work-icon{background:#fff6e5;color:#a45c00}
-.my-work-copy{min-width:0}.my-work-copy strong,.my-work-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.my-work-copy strong{font-size:13px}.my-work-copy small{margin-top:4px;font-size:12px;color:var(--dim)}
-.my-work-state{font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap}
-.my-work-actions{display:flex;flex-wrap:wrap;gap:10px}
-.my-work-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:650}
-.my-work-actions button:hover{border-color:var(--accent);color:var(--accent);background:var(--wash)}
-.my-work-guide{border:1px solid var(--rule);border-radius:13px;background:var(--panel);padding:0 16px;color:var(--ink)}
-.my-work-guide summary{cursor:pointer;padding:14px 0;font-size:13px;font-weight:700}.my-work-guide p,.my-work-guide li{color:var(--dim);font-size:12px;line-height:1.6}.my-work-guide ul{padding-left:20px;margin:8px 0 16px}
-.module-guide{margin-bottom:14px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink)}
-.module-guide summary{cursor:pointer;padding:12px 15px;font-size:12px;font-weight:700}.module-guide ol{padding:0 20px 13px 36px;margin:0;color:var(--dim);font-size:12px;line-height:1.6}.module-guide li{padding:2px 0}
+/* Shared register and alert colours */
+:root{
+ --late:#b4233f;--late-bg:#fff0f1;--soon:#925000;--soon-bg:#fff4d9;
+ --good:#06765a;--good-bg:#e3f7ef;--review:#1559b5;--review-bg:#e7f0ff
+}
+.dark-ui{
+ --late:#ffafbc;--late-bg:#472537;--soon:#ffcf8a;--soon-bg:#48351f;
+ --good:#84e5c4;--good-bg:#123d36;--review:#a3caff;--review-bg:#19385e
+}
+:is([data-tone=late],.pm-late,.severity-0,.la-tag.la-bad,#track-body .Overdue){--fg:var(--late);--bg:var(--late-bg)}
+:is([data-tone=soon],.pm-soon,.severity-1,.la-tag.la-warn){--fg:var(--soon);--bg:var(--soon-bg)}
+:is([data-tone=review],.pm-review,.severity-2,.la-tag.la-info,#track-body :is(.Pending,.Review)){--fg:var(--review);--bg:var(--review-bg)}
+:is([data-tone=good],.pm-good,.la-tag.la-good,#track-body .Replied){--fg:var(--good);--bg:var(--good-bg)}
+:is([data-tone=muted],.pm-muted,.la-tag.la-soft,#track-body .Exempt){--fg:var(--dim);--bg:var(--wash)}
+.pm-status,.pm-late,.pm-soon,.pm-good,.pm-muted,.pm-review,.alert-group summary,.hit-icon:is(.severity-0,.severity-1,.severity-2),
+#main-content .land-ui .la-tag,#track-body .pill{
+ background-color:var(--bg,var(--wash))!important;color:var(--fg,var(--dim))!important;
+ border-color:color-mix(in srgb,var(--fg,var(--dim)) 18%,transparent)!important
+}
+.pm-status{display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1.4;font-weight:650;padding:3px 8px;border-radius:7px;white-space:nowrap}
+.title-line,.workspace-actions,.workspace-actions button,#module-help{display:flex;align-items:center;gap:7px}
+.title-area{min-width:0}
+#module-help{flex:none;justify-content:center;width:30px;height:30px;color:var(--dim);border-radius:50%}
+#module-help:hover{color:var(--accent);background:var(--hover)}
+#module-help svg,.workspace-actions svg{width:17px;height:17px}
+#entry-help{margin-left:auto;display:grid;place-items:center;width:36px;min-height:36px;flex:none;border-radius:9px;color:var(--dim)}
+#entry-help:hover,#entry-help[aria-expanded=true]{background:var(--hover);color:var(--accent)}
+#entry-help svg{width:18px;height:18px}
+#entry-help+button{flex:none}
+.workspace-actions{margin-left:auto;flex:none;order:2}
+.workspace-actions button{min-height:38px;border:1px solid var(--rule);border-radius:9px;background:var(--panel);color:var(--ink);padding:0 12px;font-size:13px;font-weight:600;justify-content:center}
+#page-top .page-line{gap:12px}
+#page-top .finder{order:1;margin-left:auto;max-width:295px}
+#page-top .work-date{order:0;margin-left:auto}
+#page-top .workspace-actions{margin-left:0}
+#density[aria-pressed=true],#density:hover,.add-quarter{background:var(--review-bg);border-color:var(--accent);color:var(--accent)}
+#quick-add,#modal-body .quarter-create button[type=submit]{background:#125dcc;border-color:#125dcc;color:white}
+#quick-add:hover,#modal-body .quarter-create button[type=submit]:hover{background:#0d4da9}
+.add-quarter{float:right;border-radius:8px;font-size:12px;font-weight:650;min-height:35px;padding:6px 10px;margin-left:10px}
+#modal-card:has(:is(.quick-menu,.help-steps,.quarter-create,.record-summary)){max-width:480px}
+.quick-menu{display:grid;gap:6px}
+.quick-menu button{display:flex;align-items:center;width:100%;min-width:0;gap:14px;text-align:left;padding:12px;border-radius:12px;color:var(--ink)}
+.quick-menu button:hover,.quick-menu button:focus-visible{background:var(--wash)}
+.quick-menu small{display:block;color:var(--dim);margin-top:3px;line-height:1.4}
+.quick-menu svg{width:38px;height:38px;flex:none;border-radius:10px;color:var(--accent);background:var(--hover);padding:9px}
+.quick-menu svg:last-child,.deadline-row svg{padding:0;flex:none;width:16px;height:16px;margin-left:auto;color:var(--dim);background:none}
+.help-steps{display:grid;gap:16px;list-style:decimal;padding-left:21px;line-height:1.6;color:var(--ink)}
+.help-steps li{padding-left:5px}.help-steps li::marker{font-weight:700;color:var(--accent)}
+.record-summary>div{display:grid;grid-template-columns:1fr 2fr;padding:10px 0;gap:12px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.record-summary dt{color:var(--dim)}.record-summary dd{font-weight:600;color:var(--ink)}
+.record-action,.quarter-create button[type=submit]{font-weight:650;background:var(--hover);color:var(--accent);padding:10px 15px;border-radius:9px}
+.quarter-create{display:grid;gap:14px}.quarter-create label{display:grid;gap:5px;font-size:13px;font-weight:600}
+.quarter-create :is(input,select){width:100%;border:1px solid var(--rule);border-radius:8px;padding:10px;min-height:40px;background:var(--panel);color:var(--ink)}
+.quarter-create input[readonly]{background:var(--wash)}
+/* Paired panels share an identical row rhythm. */
+.portfolio-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.portfolio-panels section{min-width:0;display:grid;grid-template-rows:auto repeat(5,1fr);border-radius:15px;border:1px solid var(--rule);background:var(--panel);overflow:hidden;box-shadow:0 2px 6px #16375a06;font-variant-numeric:tabular-nums}
+#main-content .portfolio-panels h2{display:flex;align-items:center;gap:10px;padding:15px 20px;font-weight:700;letter-spacing:-.02em;font-size:16px}
+.portfolio-panels h2 svg{width:19px;height:19px;color:var(--accent)}
+.portfolio-panels .finance-block{border-color:#1c4f9a;background:linear-gradient(125deg,#102f61,#134a8c);color:white}
+#main-content .finance-block h2{color:white}
+.finance-block h2 svg{color:#95d2ff}
+.finance-row,.finance-progress,.monitor-row{width:100%;text-align:left;padding:8px 20px;min-height:44px;border-top:1px solid #ffffff21;font-size:13px;font-weight:500;line-height:1.35}
+.finance-row,.finance-progress>div:first-child,.monitor-row,.deadline-row{display:flex;align-items:center;gap:10px}
+.finance-progress>div:first-child,.finance-row{justify-content:space-between;color:#e5f1ff}
+.finance-row:hover{background:#ffffff0e}
+.finance-row strong,.finance-progress strong{font-size:16px;letter-spacing:-.02em;font-weight:650;color:#fff;text-align:right}
+.finance-progress{display:grid;align-content:center;gap:6px}
+.finance-track{height:5px;border-radius:5px;background:#ffffff35;overflow:hidden}
+.finance-track>span{display:block;height:100%;background:#7eebd0;border-radius:5px}
+.monitor-row{border-color:var(--rule);color:var(--ink)}
+.monitor-row .pm-status{margin-left:auto;min-width:34px;font-size:13px;border-radius:8px}
+.monitor-row svg{width:17px;height:17px;color:var(--dim);flex:none}
+.monitor-row:disabled{opacity:1;cursor:default}.monitor-row:disabled svg:last-child{visibility:hidden}
+.monitor-row:not(:disabled):hover,.deadline-row:hover{background:var(--hover)}
+.portfolio-panels button:focus-visible,.deadline-row:focus-visible{outline-offset:-4px}
+.deadline-row{padding:12px 18px;font-size:13px;text-align:left;width:100%;color:var(--ink)}
+.deadline-row>span:first-child{flex:1;overflow-wrap:anywhere}
+.deadline-row small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+.alert-group{padding-bottom:6px}.alert-group summary{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;border-radius:9px;cursor:pointer;padding:10px 13px;list-style:none}
+.alert-group summary::after{content:"";width:7px;height:7px;transform:rotate(-45deg);border-right:2px solid;border-bottom:2px solid;margin:0 4px 0 auto}
+.alert-group[open] summary::after{transform:rotate(45deg)}
+.alert-group summary b{min-width:22px;text-align:center;border-radius:8px;background:var(--panel);padding:1px 6px}
+.alert-group .hit:first-of-type{border-top:0}
+.alert-group .empty{padding:9px 14px;font-size:12px}
+@media screen{
+ #main-content .register-scroll{max-height:65vh;max-height:65dvh;overflow:auto;scrollbar-gutter:stable;scroll-padding-top:92px;isolation:isolate}
+ #main-content .register-scroll thead{position:sticky;top:0;z-index:25;background:var(--wash);box-shadow:0 1px var(--rule)}
+ #main-content .register-scroll thead th{background-color:var(--wash);color:var(--dim)}
+ #main-content.compact-view .register-scroll table :is(th,td){padding-block:5px!important;padding-inline:8px!important;line-height:1.34;font-size:11.5px}
+ #main-content.compact-view .register-scroll table th{font-size:10.5px}
+ #main-content.compact-view .register-scroll td :is(.mt-1,.mt-1\.5,.mt-2){margin-top:2px}
+ #main-content.compact-view .register-scroll .drawing-actions button{padding-block:3px;margin-block:1px}
+ #main-content.compact-view .letter-grid table{min-width:890px}
+ #main-content.compact-view .drawing-table{min-width:1370px}
+ #main-content.compact-view .drawing-table .drawing-actions{white-space:nowrap;max-width:none;width:1%}
+ #main-content.compact-view .drawing-table .drawing-actions button{padding-inline:6px}
+ #main-content.compact-view .drawing-table td:nth-child(6){white-space:nowrap}
+ #main-content.compact-view .register-scroll .pm-status{font-size:10.5px;padding-block:2px}
+}
+@media(max-width:1250px){#density span{display:none}#density{padding-inline:10px}#page-top .work-date{display:none}}
+@media(max-width:960px){.portfolio-panels{gap:12px}.finance-row,.finance-progress,.monitor-row{padding-inline:14px}.finance-row strong,.finance-progress strong{font-size:15px}}
+@media(max-width:820px){
+ #page-top .page-line{flex-wrap:wrap}
+ #page-top .finder{order:3;flex:1 1 100%;max-width:none}
+ #page-top .finder input{height:43px;font-size:16px}
+ #page-top .workspace-actions{margin-left:auto}
+ .portfolio-panels,body.reading .portfolio-panels{grid-template-columns:minmax(0,1fr)}
+}
+body.reading .portfolio-panels{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){
+ #main-content .draft-table.register-scroll{max-height:none;overflow:visible}
+ #main-content.compact-view .draft-table.register-scroll table td{padding:0!important}
+ #main-content.compact-view .draft-table.register-scroll table tr{padding:12px}
+ #main-content.compact-view .draft-table td[data-label]+td{margin-top:4px}
+}
+@media(max-width:720px){
+ #page-top .page-line{padding-block:15px;gap:10px}
+ #page-top .title-area{flex-basis:100%}
+ #page-top .title-line{justify-content:space-between}
+ #page-top .context-line{display:none}
+ #page-top .finder{flex:1 1 90px;order:1}
+ #page-top .workspace-actions{order:2;gap:6px}
+ #page-top .workspace-actions button{height:44px;min-width:44px}
+ #quick-add{padding:0 10px;gap:4px}
+ #module-help{height:38px;width:38px;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+ #page-top #global-search{padding-right:32px;padding-left:31px}
+ #page-top .finder>svg{left:8px}
+ #page-top .finder kbd{display:none}
+ #page-top #global-search::placeholder{font-size:13px}
+ .portfolio-panels section{grid-template-rows:auto repeat(5,minmax(44px,auto))}
+ #main-content .portfolio-panels h2{padding:13px 14px}
+ .finance-row,.finance-progress,.monitor-row{padding-inline:13px}
+ .finance-row strong{overflow-wrap:anywhere}
+ .deadline-row{padding-inline:12px}
+ #main-content.compact-view .md\:hidden.divide-y>div{padding-block:9px}
+ #main-content .register-scroll{max-height:68dvh}
+ #main-content .drawing-actions button{min-height:40px;padding-inline:12px}
+ #main-content .compose-panel :is(input:not([type=date]),select),#main-content .compose-panel button:not(.pick-day){min-height:44px;font-size:16px!important}
+ #main-content .compose-panel #qd-next-ref+button{min-height:44px}
+ #main-content .compose-panel .date-field button.pick-day{min-height:0;width:42px}
+ #modal-root{padding:6px;align-items:flex-end}
+ #modal-root #modal-card{max-height:calc(100dvh - 12px);width:100%;border-radius:16px}
+ #modal-card:has(form) #modal-title{font-size:15px;overflow-wrap:anywhere}
+ #modal-card:has(form)>div:first-child{padding:10px 14px}
+ #modal-body{padding:14px;scroll-padding-bottom:72px;overflow-x:hidden}
+ #modal-body form .grid,#modal-body #site-drawing-form .sd-fields,#modal-body .land-ui .la-form{grid-template-columns:minmax(0,1fr)!important;gap:13px}
+ #modal-body form .grid>*,#modal-body form .sd-wide{grid-column:1/-1!important;min-width:0}
+ #modal-body form :is(.flex,.bar){flex-wrap:wrap;max-width:100%}
+ #modal-body form label{font-size:13px;line-height:1.45}
+ #modal-body form :is(input:not([type=checkbox],[type=radio],[type=date],[type=hidden]),textarea,select),
+ #modal-body #site-drawing-form :is(input:not([type=date]),select),#modal-body .land-ui .la-form :is(input:not([type=date]),select,textarea){
+   font-size:16px!important;min-height:44px;max-width:100%;min-width:0;line-height:1.4
+ }
+ #modal-body form :is(select,textarea,input:not([type=date],[type=checkbox],[type=radio])){width:100%}
+ #modal-body form textarea{min-height:90px;resize:vertical}
+ #modal-body form input[type=file],#modal-body #site-drawing-form input[type=file]{font-size:13px!important;min-height:44px;padding-block:6px}
+ #modal-body input[type=file]::file-selector-button{min-height:36px;font-size:14px}
+ #modal-body form :is(input[type=checkbox],input[type=radio]){width:19px;height:19px;flex:none}
+ #modal-body form :is(.typed-date),#main-content .date-field .typed-date{padding-right:46px!important;font-size:16px!important}
+ #modal-body form .date-field .pick-day,#main-content .date-field button.pick-day{width:42px;height:42px;bottom:1px}
+ #modal-body .pick-day svg,#main-content .pick-day svg{width:19px;height:19px}
+ #modal-root #modal-card :is(button:not(.pick-day),.sd-controls button){min-height:44px}
+ #modal-card>div:first-child>button{min-width:44px;display:grid;place-items:center}
+ #modal-body form button[type=submit]{padding-inline:14px;font-size:14px}
+ #modal-body form :is(.sd-controls,.justify-end):has(>button[type=submit]){gap:8px}
+ #modal-body form :is(.sd-controls,.justify-end)>button[type=submit]{flex:1 1 auto;justify-content:center}
+ #modal-footer{padding-block:10px max(10px,env(safe-area-inset-bottom))}
+ #modal-body .task-steps{grid-template-columns:minmax(0,1fr);gap:5px}
+ #modal-body .task-step{padding:7px 9px;line-height:1.4}
+ .quick-menu button{padding-inline:5px;gap:10px}
+}
+@media(max-width:355px){
+ #page-top .workspace-actions{order:1;margin:0}
+ #page-top .finder{order:2;flex-basis:100%}
+}
+
 .task-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:4px}.task-step{display:flex;align-items:flex-start;gap:8px;padding:10px;border:1px solid #d7e4f4;border-radius:10px;background:#f7faff;color:#28496e;font-size:11px;line-height:1.4}.task-step b{display:grid;place-items:center;flex:none;width:21px;height:21px;border-radius:50%;background:#dceaff;color:#155fbb}.task-step span{padding-top:2px}
 .login-progress{margin:14px 0 4px;padding:8px 11px;border-radius:8px;background:#edf5ff;color:#1959a4;font-size:12px;font-weight:700}
 #login-step[hidden]{display:none}
 #sync-status-btn .sync-stack{max-width:185px}
-#sync-status-btn:focus-visible,.my-work-item:focus-visible,.my-work-actions button:focus-visible,.my-work-stat:focus-visible,.module-guide summary:focus-visible,.my-work-guide summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#sync-status-btn:focus-visible,.workspace-actions button:focus-visible,#module-help:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,::before,::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 #side .nav-group-label{flex:none}
 #side #sync-status-btn .sync-stack{display:grid;gap:2px;min-width:0;text-align:left;line-height:1.35}
@@ -1297,10 +1446,6 @@ body.full-reader{overflow:hidden}
 #side #sync-status-btn #sync-detail{font-size:10px;font-weight:500;color:var(--dim);line-height:1.35}
 body:is(.folded,.reading) #side .nav-group-label{display:none}
 @media(max-width:720px){
- .my-work-hero{display:block;padding:18px}.my-work-hero .my-work-actions{margin-top:14px}
- .my-work-stats{gap:8px}.my-work-stat{min-height:82px;padding:12px}.my-work-stat strong{font-size:22px}
- .my-work-panel-head{align-items:flex-start}.my-work-item{grid-template-columns:34px minmax(0,1fr);padding:12px}
- .my-work-state{grid-column:2}.my-work-actions button{flex:1 1 145px}
  #side :is(#main-tabs,.side-foot) button:not(.hidden),#rail-extras button{min-height:44px}
  .task-steps{grid-template-columns:1fr}
 }
@@ -1456,8 +1601,10 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
     </header>
     <div id="sync-message" role="alert" hidden><span id="sync-explain"></span><button onclick="manualCloudSync()">Review sync</button><button onclick="exportSnapshot()">Export JSON</button></div>
     <div id="page-top">
-      <div class="page-line"><div><h1 id="page-name" tabindex="-1"></h1>
+      <div class="page-line"><div class="title-area"><div class="title-line"><h1 id="page-name" tabindex="-1"></h1>
+      <button id="module-help" type="button" aria-label="Module help" onclick="moduleHelp()"><i data-lucide="circle-help"></i></button></div>
       <div class="context-line"><span id="header-org-name"></span> · Railway ROB PMIS</div></div>
+    <div class="workspace-actions"><button type="button" id="quick-add" aria-haspopup="dialog" onclick="quickAdd()"><i data-lucide="plus"></i>Quick Add</button><button type="button" id="density" aria-label="Compact view" aria-pressed="false" onclick="toggleDensity()"><i data-lucide="list-collapse"></i><span>Compact</span></button></div>
       <div class="finder">
           <i data-lucide="list-filter"></i>
           <input id="global-search" aria-label="Search register" oninput="onGlobalSearch(this.value)" placeholder="Search records…">
@@ -1501,6 +1648,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
     <div id="modal-card" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
         <h3 id="modal-title" class="font-bold text-slate-900 text-base truncate"></h3>
+        <button type="button" hidden id="entry-help" title="Letter entry help" aria-label="Letter entry help" aria-expanded="false" aria-controls="entry-steps"><i data-lucide="circle-help"></i></button>
         <button type="button" onclick="closeModal()" aria-label="Close dialog" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
@@ -1575,7 +1723,9 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
     const TEAM_ONLY=true;
     const DEFAULT_ENDPOINT='https://script.google.com/macros/s/AKfycbyr1bWIC0JHFQbPaje5EePetPXxxvjNVRqmZp515fnS9iW314EBp3d6H2pM7uxWtnagIQ/exec';
     const STORAGE_KEY = 'krishi_rob_pmis_v4';
-    const TODAY_ISO = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const PBG_DAYS = 45;
+    const indiaDate = () => new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+    let TODAY_ISO=indiaDate();
     const MILESTONE_STAGES = [
       'Land & Utility',
       'GAD Approval',
@@ -2365,7 +2515,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         sessionStorage.removeItem(SESSION_UI_KEY);
         state=data.snapshot;cloud.actor=data.actor;cloud.siteDrawingUpload=data.siteDrawingUpload===true;cloud.drawingStatusUpdate=data.drawingStatusUpdate===true;cloud.loginEmail=email.toLowerCase();
         cloud.accounts=data.actor.role==='HO'?data.siteAccounts:null;
-        Object.assign(session,{loggedIn:true,role:data.actor.role,engineerId:data.actor.id,userName:data.actor.name,assignedLc:data.actor.assignedLc,globalLc:data.actor.assignedLc,serverRevision:data.revision,activeTab:'My Work',hoSettingsUnlocked:data.actor.role==='HO',syncConflict:false,quickDraftLc:'',searchQuery:''});
+        Object.assign(session,{loggedIn:true,role:data.actor.role,engineerId:data.actor.id,userName:data.actor.name,assignedLc:data.actor.assignedLc,globalLc:data.actor.assignedLc,serverRevision:data.revision,activeTab:data.actor.role==='HO'?'Overview':'Letters',hoSettingsUnlocked:data.actor.role==='HO',syncConflict:false,quickDraftLc:'',searchQuery:''});
         const fj=byId('first-json');if(fj)fj.value='';byId('cloud-code').value='';preference('useCloud','yes');
         armExpiry();enterApp();
       }catch(e){
@@ -2933,7 +3083,6 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
     function getAllowedTabs() {
       if (isHO()) {
         return [
-          { id: 'My Work', label: 'My Work', icon: 'clipboard-list', group: 'Start here' },
           { id: 'Overview', label: 'Portfolio overview', icon: 'layout-dashboard', group: 'Start here' },
           { id: 'Letters', label: 'Letter Register', icon: 'mail', group: 'Project records' },
           { id: 'Design & Drawings', label: 'Design & Drawings', icon: 'compass', group: 'Project records' },
@@ -2945,7 +3094,6 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         ];
       }
       return [
-        { id: 'My Work', label: 'My Work', icon: 'clipboard-list', group: 'Start here' },
         { id: 'Letters', label: 'Letter Register', icon: 'mail', group: 'Project records' },
         { id: 'Design & Drawings', label: 'Design & Drawings', icon: 'compass', group: 'Project records' },
         { id: 'Agreements', label: 'Agreements', icon: 'file-check-2', group: 'Project records' },
@@ -2983,9 +3131,9 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
     }
     mobileMenu.addEventListener('change',()=>navOpen(false));
     navOpen(false);
-    function decorateWorkspace(main){
+    function decorateWorkspace(main,actions){
       const tab=session.activeTab;
-      const pageName=tab==='Letters'?'Letter register':tab==='Overview'?'Portfolio overview':tab==='My Work'?'My work':tab;
+      const pageName=tab==='Letters'?'Letter register':tab==='Overview'?'Portfolio overview':tab;
       document.getElementById('page-name').textContent=pageName;
       document.getElementById('work-date').textContent=formatDateIn(TODAY_ISO);
       document.getElementById('ho-settings-top-btn').setAttribute('aria-current',tab==='HO Settings'?'page':'false');
@@ -2993,13 +3141,14 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       roleBadge.title=roleBadge.textContent.trim();
       roleBadge.setAttribute('aria-label',roleBadge.title);
       const search=document.getElementById('global-search');
-      search.placeholder=tab==='My Work'?'Search all records…':tab==='Overview'?'Search draft letters…':tab==='Letters'?'Search subject, reference or LC…':'Search '+tab.toLowerCase()+'…';
+      search.placeholder=tab==='Overview'?'Search draft letters…':tab==='Letters'?'Search subject, reference or LC…':'Search '+tab.toLowerCase()+'…';
       search.setAttribute('aria-label',search.placeholder.slice(0,-1));
-      search.parentElement.hidden=tab==='HO Settings'||tab==='My Work';
-      search.disabled=tab==='HO Settings'||tab==='My Work';
-      document.getElementById('quick-lc-pills').hidden=isLcLocked()||state.projects.length<2||tab==='HO Settings'||tab==='My Work';
+      search.parentElement.hidden=tab==='HO Settings';
+      search.disabled=tab==='HO Settings';
+      document.getElementById('quick-lc-pills').hidden=isLcLocked()||state.projects.length<2||tab==='HO Settings';
       main.dataset.tab=tab;
-      refreshTools(main);
+      configureWorkspace(main);
+      refreshTools(main,actions);
       main.querySelectorAll('.overflow-x-auto').forEach(box=>{
         box.tabIndex=0;
         box.setAttribute('aria-label','Scrollable '+pageName+' details');
@@ -3038,13 +3187,13 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
           hoSettingsBtn.className = 'hidden';
         }
       }
-      saveSessionUi();
 
       // Render Tabs
       const tabs = getAllowedTabs();
       if (!tabs.some(t => t.id === session.activeTab) && !(isHO() && session.activeTab === 'HO Settings')) {
         session.activeTab = tabs[0].id;
       }
+      saveSessionUi();
       let priorGroup='';
       document.getElementById('main-tabs').innerHTML = tabs.map(t => {
         const active = t.id === session.activeTab;
@@ -3079,9 +3228,9 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
 
       // Render Active Tab Content
       const main = document.getElementById('main-content');
+      const actions=pendingActions();
       switch (session.activeTab) {
-        case 'My Work': main.innerHTML = renderMyWorkTab(); break;
-        case 'Overview': main.innerHTML = renderOverviewTab(); break;
+        case 'Overview': main.innerHTML = renderOverviewTab(actions); break;
         case 'Letters': main.innerHTML = renderLettersTab(); break;
         case 'Design & Drawings': main.innerHTML = renderDrawingsTab(); break;
         case 'Agreements': main.innerHTML = renderAgreementsTab(); break;
@@ -3091,22 +3240,15 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         case 'Bill Copies': main.innerHTML = renderBillsTab(); break;
         case 'HO Settings': main.innerHTML = renderSettingsTab(); break;
       }
-      const help=moduleHelpSteps(session.activeTab);
-      if(help.length)main.insertAdjacentHTML('afterbegin',`<details class="module-guide"><summary>Quick steps for ${esc(session.activeTab)}</summary><ol>${help.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`);
-      main.querySelectorAll('[data-work-index]').forEach(button=>button.addEventListener('click',()=>followResult(pendingActions()[Number(button.dataset.workIndex)])));
-      decorateWorkspace(main);
+
+      decorateWorkspace(main,actions);
       lucide.createIcons();
     }
 
     function switchTab(tabId) {
       navOpen(false);
       window.scrollTo(0,0);
-      if (session.activeTab!==tabId && [session.activeTab,tabId].some(t=>['Overview','My Work'].includes(t))){
-        clearTimeout(searchDebounceTimer);
-        session.searchQuery='';
-        document.getElementById('global-search').value='';
-        document.getElementById('clear-search-btn').classList.add('hidden');
-      }
+      if(session.activeTab!==tabId)resetRegisterSearch();
       if(tabId!==session.activeTab&&[tabId,session.activeTab].includes('Land Acquisition')){
         session.laDetailLc='';Object.assign(landView,{tab:0,scope:0,matrix:false,filter:'All',parcelFilter:'All',docs:null});landClearSearch();
       }
@@ -3183,6 +3325,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       const selectedSet = new Set((selectedArr || []).map(x => String(x || '').trim()).filter(x => x && x !== primaryLc));
       const allLcs = state.projects.map(p => p.lc);
       const extraLcs = allLcs.filter(lc => lc !== primaryLc);
+      if(!extraLcs.length && !selectedArr.length)return "";
       return `
         <div id="${esc(prefix)}-related-wrap" class="p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
@@ -3232,32 +3375,193 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
     }
 
     function clearGlobalSearch() {
-      clearTimeout(searchDebounceTimer);
-      session.searchQuery = '';
-      session.letterPage = 1;
-      document.getElementById('global-search').value = '';
-      document.getElementById('clear-search-btn').classList.add('hidden');
+      resetRegisterSearch();
       renderApp();
     }
 
     // =========================================================================
     // 7. CLAIM STATUS & BG/CAR EXPIRY HELPERS
     // =========================================================================
-    function getClaimStatus(claim) {
-      if (claim.actualDate) {
-        return { label: 'Submitted', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', code: 'submitted' };
+    // Re-evaluate the working day in India, even after sleep or a background tab.
+    let dayTimer;
+    function checkPmisDay(){
+      clearTimeout(dayTimer);
+      const day = indiaDate();
+      const next = Date.parse(day+'T00:00:00+05:30') + 86400000;
+      dayTimer = setTimeout(checkPmisDay,Math.max(500,next-Date.now()+100));
+      if(day===TODAY_ISO)return;
+      if(session.quickDraftDate===TODAY_ISO)session.quickDraftDate=day;
+      TODAY_ISO=day;
+      if(!session.loggedIn||byId('app-shell').classList.contains('hidden'))return;
+      byId('work-date').textContent=formatDateIn(day);
+      // Keep open editors, including unsaved settings and inline fields, intact.
+      const main=byId('main-content');
+      if(session.activeTab==='HO Settings'||main.querySelector('input:focus,textarea:focus,select:focus')){
+        refreshTools(main);
+        if(session.activeTab!=='HO Settings')document.activeElement.addEventListener('blur',()=>setTimeout(()=>{
+          if(!main.querySelector('input:focus,textarea:focus,select:focus')&&session.activeTab!=='HO Settings')renderApp();
+        },0),{once:true});
+      }else renderApp();
+    }
+    window.addEventListener('pageshow',checkPmisDay);
+    window.addEventListener('focus',checkPmisDay);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPmisDay()});
+
+    function moduleHelp(){
+      const title=byId('page-name').textContent;
+      openModal(title+' help','<ol class="help-steps">'+moduleHelpSteps(session.activeTab).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>');
+    }
+    function setDensity(compact){
+      byId('main-content').classList.toggle('compact-view',compact);
+      byId('density').setAttribute('aria-pressed',String(compact));
+      byId('density').title=compact?'Return to comfortable view':'Use compact view';
+    }
+    function toggleDensity(){
+      const compact=!byId('main-content').classList.contains('compact-view');
+      preference('compactRegisters',String(compact));
+      setDensity(compact);
+    }
+    function configureWorkspace(main){
+      const title=byId('page-name').textContent;
+      const help=byId('module-help');
+      help.hidden=!moduleHelpSteps(session.activeTab).length;
+      help.title=title+' help'; help.setAttribute('aria-label',help.title);
+      byId('quick-add').hidden=!quickEntries().length;
+      byId('density').hidden=session.activeTab==='HO Settings';
+      setDensity(preference('compactRegisters')==='true');
+      for(const table of main.querySelectorAll('table')){
+        if(!table.tHead)continue;
+        const box=table.parentElement;
+        if(!box.matches('.overflow-x-auto,.la-wrap,.draft-table,.letter-grid,.overflow-auto'))continue;
+        box.classList.add('register-scroll');
+        box.tabIndex=0;
+        if(!box.hasAttribute('aria-label'))box.setAttribute('aria-label',title+' records');
       }
-      const rem = daysBetween(TODAY_ISO, claim.targetDate);
-      if (rem < 0) return { label: 'Not Submitted', cls: 'bg-rose-50 text-rose-700 border-rose-200', code: 'overdue', days: rem };
-      if (rem <= 15) return { label: 'Not Submitted', cls: 'bg-amber-50 text-amber-800 border-amber-300', code: 'duesoon', days: rem };
-      return { label: 'Not Submitted', cls: 'bg-slate-100 text-slate-600 border-slate-200', code: 'upcoming', days: rem };
+    }
+    function quickEntries(){
+      if(!session.loggedIn||!['SITE','HO'].includes(session.role)||!getVisibleProjects().length)return [];
+      const menu=[
+        ['draft','file-pen-line','Draft letter','Prepare a letter for approval',()=>openLetterComposerModal(null,'DRAFT')],
+        ['in','mail-plus','Incoming letter','Log correspondence and attachments',()=>openInLetterModal()]
+      ];
+      if(isHO()||siteDrawingRole()&&cloud.siteDrawingUpload&&siteDrawingProjects().length)
+        menu.push(['drawing','compass','Drawing','Upload a new drawing or revision',()=>openDrawingModal()]);
+      if(isHO()){
+        menu.push(['out','send','Past outgoing letter','Register a letter already sent',()=>openOldOutLetterModal()],
+          ['bill','indian-rupee','Bill or advance','Add a bill and its recoveries',()=>openAddBillModal()],
+          ['claim','calendar-plus','Claim quarter','Add a filing target for a project',()=>newClaimQuarter()]);
+      }
+      return menu;
+    }
+    function quickAdd(){
+      const entries=quickEntries();
+      if(!entries.length)return;
+      openModal('Quick Add','<div class="quick-menu">'+entries.map(([key,icon,label,description])=>
+        `<button type="button" data-new="${key}"><i data-lucide="${icon}"></i><span><b>${esc(label)}</b><small>${esc(description)}</small></span><i data-lucide="chevron-right"></i></button>`).join('')+'</div>');
+      byId('modal-body').querySelectorAll('[data-new]').forEach(btn=>btn.onclick=()=>{
+        const entry=quickEntries().find(x=>x[0]===btn.dataset.new);
+        if(entry)entry[4]();
+      });
     }
 
-    function getExpiryAlerts(daysThreshold = 45) {
+    // Keep existing labels and order Roman and numeric quarters by their ordinal.
+    function quarterIndex(label){
+      const part=String(label||'').toUpperCase().trim().replace(/^Q(?:UARTER)?[\s.-]*/,'');
+      if(/^\d+$/.test(part))return Number(part);
+      if(!/^[IVXLCDM]+$/.test(part))return Infinity;
+      const nums={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};
+      return Array.from(part,(c,i)=>nums[c]<nums[part[i+1]]?-nums[c]:nums[c]).reduce((a,b)=>a+b,0);
+    }
+    function nextQuarter(lc){
+      const nums=state.claims.filter(c=>c.lc===lc).map(c=>quarterIndex(c.quarter)).filter(n=>Number.isSafeInteger(n)&&n>0);
+      let n=nums.reduce((a,b)=>Math.max(a,b),0)+1;
+      if(n>3999)return 'Q-'+n;
+      let q='Q-';
+      for(const [val,word] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]){
+        while(n>=val){q+=word;n-=val}
+      }
+      return q;
+    }
+    function newClaimQuarter(){
+      if(!isHO())return;
+      openModal('Add claim quarter',`<form id="new-quarter" class="quarter-create">
+        <label>Project LC<select id="new-quarter-lc" required>${lcOptionsHtml(session.globalLc)}</select></label>
+        <label>Next quarter<input id="new-quarter-no" readonly></label>
+        <label>Target date<input id="new-quarter-date" type="date" required></label>
+        <button type="submit">Add quarter</button></form>`);
+      const sel=byId('new-quarter-lc'),label=byId('new-quarter-no');
+      sel.onchange=()=>label.value=nextQuarter(sel.value);
+      sel.onchange();
+      byId('new-quarter').onsubmit=e=>{
+        e.preventDefault();
+        const lc=sel.value,quarter=label.value,targetDate=byId('new-quarter-date').value;
+        if(!isHO()||!allowedProjects().some(p=>p.lc===lc)||!targetDate)return;
+        if(quarter!==nextQuarter(lc)){sel.onchange();showToast('The register changed. Check the next quarter.','warning');return}
+        state.claims.push({id:uid('clm'),lc,quarter,targetDate,actualDate:'',amountClaimed:0,remarks:'',pdfUrl:'',pdfName:'',driveUrl:''});
+        logAudit('Added claim quarter','Claims 31(1)',lc,quarter+' · '+targetDate);
+        saveState();closeModal();
+        if(session.globalLc!=='ALL')session.globalLc=lc;
+        resetRegisterSearch();switchTab('Claims 31(1)');
+        byId('main-content').querySelectorAll('[data-claim-id]').forEach(el=>{
+          if(el.dataset.claimId===state.claims.at(-1).id)el.scrollIntoView({block:'center',inline:'center'});
+        });
+        showToast(lc+' '+quarter+' added.','success');
+      };
+    }
+    function resetRegisterSearch(){
+      clearTimeout(searchDebounceTimer);
+      session.searchQuery='';session.letterPage=1;
+      byId('global-search').value='';
+      byId('clear-search-btn').classList.add('hidden');
+    }
+    function pbgReleased(p){return String(p.perfBgStatus||'').trim().toLowerCase()==='released'}
+    function pbgState(p){
+      if(pbgReleased(p))return 'RELEASED';
+      if(!p.perfBgExpiry)return 'NO_DATE';
+      const rem=daysBetween(TODAY_ISO,p.perfBgExpiry);
+      return rem<0?'EXPIRED':rem<=PBG_DAYS?'DUE_SOON':'ACTIVE';
+    }
+    function stateChip(label,tone){
+      return `<span class="pm-status" data-tone="${tone}">${esc(label)}</span>`;
+    }
+    function drawingChip(status){
+      return stateChip(status||'No status',({'Submitted / Under Review':'review','Approved (GFC)':'good','Approved with Comments':'soon'})[status]||'muted');
+    }
+    function getPbgExpiryBadgeHtml(p){
+      const key=pbgState(p),days=daysBetween(TODAY_ISO,p.perfBgExpiry);
+      if(key==='RELEASED')return stateChip('Released','muted');
+      if(key==='NO_DATE')return stateChip('No expiry date','muted');
+      if(key==='EXPIRED')return stateChip('Expired '+Math.abs(days)+'d ago','late');
+      if(key==='DUE_SOON')return stateChip(days?'Due in '+days+'d':'Due today','soon');
+      return stateChip('Active · '+days+'d','good');
+    }
+    function prepareMobileForm(root){
+      for(const input of root.querySelectorAll('input,select,textarea')){
+        if(input.type==='number'&&!input.inputMode)input.inputMode='decimal';
+        if(input.type==='url')input.inputMode='url';
+        if(input.id&&!input.labels?.length){
+          const label=input.parentElement.querySelector(':scope > label:not([for])');
+          if(label&&!label.querySelector('input,select,textarea'))label.htmlFor=input.id;
+        }
+      }
+    }
+
+    function getClaimStatus(claim) {
+      if (claim.actualDate) {
+        return { label: 'Submitted', cls: 'pm-good', code: 'submitted' };
+      }
+      if(!claim.targetDate)return {label:'No target date',cls:'pm-muted',code:'upcoming'};
+      const rem = daysBetween(TODAY_ISO, claim.targetDate);
+      if (rem < 0) return { label: 'Overdue', cls: 'pm-late', code: 'overdue', days: rem };
+      if (rem <= 15) return { label: rem===0?'Due today':'Due soon', cls: 'pm-soon', code: 'duesoon', days: rem };
+      return { label: 'Not Submitted', cls: 'pm-muted', code: 'upcoming', days: rem };
+    }
+
+    function getExpiryAlerts(daysThreshold = PBG_DAYS) {
       const alerts = [];
       getVisibleProjects().forEach(p => {
         const checks = [
-          { type: 'PBG (Performance BG)', ref: p.perfBgNo, bank: p.perfBgBank || '', amount: p.perfBgAmount, expiry: p.perfBgExpiry, claimExpiry: p.perfBgClaimExpiry || '', status: p.perfBgStatus || 'Active' }
+          { type: 'PBG (Performance BG)', ref: p.perfBgNo, bank: p.perfBgBank || '', amount: p.perfBgAmount, expiry: p.perfBgExpiry, claimExpiry: p.perfBgClaimExpiry || '', status: pbgReleased(p)?'Released':'Active' }
         ];
         checks.forEach(c => {
           if (!c.expiry || c.status === 'Released') return;
@@ -3280,58 +3584,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
 
     // 8. OVERVIEW TAB (HO ONLY)
     // =========================================================================
-    function renderMyWorkTab(){
-      const rows=pendingActions(),drafts=draftList();
-      const overdue=rows.filter(r=>r.rank===0).length;
-      const dueSoon=rows.filter(r=>r.rank===1).length;
-      const review=rows.length-overdue-dueSoon;
-      const who=(session.userName||'there').split('(')[0].trim();
-      const scope=isLcLocked()?session.assignedLc:(session.globalLc&&session.globalLc!=='ALL'?session.globalLc:'all accessible projects');
-      const guideKey='myWorkGuideSeen:'+String(session.engineerId||session.role||'user');
-      const guideOpen=preference(guideKey)!=='yes';
-      const quick=[
-        {action:'draft',label:'Start a letter draft',icon:'file-pen-line'},
-        {id:'Design & Drawings',label:'Open drawings',icon:'compass'},
-        {id:'Land Acquisition',label:'Open land register',icon:'landmark'}
-      ].filter(x=>!x.id||getAllowedTabs().some(t=>t.id===x.id));
-      const quickHtml=quick.map(x=>{
-        const action=x.action==='draft'?"openLetterComposerModal(null,'DRAFT')":`switchTab('${esc(x.id)}')`;
-        return `<button type="button" onclick="${action}"><i data-lucide="${x.icon}"></i>${esc(x.label)}</button>`;
-      }).join('');
-      return `<section class="my-work" aria-labelledby="my-work-title">
-        <div class="my-work-hero">
-          <div><h2 id="my-work-title">Welcome back, ${esc(who)}</h2><p>Here is what needs attention across ${esc(scope)}. Choose an item to open its record, or use the shortcuts to start a task.</p></div>
-          <div class="my-work-actions"><button type="button" onclick="openHub('search')"><i data-lucide="search"></i>Search records <span class="text-slate-500">Ctrl K</span></button><button type="button" onclick="openHub('drafts')"><i data-lucide="notebook-pen"></i>Saved drafts <b>${drafts.length}</b></button></div>
-        </div>
-        <div class="my-work-stats" aria-label="Work summary">
-          <div class="my-work-stat" data-tone="urgent"><strong>${overdue}</strong><span>Overdue or urgent</span></div>
-          <div class="my-work-stat" data-tone="soon"><strong>${dueSoon}</strong><span>Due soon</span></div>
-          <div class="my-work-stat" data-tone="review"><strong>${review}</strong><span>Reviews and updates</span></div>
-        </div>
-        <section class="my-work-panel" aria-labelledby="my-work-items-title">
-          <div class="my-work-panel-head"><div><h2 id="my-work-items-title">Next actions</h2><p>${rows.length?`${rows.length} open item${rows.length===1?'':'s'} · ${esc(scope)}`:'No urgent or upcoming items found'}</p></div><button type="button" class="text-xs font-semibold text-sky-700 hover:underline" onclick="openHub('bell')">View all</button></div>
-          ${rows.length?`<div class="my-work-list">${rows.slice(0,8).map((r,i)=>{
-            const icon=getAllowedTabs().find(t=>t.id===r.tab)?.icon||'arrow-up-right';
-            const state=r.detail;
-            return `<button type="button" class="my-work-item" data-work-index="${i}" data-rank="${r.rank}" aria-label="Open ${esc(r.title)} in ${esc(r.tab)}. ${esc(state)}">
-              <span class="my-work-icon"><i data-lucide="${icon}"></i></span><span class="my-work-copy"><strong>${esc(r.title||r.tab)}</strong><small>${esc(r.lc||'')} · ${esc(r.tab)}</small></span><span class="my-work-state">${esc(state)} <i data-lucide="chevron-right"></i></span>
-            </button>`;
-          }).join('')}</div>`:`<div class="empty">You’re clear for now. Use a shortcut below to add or update a record.</div>`}
-        </section>
-        <section class="my-work-panel" aria-labelledby="my-work-shortcuts-title">
-          <div class="my-work-panel-head"><div><h2 id="my-work-shortcuts-title">Quick actions</h2><p>Open a section to add or update project information.</p></div></div>
-          <div class="my-work-actions p-4">${quickHtml}</div>
-        </section>
-        <details class="my-work-guide" ${guideOpen?'open':''} ontoggle="if(!this.open)preference('${esc(guideKey)}','yes')"><summary>Quick guide and common terms</summary><ul>
-          <li>Choose an LC from the project selector at the top. Site accounts are limited to their assigned projects.</li>
-          <li>Use <b>Ctrl + K</b> to find a project, letter, drawing, claim, or land record across your access.</li>
-          <li>Saved letter drafts are stored in this browser until they are submitted. Check the cloud status in the sidebar to confirm shared changes are saved.</li>
-          <li><b>LC</b> means Level Crossing. <b>PBG</b> means Performance Bank Guarantee. <b>Claims 31(1)</b> is the formal claim tracker; its alert dates show when follow-up may be due.</li>
-        </ul></details>
-      </section>`;
-    }
-
-    function renderOverviewTab() {
+    function renderOverviewTab(actions=pendingActions()) {
       const visProjects = getVisibleProjects();
       const visLcSet = new Set(visProjects.map(p => p.lc));
       const totalContract = visProjects.reduce((s, p) => s + (Number(p.contractValue) || 0), 0);
@@ -3343,18 +3596,17 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       const draftQuery=session.searchQuery.trim().toLowerCase();
       const draftLetters=allDrafts.filter(l=>!draftQuery||[l.lc,l.refNo,l.subject,l.submittedBy,l.hoStatus,...getLetterRelatedLcs(l)].some(v=>String(v||'').toLowerCase().includes(draftQuery)));
 
-      const visClaims = state.claims.filter(c => visLcSet.has(c.lc));
-      const claimAlerts = visClaims.filter(c => {
-        const st = getClaimStatus(c);
-        return st.code === 'overdue' || st.code === 'duesoon';
-      });
+      const claimAlerts=monitorRows('claim',actions);
+      const bgAlerts=monitorRows('pbg',actions);
 
       const visBills = state.bills.filter(b => visLcSet.has(b.lc));
-      const totalBilled = visBills.reduce((s, b) => s + (Number(b.grossAmount) || 0), 0);
-      const totalReceived = visBills.reduce((s, b) => s + (Number(b.amountReceived) || 0), 0);
+      const billRows=computeBillRegisterRows(visBills);
+      const totalBilled=billRows.reduce((s,r)=>s+r.amount,0);
+      const totalReceived=billRows.reduce((s,r)=>s+r.amountReceived,0);
+      const outstanding=Math.max(0,totalBilled-billRows.reduce((s,r)=>s+r.totalRecovery,0)-totalReceived);
       const billedPct = totalContract > 0 ? ((totalBilled / totalContract) * 100).toFixed(1) : '0.0';
 
-      const bgAlerts = getExpiryAlerts(45);
+
       const ovQdLc = (session.quickDraftLc && visProjects.some(p => p.lc === session.quickDraftLc))
         ? session.quickDraftLc
         : (session.globalLc !== 'ALL' && visProjects.some(p => p.lc === session.globalLc) ? session.globalLc : (visProjects[0] ? visProjects[0].lc : ''));
@@ -3367,31 +3619,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
 
       return `
         <div class="space-y-6">
-          <div class="metrics">
-            <div class="metric money">
-              <div><i data-lucide="briefcase-business"></i>Portfolio value</div>
-              <strong>${formatINRCrore(totalContract)}</strong>
-              <small>${formatINR(totalContract)}</small>
-              <svg class="span-art" viewBox="0 0 180 95" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 88L180 65M0 90L180 69M102 0V95M106 0L108 95M46 54V95M48 53V95" stroke-width="2"/><path d="M102 6L48 82M102 12L57 81M102 18L66 80M102 24L75 79M102 30L84 78M106 6L178 65M106 12L166 67M106 18L154 68M106 24L142 70M106 30L130 72M46 57L20 85M46 62L28 84M46 67L36 83M48 57L73 79M48 62L64 80M48 67L57 81"/></svg>
-            </div>
-            <button class="metric paid" onclick="switchTab('Bill Copies')">
-              <div><i data-lucide="indian-rupee"></i>Billed &amp; received</div>
-              <strong>${formatINRCrore(totalBilled)}</strong>
-              <small>${formatINRCrore(totalReceived)} received</small>
-              <div class="billed-line" title="${billedPct}% of contract billed"><span style="width:${Math.min(100,Math.max(0,Number(billedPct)))}%"></span></div>
-              <span class="rate" title="Share of contract billed" aria-label="Share of contract billed">${billedPct}%</span>
-            </button>
-            <button class="metric claims" onclick="switchTab('Claims 31(1)')">
-              <div><i data-lucide="calendar-clock"></i>Claims 31(1) alerts</div>
-              <strong>${claimAlerts.length}</strong>
-              <small>Overdue or due within 15 days</small>
-            </button>
-            <button class="metric bank" onclick="switchTab('PBG Tracker')">
-              <div><i data-lucide="shield-check"></i>PBG expiry alerts</div>
-              <strong>${bgAlerts.length}</strong>
-              <small>Expired or due within 45 days</small>
-            </button>
-          </div>
+          ${dashboardPanels(totalContract,totalBilled,totalReceived,outstanding,billedPct,actions)}
 
           <!-- Draft Queue + Claims & BG/CAR Panels -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
@@ -3468,7 +3696,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
                         </td>
                         <td class="py-2.5 px-3 text-[11px] text-slate-600 whitespace-nowrap">${esc(l.submittedBy)}</td>
                         <td class="py-2.5 px-3 whitespace-nowrap">
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${l.hoStatus === 'Changes Requested' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${esc(l.hoStatus || 'Pending Review')}</span>
+                        ${stateChip(l.hoStatus||'Pending Review',l.hoStatus==='Changes Requested'?'late':'review')}
                         </td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap">
                           <div class="inline-flex items-center gap-1.5">
@@ -3501,40 +3729,18 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
                   <button type="button" onclick="switchTab('Claims 31(1)')" class="text-xs font-semibold text-sky-600 hover:underline">Tracker &rarr;</button>
                 </div>
                 <div class="divide-y divide-slate-100 max-h-48 overflow-y-auto">
-                  ${claimAlerts.length === 0 ? `<div class="p-4 text-xs text-slate-500">All quarterly claims are up to date.</div>` : claimAlerts.slice(0, 14).map(c => {
-                    const st = getClaimStatus(c);
-                    return `<div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-                      <div class="min-w-0">
-                        <span class="font-bold text-slate-900">${esc(c.lc)}</span>
-                        <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 font-semibold text-slate-700">${esc(c.quarter)}</span>
-                        <div class="text-[10px] text-slate-500 mt-0.5">Target: ${formatDateIn(c.targetDate)}</div>
-                      </div>
-                      <span class="shrink-0 px-2 py-0.5 rounded-full border font-semibold ${st.cls}">${esc(st.label)}</span>
-                    </div>`;
-                  }).join('')}
+                  ${deadlineButtons('claim',claimAlerts)}
                 </div>
               </div>
 
               <!-- PBG Expiry Alerts Panel -->
               <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-                  <h2 class="font-bold text-slate-900 text-sm">PBG expiry · 45 days</h2>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${bgAlerts.length?'bg-rose-100 text-rose-700':'bg-emerald-50 text-emerald-700'}">${bgAlerts.length} alert${bgAlerts.length===1?'':'s'}</span>
+                  <h2 class="font-bold text-slate-900 text-sm">PBG expiry · ${PBG_DAYS} days</h2>
+                ${stateChip(bgAlerts.length+' alert'+(bgAlerts.length===1?'':'s'),!bgAlerts.length?'good':bgAlerts.some(x=>x.rank===0)?'late':'soon')}
                 </div>
                 <div class="divide-y divide-slate-100 max-h-48 overflow-y-auto">
-                  ${bgAlerts.length === 0 ? `<div class="p-4 text-xs text-slate-500">No PBGs expiring within 45 days.</div>` : bgAlerts.map(a => `
-                    <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
-                      <div class="min-w-0">
-                        <span class="font-bold text-slate-900">${esc(a.lc)}</span>
-                        <span class="mx-1 text-slate-400">&middot;</span>
-                        <span class="font-medium text-slate-700">${esc(a.type)}</span>
-                        <div class="text-[10px] text-slate-500 truncate">${esc(a.ref)}${a.bank ? ' &middot; ' + esc(a.bank) : ''}</div>
-                      </div>
-                      <span class="shrink-0 px-2 py-0.5 rounded-full border font-semibold ${a.rem < 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
-                        ${a.rem < 0 ? `Exp ${Math.abs(a.rem)}d` : `${a.rem}d`}
-                      </span>
-                    </div>
-                  `).join('')}
+                  ${deadlineButtons('pbg',bgAlerts)}
                 </div>
               </div>
 
@@ -3840,7 +4046,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
               ${pagedLetters.length === 0 ? `<div class="p-6 text-center text-xs text-slate-500">No correspondence matches the active filters.</div>` : pagedLetters.map((l, idx) => {
                 const dirBadge = l.direction === 'IN'
                   ? 'bg-sky-100 text-sky-800'
-                  : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800');
+                  : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'pm-review');
                 const drvUrl = getPdfDriveUrl(l);
                 const hasThread = l.replyToId || state.letters.some(x => x.replyToId === l.id);
                 return `
@@ -3850,7 +4056,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
                         <span class="text-[11px] text-slate-400 font-semibold">#${startIdx + idx + 1}</span>
                         ${renderLetterLcBadgesHtml(l)}
                         <span class="px-2 py-0.5 rounded font-bold text-[10px] ${dirBadge}">${esc(l.direction)}</span>
-                        ${l.direction === 'DRAFT' && l.hoStatus ? `<span class="px-1.5 py-0.5 rounded ${l.hoStatus === 'Changes Requested' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border text-[10px] font-semibold">${esc(l.hoStatus)}</span>` : ''}
+                      ${l.direction==='DRAFT'?stateChip(l.hoStatus||'Pending Review',l.hoStatus==='Changes Requested'?'late':'review'):''}
                       </div>
                       <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${formatDateIn(l.date)}</span>
                     </div>
@@ -3913,7 +4119,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
                   ${pagedLetters.length === 0 ? `<tr><td colspan="6" class="p-8 text-center text-xs text-slate-500">No correspondence matches the active filters.</td></tr>` : pagedLetters.map(l => {
                     const dirBadge = l.direction === 'IN'
                       ? 'bg-sky-100 text-sky-800'
-                      : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'bg-pink-100 text-pink-800');
+                      : (l.direction === 'OUT' ? 'bg-emerald-100 text-emerald-800' : 'pm-review');
                     const drvUrl = getPdfDriveUrl(l);
                     const hasThread = l.replyToId || state.letters.some(x => x.replyToId === l.id);
                     return `
@@ -3921,7 +4127,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
                         <td><b class="text-sky-700">${renderLetterLcBadgesHtml(l, { stack: true, primaryCls: "text-sky-700 font-bold" })}</b><div class="mt-1 text-slate-500">${formatDateIn(l.date)}</div></td>
                         <td><div class="mb-1">
                           <span class="px-2 py-0.5 rounded font-bold text-[10px] ${dirBadge}">${esc(l.direction)}</span>
-                          ${l.direction === 'DRAFT' && l.hoStatus ? `<div class="mt-1 px-1.5 py-0.5 rounded ${l.hoStatus === 'Changes Requested' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border text-[10px] font-semibold">${esc(l.hoStatus)}</div>` : ''}
+                      ${l.direction==='DRAFT'?stateChip(l.hoStatus||'Pending Review',l.hoStatus==='Changes Requested'?'late':'review'):''}
                         </div>
                           <div>${l.refNo ? esc(l.refNo) : (l.direction === 'DRAFT' ? '<span class="text-slate-400 italic font-normal">Unnumbered Draft</span>' : '—')}</div>
                           ${l.approvedBy ? `<div class="mt-0.5 text-[10px] font-medium text-emerald-700">Approved by: ${esc(l.approvedBy)}${l.approvedAt ? ` (${formatDateIn(l.approvedAt)})` : ''}</div>` : ''}
@@ -3987,13 +4193,13 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       const list=state.drawings.filter(d=>matchesSearchAndLc(d.lc,[d.lc,d.drawingNo,d.revision,d.title,d.category,d.approvalRef,d.status,d.fileName,d.siteSubmittedBy,d.uploadedBy]));
       const value=v=>v?esc(v):'—';
       const date=v=>v?esc(formatDateIn(v)):'—';
-      const headers=['LC','Drawing No.','Revision','Category','Title','Submitted date','Approval date','File name','Actions'];
+      const headers=['LC','Drawing No.','Revision','Category','Title','Status','Submitted date','Approval date','File name','Actions'];
       const rows=list.map(d=>{
         const edit=isHO()?`<button type="button" onclick="openDrawingModal('${esc(d.id)}')">Edit</button>`:
           siteDrawingRole()&&cloud.drawingStatusUpdate?`<button type="button" onclick="openSiteDrawingStatus('${esc(d.id)}')">Change status</button>`:'';
         return `<tr>
           <td>${value(d.lc)}</td><td>${value(d.drawingNo)}</td><td>${value(d.revision)}</td>
-          <td>${value(d.category)}</td><td>${value(d.title)}</td><td>${date(d.submittedDate)}</td>
+          <td>${value(d.category)}</td><td>${value(d.title)}</td><td>${drawingChip(d.status)}</td><td>${date(d.submittedDate)}</td>
           <td>${date(d.approvalDate)}</td><td>${value(d.fileName)}</td>
           <td class="drawing-actions"><button type="button" onclick="viewDrawing('${esc(d.id)}')">View</button>
             <button type="button" onclick="downloadDrawing('${esc(d.id)}')">Download</button>${edit}
@@ -4038,9 +4244,9 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
     function getCompletionExposure(targetDate) {
       if (!targetDate) return { label: '—', cls: 'text-slate-400', isBadge: false };
       const rem = daysBetween(TODAY_ISO, targetDate);
-      if (rem < 0) return { label: `Overdue ${Math.abs(rem)}d (LD Risk)`, cls: 'bg-rose-50 text-rose-700 border-rose-200', isBadge: true };
-      if (rem <= 60) return { label: `${rem}d left (Ext. Due)`, cls: 'bg-amber-50 text-amber-800 border-amber-200', isBadge: true };
-      return { label: `${rem}d left`, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', isBadge: true };
+      if (rem < 0) return { label: `Overdue ${Math.abs(rem)}d (LD Risk)`, cls: 'pm-late', isBadge: true };
+      if (rem <= 60) return { label: `${rem}d left (Ext. Due)`, cls: 'pm-soon', isBadge: true };
+      return { label: `${rem}d left`, cls: 'pm-good', isBadge: true };
     }
 
     function updateAgreementFieldInline(lc, field, val) {
@@ -4342,17 +4548,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       `;
     }
 
-    function getPbgExpiryBadgeHtml(expiryIso) {
-      if (!expiryIso) return '';
-      const rem = daysBetween(TODAY_ISO, expiryIso);
-      if (rem < 0) {
-        return `<span class="inline-block px-2 py-0.5 rounded-full border bg-rose-50 text-rose-700 border-rose-200 text-[10px] font-bold">Expired ${Math.abs(rem)}d ago</span>`;
-      }
-      if (rem <= 45) {
-        return `<span class="inline-block px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-200 text-[10px] font-bold">Due in ${rem}d</span>`;
-      }
-      return `<span class="inline-block px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-bold">Active (${rem}d)</span>`;
-    }
+
 
     function updatePbgFieldInline(lc, field, val) {
       if (!isHO()) return;
@@ -4390,19 +4586,14 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         .sort((a, b) => (orderMap.has(a.lc) ? orderMap.get(a.lc) : 999) - (orderMap.has(b.lc) ? orderMap.get(b.lc) : 999));
 
       const hasPdfLink = p => Boolean(safeUrl(p.perfBgDriveUrl) || p.perfBgPdfUrl);
-      const getPbgStatusKey = p => {
-        if (!p.perfBgExpiry) return 'NO_DATE';
-        const rem = daysBetween(TODAY_ISO, p.perfBgExpiry);
-        if (rem < 0) return 'EXPIRED';
-        if (rem <= 45) return 'DUE_SOON';
-        return 'ACTIVE';
-      };
+      const getPbgStatusKey = pbgState;
 
       const counts = {
         ALL: baseList.length,
         EXPIRED: baseList.filter(p => getPbgStatusKey(p) === 'EXPIRED').length,
         DUE_SOON: baseList.filter(p => getPbgStatusKey(p) === 'DUE_SOON').length,
         ACTIVE: baseList.filter(p => getPbgStatusKey(p) === 'ACTIVE').length,
+        RELEASED: baseList.filter(p => getPbgStatusKey(p) === 'RELEASED').length,
         MISSING_PDF: baseList.filter(p => !hasPdfLink(p)).length
       };
 
@@ -4420,8 +4611,9 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       const filterPills = [
         { id: 'ALL', label: 'All', count: counts.ALL, activeCls: 'bg-slate-900 text-white border-slate-900' },
         { id: 'EXPIRED', label: 'Expired', count: counts.EXPIRED, activeCls: 'bg-rose-600 text-white border-rose-600' },
-        { id: 'DUE_SOON', label: 'Due ≤45d', count: counts.DUE_SOON, activeCls: 'bg-amber-600 text-white border-amber-600' },
+        { id: 'DUE_SOON', label: 'Due ≤'+PBG_DAYS+'d', count: counts.DUE_SOON, activeCls: 'bg-amber-600 text-white border-amber-600' },
         { id: 'ACTIVE', label: 'Active', count: counts.ACTIVE, activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+        { id: 'RELEASED', label: 'Released', count: counts.RELEASED, activeCls: 'bg-slate-700 text-white' },
         { id: 'MISSING_PDF', label: 'Missing PDF', count: counts.MISSING_PDF, activeCls: 'bg-sky-600 text-white border-sky-600' }
       ];
 
@@ -4455,7 +4647,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
             </div>
             <div class="bg-white rounded-2xl border ${counts.DUE_SOON > 0 ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200'} p-4 shadow-sm">
               <div class="flex items-center justify-between text-xs ${counts.DUE_SOON > 0 ? 'text-amber-800' : 'text-slate-500'} font-medium">
-                <span>Expiring ≤45 Days</span>
+                <span>Expiring ≤${PBG_DAYS} Days</span>
                 <i data-lucide="clock" class="w-4 h-4 ${counts.DUE_SOON > 0 ? 'text-amber-600' : 'text-slate-400'}"></i>
               </div>
               <div class="mt-1.5 text-xl font-bold ${counts.DUE_SOON > 0 ? 'text-amber-800' : 'text-slate-900'}">${counts.DUE_SOON}</div>
@@ -4509,7 +4701,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
                   </div>
                   <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                     <div class="flex items-center gap-1.5">
-                      ${getPbgExpiryBadgeHtml(p.perfBgExpiry)}
+                      ${getPbgExpiryBadgeHtml(p)}
                       ${drvUrl ? `<a data-read href="${esc(drvUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold text-[11px]"><i data-lucide="external-link" class="w-3 h-3"></i> PDF</a>`
                         : (p.perfBgPdfUrl ? `<button type="button" onclick="previewRawDataUrl('${esc(p.perfBgPdfName || p.perfBgNo || p.lc)}','${esc(p.perfBgPdfUrl)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-semibold text-[11px]"><i data-lucide="file-text" class="w-3 h-3"></i> PDF</button>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">No PDF</span>`)}
                     </div>
@@ -4580,11 +4772,11 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
                           ${inlineEdit ? `
                             <div class="space-y-1">
                               <input type="date" value="${esc(p.perfBgExpiry || '')}" onchange="updatePbgFieldInline('${esc(p.lc)}', 'perfBgExpiry', this.value)" class="px-2 py-1 rounded border border-slate-300 focus:border-sky-500 focus:outline-none text-xs bg-white" />
-                              <div>${getPbgExpiryBadgeHtml(p.perfBgExpiry)}</div>
+                              <div>${getPbgExpiryBadgeHtml(p)}</div>
                             </div>
                           ` : `
                             <div class="font-semibold text-slate-900">${formatDateIn(p.perfBgExpiry)}</div>
-                            <div class="mt-0.5">${getPbgExpiryBadgeHtml(p.perfBgExpiry)}</div>
+                            <div class="mt-0.5">${getPbgExpiryBadgeHtml(p)}</div>
                           `}
                         </td>
                         <td class="py-2.5 px-3 text-center whitespace-nowrap border-r border-slate-100">
@@ -4626,6 +4818,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
             <div><label class="font-semibold text-slate-700">PBG Amount (₹)</label><input id="pbg-amt" type="number" min="0" value="${Number(p.perfBgAmount) || 0}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="font-semibold text-slate-700">PBG Submission Date</label><input id="pbg-sub-date" type="date" value="${esc(p.perfBgSubmissionDate || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="font-semibold text-slate-700">PBG Expiry Date</label><input id="pbg-exp-date" type="date" value="${esc(p.perfBgExpiry || '')}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-semibold">PBG status</label><select id="pbg-status" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${[...new Set(["Active","Extended","Released",p.perfBgStatus].filter(Boolean))].map(status=>`<option ${p.perfBgStatus===status?"selected":""}>${esc(status)}</option>`).join("")}</select></div>
             <div><label class="font-semibold text-slate-700">PBG PDF Link (URL)</label><input id="pbg-drive" type="url" value="${esc(p.perfBgDriveUrl || '')}" placeholder="https://drive.google.com/..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
           </div>
           <div><label class="font-semibold text-slate-700">Upload PBG PDF (Optional) ${p.perfBgPdfName ? `(${esc(p.perfBgPdfName)})` : ''}</label><input id="pbg-pdf" type="file" accept=".pdf" class="mt-1 w-full text-[11px]" /></div>
@@ -4655,6 +4848,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         p.perfBgPdfName = up.name;
         if (up.driveUrl) drv = up.driveUrl;
       }
+      p.perfBgStatus=byId('pbg-status').value;
       p.perfBgDriveUrl = drv;
       logAudit('Updated PBG Tracker', 'PBG Tracker', p.lc, p.perfBgNo || 'Updated');
       saveState(); closeModal(); showToast('PBG details updated.', 'success'); renderApp();
@@ -4678,11 +4872,12 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       };
       const totalClaimedAll = baseList.reduce((s, c) => s + (Number(c.amountClaimed) || 0), 0);
 
-      const quarters = ['Q-I', 'Q-II', 'Q-III', 'Q-IV', 'Q-V', 'Q-VI', 'Q-VII', 'Q-VIII'];
+      const quarters=[...new Set(state.claims.filter(c=>visLcSet.has(c.lc)).map(c=>c.quarter).filter(Boolean))]
+        .sort((a,b)=>quarterIndex(a)-quarterIndex(b)||String(a).localeCompare(String(b),undefined,{numeric:true}));
       const matrixHtml = (() => {
-        const byLc = {};
+        const byLc = Object.create(null);
         baseList.forEach(c => {
-          if (!byLc[c.lc]) byLc[c.lc] = {};
+          if (!byLc[c.lc]) byLc[c.lc] = Object.create(null);
           byLc[c.lc][c.quarter] = c;
         });
         const lcs = visProjects.map(p => p.lc).filter(lc => byLc[lc]);
@@ -4695,7 +4890,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
               <thead>
                 <tr class="bg-slate-100 text-slate-700 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
                   <th class="py-3 px-3 text-left sticky left-0 z-10 bg-slate-100 border-r border-slate-200 whitespace-nowrap">Project LC</th>
-                  ${quarters.map(q => `<th class="py-3 px-2 text-center border-r border-slate-200 whitespace-nowrap min-w-[116px]">${q}</th>`).join('')}
+                  ${quarters.map(q => `<th class="py-3 px-2 text-center border-r border-slate-200 whitespace-nowrap min-w-[116px]">${esc(q)}</th>`).join('')}
                   <th class="py-3 px-3 text-right whitespace-nowrap">Total Claimed</th>
                 </tr>
               </thead>
@@ -4714,13 +4909,13 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
                         const st = getClaimStatus(c);
                         const hasDoc = Boolean(c.pdfUrl || c.driveUrl);
                         const isSubmitted = st.code === 'submitted';
-                        const shortLabel = isSubmitted ? 'Submitted' : 'Not Submitted';
+                      const shortLabel=st.label;
                         const subText = isSubmitted
                           ? (c.amountClaimed ? formatINRCrore(c.amountClaimed) : formatDateIn(c.actualDate))
                           : formatDateIn(c.targetDate);
                         const tip = `${lc} ${q} — ${st.label}${c.targetDate ? ' | Target: ' + formatDateIn(c.targetDate) : ''}${c.actualDate ? ' | Submitted: ' + formatDateIn(c.actualDate) : ''}${c.amountClaimed ? ' | ' + formatINR(c.amountClaimed) : ''}${c.remarks ? ' | ' + c.remarks : ''}`;
                         return `<td class="py-2 px-1.5 border-r border-slate-100 text-center align-middle">
-                          <div class="w-full px-2 py-1.5 rounded-lg border text-[10px] font-semibold transition ${st.cls} ${isHO() ? 'hover:opacity-90 cursor-pointer' : ''}" ${isHO() ? `onclick="openUpdateClaimModal('${esc(c.id)}')"` : ''} title="${esc(tip)}">
+                          <div data-claim-id="${esc(c.id)}" class="w-full px-2 py-1.5 rounded-lg border text-[10px] font-semibold transition ${st.cls} ${isHO() ? 'hover:opacity-90 cursor-pointer' : ''}" ${isHO() ? `onclick="openUpdateClaimModal('${esc(c.id)}')"` : ''} title="${esc(tip)}">
                             <div class="font-bold leading-tight">${esc(shortLabel)}</div>
                             <div class="opacity-80 mt-0.5">${esc(subText)}</div>
                             ${hasDoc ? `
@@ -4743,6 +4938,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
           <div class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
             <div class="flex flex-wrap items-center gap-3">
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Submitted</span>
+                ${stateChip("Overdue","late")} ${stateChip("Due soon","soon")}
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Not Submitted</span>
               <span class="text-slate-400">|</span>
               <span>${counts.WITH_DOC} PDF${counts.WITH_DOC === 1 ? '' : 's'} attached</span>
@@ -4793,8 +4989,9 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
           <!-- Claims Matrix -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70">
+            ${isHO()?`<button type="button" class="add-quarter" onclick="newClaimQuarter()">+ Add quarter</button>`:""}
               <h2 class="font-bold text-slate-900 text-sm">GCC Clause 31(1) / SGCC 43(1) Quarterly Claims Matrix</h2>
-              <p class="text-[11px] text-slate-500">Mandatory Q-I to Q-VIII filing tracker — open attached PDFs directly from any cell${isHO() ? ' or click a cell to edit' : ''}</p>
+              <p class="text-[11px] text-slate-500">Open attached PDFs from the matrix${isHO() ? ' or click a cell to edit' : ''}</p>
             </div>
             ${matrixHtml}
           </div>
@@ -4956,7 +5153,7 @@ function landRecord(project,la=getLaData()){
     const date=landIso(meta[source]);
     if(!date&&a.status!=='Completed')return;
     const due=date?addOneYearIso(date):'';
-    reminders.push({lc,rule:description,due,rem:due?daysBetween(TODAY_ISO,due):99999,hasDate:!!due,section:finish,source:start});
+    reminders.push({lc,rule:description,due,rem:due?daysBetween(TODAY_ISO,due):99999,hasDate:!!due,stageKey:b.key,section:finish,source:start});
   }
   remind('20A(1)','20E(1)','gazette20ADate','20E declaration review');
   remind('20E(1)','20F(2)','gazette20EDate','20F award review');
@@ -4971,7 +5168,7 @@ function landRecord(project,la=getLaData()){
 function getLaDeadlineAlerts(){
   return getVisibleProjects().flatMap(p=>{
     const r=landRecord(p);
-    return r.reminders.concat(r.stages.filter(s=>!s.closed&&s.target).map(s=>({lc:r.lc,rule:s.title+' · target',due:s.target,rem:daysBetween(TODAY_ISO,s.target),hasDate:true,section:s.section})));
+    return r.reminders.concat(r.stages.filter(s=>!s.closed&&s.target).map(s=>({lc:r.lc,rule:s.title+' · target',due:s.target,rem:daysBetween(TODAY_ISO,s.target),hasDate:true,stageKey:s.key,section:s.section})));
   }).sort((a,b)=>a.rem-b.rem);
 }
 function landCurrent(){
@@ -5026,7 +5223,7 @@ function landBtn(title,act,cls='',icon=''){
   return `<button type="button" class="la-btn ${cls}" onclick="${esc(act)}">${icon?'<i data-lucide="'+icon+'"></i>':''}${esc(title)}</button>`;
 }
 function landBadge(txt,mode=''){
-  const theme=mode||({'Completed':'good','In Progress':'info','Overdue':'bad','Disbursed':'good','Delayed':'bad','On Hold':'warn','Review':'warn','Pending':'warn','Disputed (Civil Court)':'bad'}[txt]||'soft');
+  const theme=mode||({'Completed':'good','In Progress':'info','Overdue':'bad','Disbursed':'good','Delayed':'bad','On Hold':'warn','Review':'info','Pending':'info','Disputed (Civil Court)':'bad'}[txt]||'soft');
   return `<span class="la-tag la-${theme}">${esc(txt)}</span>`;
 }
 function landProgress(r){
@@ -5665,7 +5862,7 @@ function landPrint(){
                         <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap">${fmtBillCell(row.advances)}</td>
                         <td class="py-2 px-2.5 border border-slate-200 text-right text-slate-700 whitespace-nowrap" ${otherTip ? `title="${esc(otherTip)}"` : ''}>${fmtBillCell(row.otherRec)}</td>
                         <td class="py-2 px-3 border border-slate-200 text-right font-bold text-rose-700 bg-rose-50/30 whitespace-nowrap">${fmtBillCell(row.totalRecovery)}</td>
-                        <td class="py-2 px-3 border border-slate-200 text-right font-bold whitespace-nowrap ${row.amountReceived > 0 ? 'text-emerald-700 bg-emerald-50/30' : 'text-amber-700 bg-amber-50/30'}">${row.amountReceived > 0 ? fmtBillCell(row.amountReceived) : 'Pending'}</td>
+                        <td class="py-2 px-3 border border-slate-200 text-right font-bold whitespace-nowrap ${row.amountReceived > 0 ? 'text-emerald-700 bg-emerald-50/30' : ''}">${row.amountReceived > 0 ? fmtBillCell(row.amountReceived) : stateChip('Pending','review')}</td>
                         <td class="py-2 px-2.5 border border-slate-200 text-center whitespace-nowrap text-slate-700">${b.receivedDate ? formatDateIn(b.receivedDate) : '<span class="text-slate-300">—</span>'}</td>
                         <td class="py-1.5 px-2 border border-slate-200 text-center whitespace-nowrap">
                           <div class="inline-flex items-center gap-1">
@@ -6490,6 +6687,13 @@ function pendingButtons(kind){
       document.getElementById('modal-body').scrollTop=0;
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
+      const steps=byId('entry-steps'),entryHelp=byId('entry-help');
+      entryHelp.hidden=!steps;
+      entryHelp.setAttribute('aria-expanded','false');
+      entryHelp.onclick=steps?()=>{
+        steps.hidden=!steps.hidden;entryHelp.setAttribute('aria-expanded',String(!steps.hidden));
+        if(!steps.hidden)byId('modal-body').scrollTop=0;
+      }:null;
       const footer = document.getElementById('modal-footer');
       if (footerHtml) {
         footer.innerHTML = footerHtml;
@@ -6503,8 +6707,9 @@ function pendingButtons(kind){
       root.classList.add('flex');
       document.getElementById('app-shell').inert=true;
       attachDraft();
+      prepareMobileForm(byId('modal-body'));
       enhanceDates(byId('modal-body'));
-      root.querySelector('button').focus({preventScroll:true});
+      root.querySelector('[aria-label="Close dialog"]').focus({preventScroll:true});
       lucide.createIcons();
     }
 
@@ -7030,7 +7235,7 @@ function pendingButtons(kind){
 
       openModal(ex ? `Edit ${dir} Letter` : `Compose ${dir} Letter`, `
         <form data-record="${ex?esc(ex.id):''}" data-direction="${esc(dir)}" id="composer-form" onsubmit="saveComposedLetter(event, '${dir}', '${ex ? esc(ex.id) : ''}')" class="space-y-3 text-xs">
-          <div class="task-steps" aria-label="Letter entry steps">${composerSteps.map((step,i)=>`<div class="task-step"><b>${i+1}</b><span>${esc(step)}</span></div>`).join('')}</div>
+          <div id="entry-steps" hidden class="task-steps" aria-label="Letter entry steps">${composerSteps.map((step,i)=>`<div class="task-step"><b>${i+1}</b><span>${esc(step)}</span></div>`).join('')}</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="font-semibold text-slate-700">Primary Project LC</label>
@@ -7793,8 +7998,8 @@ function pendingButtons(kind){
           <div>
             <h4 class="font-bold text-slate-900 mb-2">Performance BG (PBG) &amp; EMD</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="p-2.5 rounded-lg border border-slate-200"><b>Perf. BG (PBG):</b> ${esc(p.perfBgNo)}${p.perfBgBank ? ` <span class="text-slate-600">(${esc(p.perfBgBank)})</span>` : ''} <span class="px-1.5 py-0.2 rounded bg-slate-100 text-[10px] font-semibold">${esc(p.perfBgStatus || 'Active')}</span><br>${formatINR(p.perfBgAmount)}<br>Exp: <input type="date" value="${esc(p.perfBgExpiry)}" onchange="updateProjectField('${esc(p.lc)}','perfBgExpiry',this.value)" class="mt-1 border rounded px-1.5 py-0.5" />${p.perfBgClaimExpiry ? `<div class="text-[11px] text-slate-500 mt-1">Claim Exp: ${formatDateIn(p.perfBgClaimExpiry)}</div>` : ''}</div>
-              <div class="p-2.5 rounded-lg border border-slate-200"><b>EMD BG:</b> ${esc(p.emdBgNo)}${p.emdBgBank ? ` <span class="text-slate-600">(${esc(p.emdBgBank)})</span>` : ''} <span class="px-1.5 py-0.2 rounded bg-slate-100 text-[10px] font-semibold">${esc(p.emdBgStatus || 'Active')}</span><br>${formatINR(p.emdBgAmount)}<br>Exp: <input type="date" value="${esc(p.emdBgExpiry)}" onchange="updateProjectField('${esc(p.lc)}','emdBgExpiry',this.value)" class="mt-1 border rounded px-1.5 py-0.5" />${p.emdBgClaimExpiry ? `<div class="text-[11px] text-slate-500 mt-1">Claim Exp: ${formatDateIn(p.emdBgClaimExpiry)}</div>` : ''}</div>
+              <div class="p-2.5 rounded-lg border border-slate-200"><b>Perf. BG (PBG):</b> ${esc(p.perfBgNo)}${p.perfBgBank ? ` <span class="text-slate-600">(${esc(p.perfBgBank)})</span>` : ''} ${stateChip(p.perfBgStatus||'Active',p.perfBgStatus==='Released'?'muted':'good')}<br>${formatINR(p.perfBgAmount)}<br>Exp: <input type="date" value="${esc(p.perfBgExpiry)}" onchange="updateProjectField('${esc(p.lc)}','perfBgExpiry',this.value)" class="mt-1 border rounded px-1.5 py-0.5" />${p.perfBgClaimExpiry ? `<div class="text-[11px] text-slate-500 mt-1">Claim Exp: ${formatDateIn(p.perfBgClaimExpiry)}</div>` : ''}</div>
+              <div class="p-2.5 rounded-lg border border-slate-200"><b>EMD BG:</b> ${esc(p.emdBgNo)}${p.emdBgBank ? ` <span class="text-slate-600">(${esc(p.emdBgBank)})</span>` : ''} ${stateChip(p.emdBgStatus||'Active',p.emdBgStatus==='Released'?'muted':'good')}<br>${formatINR(p.emdBgAmount)}<br>Exp: <input type="date" value="${esc(p.emdBgExpiry)}" onchange="updateProjectField('${esc(p.lc)}','emdBgExpiry',this.value)" class="mt-1 border rounded px-1.5 py-0.5" />${p.emdBgClaimExpiry ? `<div class="text-[11px] text-slate-500 mt-1">Claim Exp: ${formatDateIn(p.emdBgClaimExpiry)}</div>` : ''}</div>
             </div>
           </div>
         </div>
@@ -7850,7 +8055,7 @@ function pendingButtons(kind){
                 <td class="py-2 px-3 font-semibold">${esc(p.perfBgBank || '—')}</td>
                 <td class="py-2 px-3 text-right font-semibold">${formatINR(p.perfBgAmount)}</td>
                 <td class="py-2 px-3">${formatDateIn(p.perfBgExpiry)}${p.perfBgClaimExpiry ? `<br><span class="text-[11px] text-slate-500">Claim: ${formatDateIn(p.perfBgClaimExpiry)}</span>` : ''}</td>
-                <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${esc(p.perfBgStatus || 'Active')}</span></td>
+                <td class="py-2 px-3">${stateChip(p.perfBgStatus||'Active',p.perfBgStatus==='Released'?'muted':'good')}</td>
               </tr>
               <tr>
                 <td class="py-2 px-3 font-bold">EMD / Mob BG</td>
@@ -7858,7 +8063,7 @@ function pendingButtons(kind){
                 <td class="py-2 px-3 font-semibold">${esc(p.emdBgBank || '—')}</td>
                 <td class="py-2 px-3 text-right font-semibold">${formatINR(p.emdBgAmount)}</td>
                 <td class="py-2 px-3">${formatDateIn(p.emdBgExpiry)}${p.emdBgClaimExpiry ? `<br><span class="text-[11px] text-slate-500">Claim: ${formatDateIn(p.emdBgClaimExpiry)}</span>` : ''}</td>
-                <td class="py-2 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">${esc(p.emdBgStatus || 'Active')}</span></td>
+                <td class="py-2 px-3">${stateChip(p.emdBgStatus||'Active',p.emdBgStatus==='Released'?'muted':'good')}</td>
               </tr>
             </tbody>
           </table>
@@ -8173,7 +8378,7 @@ function pendingButtons(kind){
         <form onsubmit="saveDrawingForm(event, '${d ? esc(d.id) : ''}')" class="space-y-3 text-xs">
           ${d?.siteSubmittedBy?'<div class="drawing-note">Site submission · '+esc(d.siteSubmittedBy)+' · '+esc(d.fileName||'')+'</div>':''}
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="font-semibold">LC</label><select id="dw-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${lcOptionsHtml(d ? d.lc : '')}</select></div>
+            <div><label class="font-semibold">LC</label><select id="dw-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${lcOptionsHtml(d ? d.lc : session.globalLc)}</select></div>
             <div><label class="font-semibold">Category</label><select id="dw-cat" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${DRAWING_CATEGORIES.map(c => `<option ${d && d.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
             <div><label class="font-semibold">Drawing No.</label><input id="dw-no" value="${d ? esc(d.drawingNo) : ''}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="font-semibold">Revision</label><input id="dw-rev" value="${d ? esc(d.revision) : 'R0'}" required class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
@@ -8299,7 +8504,7 @@ function pendingButtons(kind){
       openModal('Add RA Bill / Mobilisation Advance', `
         <form onsubmit="saveNewBill(event)" class="space-y-3 text-xs">
           <div class="grid grid-cols-3 gap-2">
-            <div><label class="font-semibold">LC</label><select id="bl-lc" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300">${lcOptionsHtml()}</select></div>
+            <div><label class="font-semibold">LC</label><select id="bl-lc" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300">${lcOptionsHtml(session.globalLc)}</select></div>
             <div><label class="font-semibold">Bill No.</label><input id="bl-no" required placeholder="RA-09" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300" /></div>
             <div><label class="font-semibold">Type</label><select id="bl-type" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300"><option>RA Bill</option><option>Mobilisation Advance</option><option>Final Bill</option></select></div>
           </div>
@@ -8343,7 +8548,7 @@ function pendingButtons(kind){
       if (!b) return;
       const r = b.recoveries || {};
       const otherVal = (Number(r.royalty) || 0) + (Number(r.other) || 0);
-      openModal(`Update Bill &amp; Recoveries — ${b.lc} ${b.billNo}`, `
+      openModal(`Update Bill & Recoveries — ${b.lc} ${b.billNo}`, `
         <form onsubmit="saveEditBill(event, '${esc(b.id)}')" class="space-y-3 text-xs">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <span><b>Gross Amount:</b> ${formatINR(b.grossAmount)}</span>
@@ -9098,7 +9303,7 @@ function pendingButtons(kind){
             <b>Portfolio Value:</b> ${formatINR(totalContract)} &middot;
             <b>Total Billed:</b> ${formatINR(totalBilled)} &middot;
             <b>LA Matrix (20A–20J):</b> ${doneLaCells}/${totalLaCells} &middot;
-            <b>PBG Alerts (&le;45d):</b> ${pbgAlertsCount}
+            <b>PBG Alerts (&le;${PBG_DAYS}d):</b> ${pbgAlertsCount}
           </p>
           <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:10px;">
             <thead>
@@ -9122,8 +9327,8 @@ function pendingButtons(kind){
               const row = laMatrix[p.lc] || {};
               const pLaDone = LA_SECTIONS.filter(sec => isLaCompleted(row[sec])).length;
               const pbgRem = p.perfBgExpiry ? daysBetween(TODAY_ISO, p.perfBgExpiry) : null;
-              const pbgLabel = p.perfBgExpiry
-                ? `${formatDateIn(p.perfBgExpiry)}${pbgRem < 0 ? ' (Exp)' : (pbgRem <= 45 ? ` (${pbgRem}d)` : '')}`
+              const pbgLabel = pbgReleased(p)?'Released':p.perfBgExpiry
+                ? `${formatDateIn(p.perfBgExpiry)}${pbgRem < 0 ? ' (Exp)' : (pbgRem <= PBG_DAYS ? ` (${pbgRem}d)` : '')}`
                 : '—';
               return `<tr>
                 <td style="border:1px solid #cbd5e1; padding:5px;"><b>${esc(p.lc)}</b> (${esc(p.section)})</td>
@@ -9581,9 +9786,9 @@ function pendingButtons(kind){
     function buildMonthlyAlertsText() {
       const visProjects = getVisibleProjects();
       const visLcSet = new Set(visProjects.map(p => p.lc));
-      const claimsAlerts = state.claims.filter(c => visLcSet.has(c.lc) && !c.actualDate).filter(c => daysBetween(TODAY_ISO, c.targetDate) <= 15);
+      const claimsAlerts = state.claims.filter(c => visLcSet.has(c.lc) && !c.actualDate && c.targetDate).filter(c => daysBetween(TODAY_ISO, c.targetDate) <= 15);
       const pendingDraftLetters = state.letters.filter(l => letterMatchesVisibleSet(l, visLcSet) && l.direction === 'DRAFT');
-      const bgAlerts = getExpiryAlerts(30);
+      const bgAlerts = getExpiryAlerts();
 
       const lines = [
         `*${state.settings.orgName} — Monthly PMIS Alerts Summary (${formatDateIn(TODAY_ISO)})*`,
@@ -9600,7 +9805,7 @@ function pendingButtons(kind){
       if (!pendingDraftLetters.length) lines.push('  - None');
       pendingDraftLetters.forEach(l => { const rel = getLetterRelatedLcs(l); lines.push(`  - [Draft Letter] ${l.lc}${rel.length ? ' (+' + rel.join(', +') + ')' : ''}: ${l.subject} (By ${l.submittedBy})`); });
 
-      lines.push('', `*3. PBG Expiring <=30 Days / Expired (${bgAlerts.length}):*`);
+      lines.push('', `*3. PBG Expiring <=${PBG_DAYS} Days / Expired (${bgAlerts.length}):*`);
       if (!bgAlerts.length) lines.push('  - None');
       else bgAlerts.forEach(a => lines.push(`  - ${a.lc} ${a.type} (${a.ref}${a.bank ? ' | Bank: ' + a.bank : ''}): ${a.rem < 0 ? 'EXPIRED ' + Math.abs(a.rem) + 'd ago' : 'Expires in ' + a.rem + 'd'} (${formatDateIn(a.expiry)}${a.claimExpiry ? ', Claim Exp: ' + formatDateIn(a.claimExpiry) : ''})`));
 
@@ -9695,12 +9900,12 @@ function pendingButtons(kind){
     }
     applyTheme(preference('dark')==='true');
     applyRail(preference('rail')==='small');
-    function refreshTools(main){
+    function refreshTools(main,actions=pendingActions()){
       for(const b of byId('main-tabs').querySelectorAll('button'))b.title=b.textContent.trim();
       for(const b of document.querySelectorAll('#side :is(#main-tabs,.side-foot) button:not(.hidden)')){
         if(b.id==='sync-status-btn')continue; b.title=b.textContent.trim(); b.setAttribute('aria-label',b.title);
       }
-      const total=pendingActions().length;
+      const total=actions.length;
       byId('badge').textContent=total>99?'99+':total;
       byId('badge').hidden=!total;
       byId('bell').title=total+' pending action'+(total===1?'':'s');
@@ -9760,38 +9965,154 @@ function pendingButtons(kind){
     function allowedProjects(){
       return state.projects.filter(p=>!isLcLocked()||p.lc===session.assignedLc);
     }
+    const monitorTypes={
+      reply:['Overdue letter replies','mail-warning','Past the reply date'],
+      drawing:['Pending drawing approvals','compass','Submitted for review'],
+      claim:['Claims due','calendar-clock','Overdue or due within 15 days'],
+      pbg:['PBG expiring','shield-check','Expired or due within '+PBG_DAYS+' days'],
+      land:['Land acquisition delays','landmark','Overdue targets and reviews']
+    };
     function pendingActions(){
-      const visible=new Set(getVisibleProjects().map(p=>p.lc)), rows=[];
-      function push(tab,lc,title,what,filter='',due='',rank=2){
-        rows.push({tab,lc,title,detail:what+(due?' · '+formatDateIn(due):''),filter,rank,due});
+      const projects=getVisibleProjects(),visible=new Set(projects.map(p=>p.lc)),rows=[];
+      function add(kind,tab,lc,recordId,title,what,rank=2,due=''){
+        if(!visible.has(lc))return;
+        rows.push({kind,tab,lc,recordId,title,detail:what+(due?' · '+formatDateIn(due):''),rank,due});
       }
-      for(const r of replyItems()){
-        if(r.status==='Overdue')push('Letters',getLetterAllLcs(r.l).find(lc=>visible.has(lc)),r.l.refNo||r.l.subject,'Reply overdue',r.l.refNo||r.l.subject,r.due,0);
+      for(const {l,status,due} of replyItems()){
+        if(status==='Overdue')add('reply','Letters',getLetterAllLcs(l).find(lc=>visible.has(lc)),l.id,l.refNo||l.subject,'Reply overdue'+(l.refNo&&l.subject?' · '+l.subject:''),0,due);
       }
       for(const c of state.claims){
-        if(!visible.has(c.lc)||c.actualDate||!c.targetDate)continue;
+        if(!visible.has(c.lc))continue;
         const st=getClaimStatus(c);
-        if(['overdue','duesoon'].includes(st.code))push('Claims 31(1)',c.lc,c.quarter+' claim',st.days<0?'Overdue':'Due soon',c.quarter,c.targetDate,st.days<0?0:1);
+        if(st.code==='overdue'||st.code==='duesoon')add('claim','Claims 31(1)',c.lc,c.id,c.quarter+' claim',st.label,st.days<0?0:1,c.targetDate);
       }
-      for(const a of getExpiryAlerts(45))if(isHO())push('PBG Tracker',a.lc,a.ref||'Performance guarantee',a.rem<0?'Expired':'Expiring',a.lc,a.expiry,a.rem<0?0:1);
+      if(isHO())for(const a of getExpiryAlerts())add('pbg','PBG Tracker',a.lc,a.lc,a.ref||'Performance guarantee',a.rem<0?'Expired':'Expiring',a.rem<0?0:1,a.expiry);
       for(const l of state.letters){
         const scope=getLetterAllLcs(l).find(lc=>visible.has(lc));
         if(!scope)continue;
         const revise=l.hoStatus==='Changes Requested';
-        if(l.direction==='DRAFT'&&(revise||isHO()))push('Letters',scope,l.subject||'Draft letter',revise?'Changes requested':'Awaiting HO review',l.subject||l.refNo, l.date,2);
-        if(isHO()&&l.direction==='OUT'&&!l.isPastOut&&l.hoStatus==='Approved'&&!l.dispatchDate)push('Letters',scope,l.subject||l.refNo,'Ready for dispatch',l.refNo,l.date);
+        if(l.direction==='DRAFT'&&(revise||isHO()))add('draft','Letters',scope,l.id,l.subject||'Draft letter',revise?'Changes requested':'Awaiting HO review',2,l.date);
+        if(isHO()&&l.direction==='OUT'&&!l.isPastOut&&l.hoStatus==='Approved'&&!l.dispatchDate)add('dispatch','Letters',scope,l.id,l.subject||l.refNo,'Ready for dispatch',2,l.date);
       }
-      for(const d of state.drawings)if(visible.has(d.lc)&&d.status==='Submitted / Under Review')push('Design & Drawings',d.lc,d.drawingNo+' · '+d.title,'Under review',d.drawingNo,d.submittedDate);
-      for(const p of getVisibleProjects())if(p.targetDate&&daysBetween(TODAY_ISO,p.targetDate)<=60){
+      for(const d of state.drawings)if(d.status==='Submitted / Under Review')
+        add('drawing','Design & Drawings',d.lc,d.id,[d.drawingNo,d.revision,d.title].filter(Boolean).join(' · '),'Under review',2,d.submittedDate);
+      for(const p of projects)if(p.targetDate&&daysBetween(TODAY_ISO,p.targetDate)<=60){
         const late=p.targetDate<TODAY_ISO;
-        push('Agreements',p.lc,p.agreementNo||p.name,late?'Completion target passed':'Completion target approaching',p.lc,p.targetDate,late?0:1);
+        add('agreement','Agreements',p.lc,p.lc,p.agreementNo||p.name,late?'Completion target passed':'Completion target approaching',late?0:1,p.targetDate);
       }
-      for(const a of getLaDeadlineAlerts())if(!a.hasDate||a.rem<=45)push('Land Acquisition',a.lc,a.rule,!a.hasDate?'Add gazette date':a.rem<0?'Overdue':'Due soon',a.section||a.lc,a.due,a.rem<0?0:1);
+      for(const a of getLaDeadlineAlerts())if(!a.hasDate||a.rem<=45)
+        add('land','Land Acquisition',a.lc,a.stageKey,a.rule,!a.hasDate?'Add gazette date':a.rem<0?'Overdue':'Due soon',!a.hasDate?2:a.rem<0?0:1,a.due);
       if(isHO())for(const r of computeBillRegisterRows(state.bills.filter(b=>visible.has(b.lc)))){
-        if(r.netPayable-r.amountReceived>.009)push('Bill Copies',r.bill.lc,r.bill.billNo||'Bill',formatINR(r.netPayable-r.amountReceived)+' outstanding',r.bill.billNo,r.bill.billDate,3);
+        if(r.netPayable-r.amountReceived>.009)add('bill','Bill Copies',r.bill.lc,r.bill.id,r.bill.billNo||'Bill',formatINR(r.netPayable-r.amountReceived)+' outstanding',2,r.bill.billDate);
       }
       return rows.sort((a,b)=>a.rank-b.rank||String(a.due||'').localeCompare(String(b.due||'')));
     }
+    function monitorRows(kind,rows=pendingActions()){
+      if(!kind)return rows;
+      return rows.filter(r=>r.kind===kind&&(kind!=='land'||r.rank===0));
+    }
+    function openMonitor(kind){
+      const rows=monitorRows(kind);
+      if(rows.length===1)return openActionRecord(rows[0]);
+      if(rows.length)openHub('bell',kind);
+    }
+    function dashboardPanels(contract,billed,received,outstanding,pct,actions){
+      const amounts=[
+        ['Total contract value',contract,'Agreements'],['Total billed',billed,'Bill Copies'],
+        ['Total received',received,'Bill Copies'],['Outstanding amount',outstanding,'Bill Copies']
+      ];
+      return `<div class="portfolio-panels">
+        <section class="finance-block" aria-labelledby="finance-heading">
+          <h2 id="finance-heading"><i data-lucide="indian-rupee"></i>Financial overview</h2>
+          ${amounts.map(([name,value,tab])=>`<button type="button" class="finance-row" onclick="switchTab('${tab}')" title="${esc(formatINR(value))}">
+            <span>${name}</span><strong>${formatINR(value)}</strong></button>`).join('')}
+          <div class="finance-progress"><div><span>Billing progress</span><strong>${contract>0?pct+'%':'—'}</strong></div>
+          <div class="finance-track"><span style="width:${Math.min(100,Math.max(0,Number(pct)))}%"></span></div></div>
+        </section>
+        <section class="monitor-block" aria-labelledby="monitor-heading">
+          <h2 id="monitor-heading"><i data-lucide="activity"></i>Project monitoring</h2>
+          ${Object.entries(monitorTypes).map(([kind,[name,icon,detail]])=>{
+            const rows=monitorRows(kind,actions);
+            const tone=!rows.length?'good':rows.some(r=>r.rank===0)?'late':rows.some(r=>r.rank===1)?'soon':'review';
+            return `<button class="monitor-row" type="button" data-monitor="${kind}" onclick="openMonitor('${kind}')" title="${detail}" ${rows.length?'':'disabled'}>
+              <i data-lucide="${icon}"></i><span>${name}</span>${stateChip(rows.length,tone)}<i data-lucide="chevron-right"></i></button>`;
+          }).join('')}
+        </section>
+      </div>`;
+    }
+    function deadlineButtons(kind,rows){
+      if(!rows.length)return '<div class="empty">'+(kind==='pbg'?'No PBGs expiring within '+PBG_DAYS+' days.':'No claims overdue or due within 15 days.')+'</div>';
+      return rows.map(r=>`<button type="button" class="deadline-row" data-kind="${kind}" data-id="${esc(r.recordId)}" data-lc="${esc(r.lc)}" onclick="openDashboardAlert(this)">
+        <span><b>${esc(r.lc)}</b> · ${esc(r.title)}<small>${kind==='pbg'?'Expiry':'Target'} · ${esc(formatDateIn(r.due))}</small></span>
+        ${stateChip(r.rank===0?(kind==='pbg'?'Expired':'Overdue'):(r.due===TODAY_ISO?'Due today':'Due soon'),r.rank===0?'late':'soon')}
+        <i data-lucide="chevron-right"></i></button>`).join('');
+    }
+    function openDashboardAlert(button){
+      const {kind,id,lc}=button.dataset;
+      const row=pendingActions().find(x=>x.kind===kind&&x.lc===lc&&String(x.recordId)===id);
+      if(row)openActionRecord(row);
+      else showToast('This alert is no longer active.','info');
+    }
+    function showRecordInfo(title,fields,buttons=[]){
+      openModal(title,'<dl class="record-summary">'+fields.filter(([,v])=>v!==''&&v!=null).map(([k,v])=>
+        '<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>',
+        buttons.map(([name],i)=>'<button type="button" class="record-action" data-record-action="'+i+'">'+esc(name)+'</button>').join(''));
+      byId('modal-footer').querySelectorAll('[data-record-action]').forEach(btn=>btn.onclick=()=>buttons[+btn.dataset.recordAction][1]());
+    }
+    function openActionRecord(r){
+      const {kind,tab,lc,recordId:id}=r;
+      if(!session.loggedIn||!getAllowedTabs().some(t=>t.id===tab)||!getVisibleProjects().some(p=>p.lc===lc))return;
+      const missing=()=>showToast('The record is no longer available. Refresh the register.','warning');
+      const match=x=>x.lc===lc&&x.id===id;
+      if(kind==='pbg'&&isHO())return openEditPbgModal(lc);
+      if(kind==='agreement')return openAgreementModal(lc);
+      if(kind==='bill'&&isHO()&&state.bills.some(match))return openEditBillModal(id);
+      if(kind==='claim'){
+        const c=state.claims.find(match);if(!c)return missing();
+        if(isHO())return openUpdateClaimModal(id);
+        return showRecordInfo(lc+' · '+c.quarter+' claim',[['Status',getClaimStatus(c).label],['Target date',formatDateIn(c.targetDate)],['Remarks',c.remarks]],
+          c.pdfUrl||c.driveUrl?[['View PDF',()=>{closeModal();viewClaimDoc(id)}]]:[]);
+      }
+      if(kind==='drawing'){
+        const d=state.drawings.find(match);if(!d)return missing();
+        if(isHO())return openDrawingModal(id);
+        const actions=[['View drawing',()=>{closeModal();viewDrawing(id)}]];
+        if(siteDrawingRole()&&cloud.drawingStatusUpdate)actions.push(['Change status',()=>openSiteDrawingStatus(id)]);
+        return showRecordInfo(lc+' · '+d.drawingNo,[['Title',d.title],['Revision',d.revision],['Status',d.status],['Submitted',formatDateIn(d.submittedDate)],['File',d.fileName]],actions);
+      }
+      if(kind==='land'){
+        if(session.activeTab!=='Land Acquisition')switchTab('Land Acquisition');
+        session.laDetailLc=lc;landView.matrix=false;landView.scope=0;
+        landSwitch(0);
+        const current=landCurrent();
+        if(!current)return missing();
+        if(!r.due)return landMetadata();
+        const i=current.stages.findIndex(s=>s.key===id);
+        if(i<0)return missing();
+        return landEditStage(i);
+      }
+      if(tab==='Letters'){
+        const l=state.letters.find(x=>x.id===id&&letterMatchesLc(x,lc));
+        if(!l)return missing();
+        if(l.sharedReadOnly)return openLetterThreadModal(id);
+        if(kind==='reply'&&l.direction==='IN')return manageReply(l);
+        if(kind==='dispatch'&&l.direction==='OUT'&&isHO())return openDispatchDialog(id);
+        if(kind==='draft'&&l.direction==='DRAFT'){
+          if(isHO())return openApproveDraftDialog(id);
+          return (l.body||'').trim()?openLetterComposerModal(id,'DRAFT'):openEditDraftDocModal(id);
+        }
+      }
+      missing();
+    }
+    function groupedActions(rows,renderHit){
+      if(!rows.length)return '<p class="empty">No pending actions for these projects.</p>';
+      const sections=['Overdue','Due Soon','Pending Review'].map((name,rank)=>({name,rank,items:[]}));
+      rows.forEach((row,i)=>sections[row.rank].items.push(renderHit(row,i)));
+      return sections.map(({name,rank,items})=>`<details open class="alert-group" data-tone="${['late','soon','review'][rank]}">
+        <summary><span>${name}</span><b>${items.length}</b></summary>
+        ${items.join('')||'<p class="empty">No items</p>'}</details>`).join('');
+    }
+
     const hubState={mode:'',rows:[],shown:[],max:60};
     const flatSearch=s=>String(s??'').toLowerCase().replace(/[\s_–—-]+/g,' ').trim();
     function registry(){
@@ -9838,11 +10159,12 @@ function pendingButtons(kind){
       for(const r of draftList())result.push({...r,tab:'Saved drafts',haystack:flatSearch(['saved drafts',r.title,r.lc,r.draft.fields['cmp-body']].join(' '))});
       return result;
     }
-    function openHub(mode){
+    function openHub(mode,kind=null){
       if(!session.loggedIn)return;
       navOpen(false);
       hubState.mode=mode;hubState.max=60;
-      byId('hub-title').textContent=({search:'Search all modules',bell:'Pending actions',drafts:'Saved drafts'})[mode];
+      hubState.kind=kind;
+      byId('hub-title').textContent=({search:'Search all modules',bell:kind?monitorTypes[kind][0]:'Pending actions',drafts:'Saved drafts'})[mode];
       byId('hub-query').hidden=mode!=='search';byId('omni').value='';
       refreshHub();
       byId('hub').showModal();
@@ -9850,7 +10172,7 @@ function pendingButtons(kind){
     }
     function refreshHub(){
       const mode=hubState.mode;
-      hubState.rows=mode==='search'?registry():mode==='bell'?pendingActions():draftList();
+      hubState.rows=mode==='search'?registry():mode==='bell'?monitorRows(hubState.kind):draftList();
       drawHub();
     }
     function drawHub(){
@@ -9860,13 +10182,14 @@ function pendingButtons(kind){
       const n=h.shown.length;
       byId('hub-hint').textContent=search?(words.length?n+' matches':'Jump to a module')+' · All accessible projects':drafts?'Saved in this browser · Not submitted':n+' pending · '+(session.globalLc==='ALL'?'All accessible projects':session.globalLc);
       const list=byId('hub-list');
-      list.innerHTML=h.shown.slice(0,h.max).map((r,i)=>{
+      const hit=(r,i)=>{
         const icon=drafts?'file-pen-line':getAllowedTabs().find(t=>t.id===r.tab)?.icon||'settings';
         const caption=[r.lc,r.tab==='Letters'?'Letter Register':r.tab].filter(Boolean).join(' · ');
         return '<div class="hit"><button type="button" class="hit-main" data-result="'+i+'"><span class="hit-icon severity-'+(r.rank??4)+'"><i data-lucide="'+icon+'"></i></span><span>'+
           (r.lc?'<small>'+esc(caption)+'</small>':'')+'<strong>'+esc(r.title)+'</strong><span>'+esc(r.detail)+'</span></span><i data-lucide="chevron-right"></i></button>'+
           (drafts?'<button class="tiny" title="Delete saved draft" aria-label="Delete saved draft" data-remove="'+i+'"><i data-lucide="trash-2"></i></button>':'')+'</div>';
-      }).join('')+(n>h.max?'<button id="more-hits">Show more results</button>':'')||'<p class="empty">'+(search?'No matching records. Try an LC or reference number.':drafts?'No unfinished letters in this browser.':'No pending actions for these projects.')+'</p>';
+      };
+      list.innerHTML=h.mode==='bell'?groupedActions(h.shown,hit):h.shown.slice(0,h.max).map(hit).join('')+(n>h.max?'<button id="more-hits">Show more results</button>':'')||'<p class="empty">'+(search?'No matching records. Try an LC or reference number.':drafts?'No unfinished letters in this browser.':'No pending actions for these projects.')+'</p>';
       list.scrollTop=0;lucide.createIcons();
     }
     function followResult(r){
@@ -9874,6 +10197,7 @@ function pendingButtons(kind){
       if(byId('hub').open)byId('hub').close();
       if(r.draft){resumeDraft(r.draft);return}
       if(r.lc&&!allowedProjects().some(p=>p.lc===r.lc))return;
+      if(r.kind)return openActionRecord(r);
       clearTimeout(searchDebounceTimer);
       Object.assign(session,{letterDirFilter:'ALL',letterCatFilter:'ALL',letterSharedOnly:false,letterPage:1,agreementsFilter:'ALL',pbgFilter:'ALL',laStatusFilter:'ALL',laDetailLc:r.detailLc?r.lc:''});
       if(r.lc&&!isLcLocked()){session.globalLc=r.lc;session.quickDraftLc=r.lc}
