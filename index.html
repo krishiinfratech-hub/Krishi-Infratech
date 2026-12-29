@@ -10611,14 +10611,133 @@ async function extract(bytes,master,row,lib){return extractBatch(bytes,master,[r
 async function extractZip(bytes,master,rows,lib){const selected=validatedRows(master,rows);if(selected.length>20)throw Error('Choose 20 letters or fewer for separate files; use the combined Word print copy for a larger batch.');const zip=new lib.JSZip();const filenames=new Set();for(const r of selected){let name=`${r.lc}_LTR_${r.num}_${r.date}_PRINT.docx`;if(filenames.has(name))throw Error('Two letters would use the same file name. Review the master.');filenames.add(name);zip.file(name,await extract(bytes,master,r,lib));}return zip.generateAsync({type:'uint8array',compression:'STORE'});}
 g.KrishiWordPrinterCore={readMaster,parse,extract,extractBatch,extractZip,textPreview,normRef};})(globalThis);
 
+// Individual letter revision fingerprint. Hash only selected Word nodes,
+// actual section, relevant style/list/font definitions and linked content.
+// Shared render settings are included conservatively; unrelated body text,
+// media and editing bookkeeping are excluded. No network content is fetched.
+(function(g){'use strict';
+const SCHEME='wf1:',W='w:',REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+const children=n=>(n?.elements||[]).filter(x=>x.type==='element');
+const local=n=>String(n||'').split(':').pop();
+const attr=(n,k)=>n?.attributes?.[k];
+const visit=(n,fn)=>{if(!n)return;if(n.type==='element')fn(n);for(const c of n.elements||[])visit(c,fn);};
+const ignoreAttr=k=>/^w:rsid/i.test(k)||/^(w14|w15|w16|w16cid|wp14):(paraId|textId|anchorId|editId|durableId)$/i.test(k);
+const ignoreNode=n=>['w:proofErr','w:rsids','w:proofState','w:zoom','w:view','w:docId','w14:docId','w15:docId'].includes(n);
+function abort(t){throw Error('Letter revision cannot be verified: '+t);}
+function resolvePart(base,target){if(typeof target!=='string'||!target||/[?#\\]/.test(target))abort('unsupported relationship target');let parts=(target.startsWith('/')?target.slice(1):base.slice(0,base.lastIndexOf('/')+1)+target).split('/'),out=[];for(const p of parts){if(p==='.'||!p)continue;if(p==='..'){if(!out.length)abort('invalid package target');out.pop();}else out.push(p);}return out.join('/');}
+const relPath=p=>{const i=p.lastIndexOf('/');return p.slice(0,i+1)+'_rels/'+p.slice(i+1)+'.rels';};
+async function sha(data){const bytes=typeof data==='string'?new TextEncoder().encode(data):data;const hash=await g.crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');}
+async function create(bytes,master,lib){
+ if(!g.crypto?.subtle)abort('secure browser fingerprint support unavailable');
+ const zip=await lib.JSZip.loadAsync(bytes,{createFolders:false}),xmlCache=new Map(),relsCache=new Map(),partCache=new Map();
+ async function xml(part,required=false){if(!xmlCache.has(part)){const f=zip.file(part);if(!f){if(required)abort('missing '+part);return null;}const raw=await f.async('string');if(/<!DOCTYPE/i.test(raw))abort('invalid XML');const tree=lib.XML.xml2js(raw,{compact:false,trim:false,alwaysChildren:true,captureSpacesBetweenElements:true});const root=children(tree)[0];if(!root)abort('empty XML part '+part);xmlCache.set(part,root);}return xmlCache.get(part);}
+ async function rels(part){if(!relsCache.has(part)){const root=await xml(relPath(part));const m=new Map();for(const r of children(root)){if(local(r.name)!=='Relationship')continue;const a=r.attributes||{};if(!a.Id||m.has(a.Id))abort('duplicate relationship');m.set(a.Id,{type:a.Type||'',target:a.Target,external:a.TargetMode==='External'});}relsCache.set(part,m);}return relsCache.get(part);}
+ const contentTypes=await xml('[Content_Types].xml',true),overrides=new Map(),defaults=new Map();
+ for(const n of children(contentTypes)){const a=n.attributes||{};if(local(n.name)==='Override')overrides.set(String(a.PartName||'').replace(/^\//,''),a.ContentType);if(local(n.name)==='Default')defaults.set(String(a.Extension||'').toLowerCase(),a.ContentType);}
+ const mime=p=>overrides.get(p)||defaults.get(p.split('.').pop().toLowerCase())||'';
+ const documentPart='word/document.xml',documentRels=await rels(documentPart),root=children(master.tree)[0],rootNamespaces=root?.attributes||{};
+ function relevantPart(kind){const found=[...documentRels.values()].filter(x=>x.type===REL+kind);if(found.length>1)abort('multiple '+kind+' parts');if(!found.length)return null;if(found[0].external)abort('external '+kind+' part');return resolvePart(documentPart,found[0].target);}
+ async function relToken(part,id,stack){const r=(await rels(part)).get(id);if(!r)abort('missing relationship '+id);if(r.external){if(!r.type.endsWith('/hyperlink'))abort('linked external resources cannot be verified offline');return ['external',r.type,r.target];}const target=resolvePart(part,r.target);return ['internal',r.type,await partHash(target,stack)];}
+ async function canonical(n,part,stack=[],preserve=false){
+  if(!n)return null;
+  if(n.type==='text'||n.type==='cdata'){const val=String(n.text??n.cdata??'');return preserve||val.trim()?['text',val]:null;}
+  if(n.type!=='element'||ignoreNode(n.name))return null;
+  const a=n.attributes||{},attrs=[];
+  for(const k of Object.keys(a).sort()){if(ignoreAttr(k))continue;let v=String(a[k]);if(/^(?:r:(?:id|embed|link|dm|lo|qs|cs)|o:relid)$/i.test(k))v=await relToken(part,v,stack);attrs.push([k,v]);}
+  const preserveText=preserve||['w:t','w:delText','w:instrText','w:delInstrText','a:t','m:t'].includes(n.name)||a['xml:space']==='preserve';
+  const x=[];for(const child of n.elements||[]){const c=await canonical(child,part,stack,preserveText);if(c!==null)x.push(c);}
+  return [n.name,attrs,x];
+ }
+ async function partHash(part,stack=[]){
+  if(stack.includes(part))abort('cyclic linked resources');
+  if(partCache.has(part))return partCache.get(part);
+  const f=zip.file(part);if(!f)abort('missing linked package part '+part);
+  const next=[...stack,part];let h;
+  if(/\.(xml|vml)$/i.test(part)){
+   const root=await xml(part,true);const canonicalPart=await canonical(root,part,next);
+   // Include implicit child dependencies as well (chart data, OLE, etc.).
+   const tokens=[];for(const [id] of await rels(part))tokens.push(await relToken(part,id,next));
+   tokens.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+   h=await sha(JSON.stringify([canonicalPart,tokens]));
+  }else h=await sha(await f.async('uint8array'));
+  h=await sha(JSON.stringify([mime(part),h]));partCache.set(part,h);return h;
+ }
+ const stylePart=relevantPart('styles'),numberPart=relevantPart('numbering'),themePart=relevantPart('theme'),settingPart=relevantPart('settings'),fontPart=relevantPart('fontTable');
+ const styleRoot=stylePart?await xml(stylePart,true):null,numberRoot=numberPart?await xml(numberPart,true):null,fontRoot=fontPart?await xml(fontPart,true):null,themeRoot=themePart?await xml(themePart,true):null;
+ const styles=new Map(children(styleRoot).filter(n=>n.name==='w:style').map(n=>[attr(n,'w:styleId'),n]));
+ const nums=new Map(children(numberRoot).filter(n=>n.name==='w:num').map(n=>[attr(n,'w:numId'),n]));
+ const abstracts=new Map(children(numberRoot).filter(n=>n.name==='w:abstractNum').map(n=>[attr(n,'w:abstractNumId'),n]));
+ const pictures=new Map(children(numberRoot).filter(n=>n.name==='w:numPicBullet').map(n=>[attr(n,'w:numPicBulletId'),n]));
+ const settings=settingPart?await canonical(await xml(settingPart,true),settingPart):null;
+ const theme=themePart?await partHash(themePart):null;
+ async function fingerprint(row){
+  if(!row||row.issue||row.start<0||row.end<=row.start)abort('ambiguous Word heading');
+  const nodes=master.nodes.slice(row.start,row.end),all=[...nodes,master.section],usedStyles=new Set(),usedNums=new Set(),usedAbstract=new Set(),usedPictures=new Set(),usedFonts=new Set(),selectedStyles=[],selectedNums=[],selectedAbstract=[],selectedPictures=[],selectedFonts=[],misc=new Set(),prefixes=new Set();
+  let hasField=false,custom=false;const fieldCodes=[];
+  const add=(set,v)=>{if(v!==undefined&&v!==null&&v!=='')set.add(String(v));};
+  const scan=n=>visit(n,e=>{
+   const a=e.attributes||{};
+   const prefix=e.name?.split(':')[0];if(e.name?.includes(':'))prefixes.add(prefix);
+   for(const k of Object.keys(a))if(k.includes(':'))prefixes.add(k.split(':')[0]);
+   if(['w:pStyle','w:rStyle','w:tblStyle','w:basedOn','w:link','w:next','w:styleLink','w:numStyleLink'].includes(e.name))add(usedStyles,a['w:val']);
+   if(e.name==='w:numId'&&a['w:val']!=='0')add(usedNums,a['w:val']);
+   if(e.name==='w:abstractNumId')add(usedAbstract,a['w:val']);
+   if(e.name==='w:lvlPicBulletId')add(usedPictures,a['w:val']);
+   if(e.name==='w:rFonts')for(const k of ['w:ascii','w:hAnsi','w:eastAsia','w:cs'])add(usedFonts,a[k]);
+   if(['a:latin','a:ea','a:cs','a:font'].includes(e.name))add(usedFonts,a.typeface);
+   if(e.name==='w:footnoteReference')misc.add('footnotes');
+   if(e.name==='w:endnoteReference')misc.add('endnotes');
+   if(['w:commentReference','w:commentRangeStart','w:commentRangeEnd'].includes(e.name))misc.add('comments');
+   if(['w:fldSimple','w:instrText','w:fldChar'].includes(e.name)){hasField=true;if(e.name==='w:fldSimple')fieldCodes.push(String(a['w:instr']||''));if(e.name==='w:instrText')fieldCodes.push((e.elements||[]).map(x=>x.text||x.cdata||'').join(''));}
+   if(e.name==='w:altChunk')abort('externally imported content requires manual Word review');
+   if(e.name==='w:dataBinding')custom=true;
+  });
+  all.forEach(scan);
+  const styleDefaults=children(styleRoot).filter(n=>n.name==='w:docDefaults');styleDefaults.forEach(scan);
+  for(const n of styles.values())if(['1','true','on'].includes(String(attr(n,'w:default')).toLowerCase()))add(usedStyles,attr(n,'w:styleId'));
+  if(themeRoot)scan(themeRoot); // All theme font faces are shared dependencies.
+  // Closure over style inheritance, list/abstract numbering and picture bullets.
+  const seenS=new Set(),seenN=new Set(),seenA=new Set(),seenP=new Set();
+  let changed=true;while(changed){changed=false;
+   for(const id of usedStyles)if(!seenS.has(id)){seenS.add(id);const n=styles.get(id);if(n){selectedStyles.push(n);scan(n);}else if(styleRoot)abort('unresolved style '+id);changed=true;}
+   for(const id of usedNums)if(!seenN.has(id)){seenN.add(id);const n=nums.get(id);if(!n)abort('unresolved numbering '+id);selectedNums.push(n);scan(n);changed=true;}
+   for(const id of usedAbstract)if(!seenA.has(id)){seenA.add(id);const n=abstracts.get(id);if(!n)abort('unresolved abstract numbering '+id);selectedAbstract.push(n);scan(n);changed=true;}
+   for(const id of usedPictures)if(!seenP.has(id)){seenP.add(id);const n=pictures.get(id);if(!n)abort('unresolved list image '+id);selectedPictures.push(n);scan(n);changed=true;}
+  }
+  if(/\b(?:INCLUDETEXT|INCLUDEPICTURE|LINK|DDEAUTO|DDE|DATABASE)\b/i.test(fieldCodes.join(' ')))abort('dynamic externally linked fields require manual Word review');
+  // Header/footer styles and numbering are not necessarily cited in body;
+  // include their dependencies as well, while not incorporating other letters.
+  const sectionRefs=[];visit(master.section,e=>{if(['w:headerReference','w:footerReference'].includes(e.name))sectionRefs.push(attr(e,'r:id'));});
+  // Shared header/footer may use any style/list/font. Conservatively include
+  // full shared tables if the source uses these parts; normal LC master has none.
+  const sharedHeader=sectionRefs.length>0;
+  if(fontRoot)for(const f of children(fontRoot)){if(f.name==='w:font'&&[...usedFonts].some(n=>n.toLowerCase()===String(attr(f,'w:name')).toLowerCase()))selectedFonts.push(f);}
+  const ordered=async(list,part,key)=>{const sorted=[...list].sort((a,b)=>String(attr(a,key)||'').localeCompare(String(attr(b,key)||'')));const result=[];for(const n of sorted)result.push(await canonical(n,part));return result;};
+  const body=[];for(const node of all)body.push(await canonical(node,documentPart));
+  const supplementary=[];for(const kind of [...misc].sort()){const part=relevantPart(kind);if(!part)abort('missing '+kind);supplementary.push([kind,await partHash(part)]);}
+  if(custom){for(const r of documentRels.values())if(r.type===REL+'customXml'&&!r.external)supplementary.push(['customXml',await partHash(resolvePart(documentPart,r.target))]);}
+  if(hasField){for(const p of ['docProps/custom.xml','docProps/core.xml','docProps/app.xml'])if(zip.file(p))supplementary.push([p,await partHash(p)]);}
+  const namespaces=Object.keys(rootNamespaces).filter(k=>k.startsWith('xmlns:')&&prefixes.has(k.slice(6))).sort().map(k=>[k,rootNamespaces[k]]);
+  const render=[body,namespaces,settings,theme,
+    sharedHeader&&stylePart?await partHash(stylePart):await ordered([...styleDefaults,...selectedStyles],stylePart,'w:styleId'),
+    sharedHeader&&numberPart?await partHash(numberPart):[await ordered(selectedNums,numberPart,'w:numId'),await ordered(selectedAbstract,numberPart,'w:abstractNumId'),await ordered(selectedPictures,numberPart,'w:numPicBulletId')],
+    sharedHeader&&fontPart?await partHash(fontPart):await ordered(selectedFonts,fontPart,'w:name'),
+    supplementary];
+  return SCHEME+await sha(JSON.stringify(render));
+ }
+ return {fingerprint};
+}
+g.KrishiLetterFingerprint={create,scheme:SCHEME};
+})(globalThis);
+
 // Letter workflow: read-only master indexing; explicit MD approval, physical
 // print and signed-copy/dispatch confirmations; no automatic external send.
-let flowLiveVersions={};
+let flowLiveVersions={},flowLiveFingerprints={};
 function flowEligible(l){return !!(l&&l.direction==='OUT'&&!l.isPastOut&&l.approvedBy&&['Approved','Dispatched'].includes(l.hoStatus)&&state.projects.some(p=>p.lc===l.lc&&p.draftDocUrl));}
 function flowPending(l){return flowEligible(l)&&l.hoStatus==='Approved'&&!l.dispatchDate;}
 function flowIdentity(l){return JSON.stringify(['lc','refNo','date','subject','category','fromText','toText','toAddress','toEmail','body','signatory','refs','copyTo','approvedBy','approvedAt'].map(k=>l[k]??null));}
-function flowStatus(l){if(l.hoStatus==='Dispatched'||l.dispatchDate)return 'Dispatched';const f=l.printFlow;if(!f||f.identity!==flowIdentity(l))return 'Review revision';if(f.signedAt&&f.signedUrl===l.driveUrl&&l.signedChecked)return 'Signed';if(f.printedAt)return 'Printed';if(flowLiveVersions[l.lc]&&flowLiveVersions[l.lc]!==f.version)return 'Review revision';return 'Approved';}
-function flowSummary(){const rows=state.letters.filter(flowPending);const count=s=>rows.filter(l=>flowStatus(l)===s).length;return `<section class="flow-summary"><div><strong>Letter workflow · HO</strong><small>Across all projects · saved Word revision checked before printing</small></div><div class="flow-kpis"><span>Review revision <b>${count('Review revision')}</b></span><span>Ready to print <b>${count('Approved')}</b></span><span>Awaiting signature <b>${count('Printed')}</b></span><span>Ready to dispatch <b>${count('Signed')}</b></span><button type="button" onclick="openLetterWorkflow()">Approved letters queue</button></div></section>`;}
+function flowStatus(l){if(l.hoStatus==='Dispatched'||l.dispatchDate)return 'Dispatched';const f=l.printFlow;if(!f||f.identity!==flowIdentity(l))return 'Review revision';if(f.signedAt&&f.signedUrl===l.driveUrl&&l.signedChecked)return 'Signed';if(f.printedAt)return 'Printed';const v=flowLiveVersions[l.lc],check=flowLiveFingerprints[l.id];if(!f.fingerprint&&v&&v!==f.version)return 'Review revision';if(f.fingerprint&&check&&check.version===v&&check.fingerprint!==f.fingerprint)return 'Review revision';return 'Approved';}
+function flowSummary(){const rows=state.letters.filter(flowPending);const count=s=>rows.filter(l=>flowStatus(l)===s).length;return `<section class="flow-summary"><div><strong>Letter workflow · HO</strong><small>Across all projects · individual letter fingerprint checked before printing</small></div><div class="flow-kpis"><span>Review revision <b>${count('Review revision')}</b></span><span>Ready to print <b>${count('Approved')}</b></span><span>Awaiting signature <b>${count('Printed')}</b></span><span>Ready to dispatch <b>${count('Signed')}</b></span><button type="button" onclick="openLetterWorkflow()">Approved letters queue</button></div></section>`;}
 
 // === Direct Word Letter Printer (local, HO-only) ===
 (function(){'use strict';const el=id=>document.getElementById('lp-'+id),can=()=>session.loggedIn&&isHO()&&session.activeTab==='Letters';const handles=new Map();let runtime;const lp={gen:0,master:null,bytes:null,file:null,handle:null,lc:'',link:'',driveVersion:'',selected:-1,chosen:new Set(),busy:false,url:null};
@@ -10698,23 +10817,34 @@ function draw(){if(!get('dialog'))return;const q=get('search').value.trim().toLo
  if(!list.length){const tr=document.createElement('tr');tr.innerHTML='<td colspan="5">No letters at this stage. Approved OUT records with linked project masters appear here; historical letters remain in the regular register.</td>';t.append(tr);}
  buttons();}
 window.openLetterWorkflow=function(id,skipVersionCheck=false){if(!allowed())return;mount();if(busy)return;chosen=new Set(Array.isArray(id)?id:id?[id]:[]);filter='pending';get('filter').value='pending';get('search').value='';get('review').hidden=true;get('consent').checked=false;review=null;draw();if(!get('dialog').open)get('dialog').showModal();status(id?'Selected register letter. Review its saved Word revision or print if already confirmed.':'Only approved OUT letters appear here. Confirm the saved Word revision after MD approval.');if(!skipVersionCheck&&state.letters.some(l=>flowPending(l)&&l.printFlow))checkVersions();};
-async function checkVersions(){return run(async()=>{await synced();status('Checking saved project master revisions…');const data=await rpc('letterWorkflowVersions');flowLiveVersions=data.versions||{};renderApp();status(Object.keys(data.errors||{}).length?'Some masters could not be checked; printing requires a fresh valid revision.':'Master revisions checked. Changes require reapproval before printing.');});}
+async function checkVersions(){return run(async n=>{
+ await synced();status('Checking saved project master revisions…');const data=await rpc('letterWorkflowVersions');flowLiveVersions=data.versions||{};
+ const check=state.letters.filter(l=>flowPending(l)&&l.printFlow?.fingerprint&&l.printFlow.identity===flowIdentity(l)&&!l.printFlow.printedAt&&flowLiveVersions[l.lc]&&flowLiveVersions[l.lc]!==(l.printFlow.lastVerifiedVersion||l.printFlow.version)&&flowLiveFingerprints[l.id]?.version!==flowLiveVersions[l.lc]);
+ const grouped=new Map();for(const l of check){if(!grouped.has(l.lc))grouped.set(l.lc,[]);grouped.get(l.lc).push(l);}
+ let failures=Object.keys(data.errors||{}).length;
+ for(const [lc,list] of grouped){try{const p=await pool(list,n,true);failures+=Object.keys(p.errors).length;}catch(e){failures++;}}
+ renderApp();status(failures?'Some letters could not be verified. The current letter is checked again before printing.':'Individual revisions checked. Unchanged letters retain approval even if their project master was updated.');
+ });}
 function selected(ids){const list=current(ids);if(!ids.length||list.length!==ids.length||ids.length>20)throw Error('Choose 1–20 approved pending letters with a saved project master.');return list;}
 async function run(fn){if(busy||!allowed())return;busy=true;const runId=++epoch;draw();try{await fn(runId);}catch(e){if(runId===epoch)status(e?.message||String(e));}finally{if(runId===epoch){busy=false;if(allowed())draw();}}}
-async function pool(list,runId){
+async function pool(list,runId,lenient=false){
  await synced();await (libReady??=import(await pdfModuleURL('letter-print-word-lib')));
  const groups=new Map();
  for(const l of list){if(!groups.has(l.lc))groups.set(l.lc,[]);groups.get(l.lc).push(l);}
- const out=[],versions={};
+ const out=[],versions={},fingerprints={},errors={};
  for(const [lc,letters] of groups){if(!allowed()||runId!==epoch)throw Error('Session changed.');status('Reading latest saved Word master for '+lc+'…');
  const link=String(state.projects.find(p=>p.lc===lc)?.draftDocUrl||'').trim();
  const data=await rpc('readWordMaster',{lc,expectedLink:link,mode:'read'});if(data.lc!==lc||!data.version||typeof data.base64!=='string')throw Error('Unverified Word master.');
  const bytes=fromBase64(data.base64,data.byteLength),master=await KrishiWordPrinterCore.readMaster(bytes,globalThis.KrishiWordLib);
- const pairs=letters.map(l=>{const date=String(l.date).split('-').reverse().join('-'),matches=master.letters.filter(r=>r.lc===lc&&refKey(r.ref)===refKey(l.refNo)&&r.date===date&&!r.issue);
- if(matches.length!==1)throw Error('No unique saved Word heading for '+l.refNo+' dated '+date+'. Check the final reference and date in Word.');return {l,r:matches[0]};}).sort((a,b)=>a.r.header-b.r.header);
- if(new Set(pairs.map(p=>p.r.header)).size!==pairs.length)throw Error('Two register entries match the same Word letter. Resolve duplicate references first.');
- versions[lc]=data.version;out.push({lc,link,version:data.version,bytes,master,pairs});}
- return {groups:out,versions};}
+ const pairs=[],context=await KrishiLetterFingerprint.create(bytes,master,globalThis.KrishiWordLib),heads=new Set();versions[lc]=data.version;flowLiveVersions[lc]=data.version;
+ for(const l of letters){try{
+   const date=String(l.date).split('-').reverse().join('-'),matches=master.letters.filter(r=>r.lc===lc&&refKey(r.ref)===refKey(l.refNo)&&r.date===date&&!r.issue);
+   if(matches.length!==1)throw Error('No unique saved Word heading for '+l.refNo+' dated '+date+'. Check the final reference and date in Word.');
+   const r=matches[0];if(heads.has(r.header))throw Error('Two register entries match the same Word letter. Resolve duplicate references first.');heads.add(r.header);
+   const fingerprint=await context.fingerprint(r);fingerprints[l.id]=fingerprint;flowLiveFingerprints[l.id]={version:data.version,fingerprint};pairs.push({l,r,fingerprint});
+ }catch(e){errors[l.id]=e.message||String(e);flowLiveFingerprints[l.id]={version:data.version,fingerprint:null};if(!lenient)throw e;}}
+ pairs.sort((a,b)=>a.r.header-b.r.header);out.push({lc,link,version:data.version,bytes,master,pairs});}
+ return {groups:out,versions,fingerprints,errors};}
 async function mutate(operation,ids,extra={}){
  await synced();const v=cloud.version;cloud.busy=true;
  try{const result=await rpc('letterWorkflow',{operation,ids,expectedRevision:session.serverRevision,confirmed:true,...extra});if(v!==cloud.version)throw Error('New local edits occurred. Reload cloud records before another action.');applyCloud(result);return result;}
@@ -10725,30 +10855,37 @@ function reviewSelected(ids){run(async n=>{
  const panel=get('review');panel.hidden=false;panel.replaceChildren();
  const h=document.createElement('h3');h.textContent='Review the saved Word revision';panel.append(h);
  for(const g of data.groups)for(const p of g.pairs){const details=document.createElement('details');details.open=true;const summary=document.createElement('summary');summary.textContent=p.l.lc+' · '+p.r.ref+' · '+p.r.date;const pre=document.createElement('pre');pre.textContent=KrishiWordPrinterCore.textPreview(g.master,p.r);details.append(summary,pre);panel.append(details);}
- const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';label.append(check,document.createTextNode(' I checked these exact saved Word letters and confirm the MD approved this revision.'));const btn=document.createElement('button');btn.type='button';btn.textContent='Record approved revision';btn.disabled=true;check.onchange=()=>btn.disabled=!check.checked;btn.onclick=()=>run(async()=>{if(!check.checked||!review||review.ids.join('|')!==ids.join('|'))throw Error('Review expired. Open review again.');await mutate('approve',ids,{versions:data.versions,identities:identities});Object.assign(flowLiveVersions,data.versions);review=null;panel.hidden=true;chosen=new Set(ids);get('consent').checked=false;status('MD-approved saved revision recorded. Tick conversion consent and print selected.');});panel.append(label,btn);panel.scrollIntoView({block:'nearest'});status('Review the exact references, dates and Word text below. View the original master in Word to confirm layout and annexures.');});}
-window.closeLetterWorkflow=function(){epoch++;busy=false;review=null;printJob=null;chosen.clear();flowLiveVersions={};if(get('batch')){get('batch').close();get('batch').remove();}if(get('dialog')){get('dialog').close();get('dialog').remove();}};
+ const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';label.append(check,document.createTextNode(' I checked these exact saved Word letters and confirm the MD approved this revision.'));const btn=document.createElement('button');btn.type='button';btn.textContent='Record approved revision';btn.disabled=true;check.onchange=()=>btn.disabled=!check.checked;btn.onclick=()=>run(async()=>{if(!check.checked||!review||review.ids.join('|')!==ids.join('|'))throw Error('Review expired. Open review again.');await mutate('approve',ids,{versions:data.versions,fingerprints:data.fingerprints,identities:identities});Object.assign(flowLiveVersions,data.versions);review=null;panel.hidden=true;chosen=new Set(ids);get('consent').checked=false;status('MD-approved saved revision recorded. Tick conversion consent and print selected.');});panel.append(label,btn);panel.scrollIntoView({block:'nearest'});status('Review the exact references, dates and Word text below. View the original master in Word to confirm layout and annexures.');});}
+window.closeLetterWorkflow=function(){epoch++;busy=false;review=null;printJob=null;chosen.clear();flowLiveVersions={};flowLiveFingerprints={};if(get('batch')){get('batch').close();get('batch').remove();}if(get('dialog')){get('dialog').close();get('dialog').remove();}};
 window.workflowDispatch=async function(id,extra){try{await mutate('dispatch',[id],extra);closeModal();showToast('Dispatch recorded.','success');}catch(e){showToast(e.message||String(e),'error');}};
 function chooseSigned(id){const input=document.createElement('input');input.type='file';input.accept='.pdf,application/pdf';input.onchange=()=>{const f=input.files[0];if(!f)return;window.uploadWorkflowSigned(id,f);};input.click();}
 window.uploadWorkflowSigned=function(id,f){if(!get('dialog')?.open)window.openLetterWorkflow(id,true);run(async()=>{const l=selected([id])[0];if(f.size>10*1024*1024)throw Error('Select a signed PDF up to 10 MB.');if(!confirm('Confirm this PDF is the signed and stamped copy of '+l.refNo+'? It will be named and saved in '+l.lc+' / Letters.'))return;status('Uploading signed PDF…');await mutate('signed',[id],{base64:toBase64(new Uint8Array(await f.arrayBuffer()))});status('Signed PDF saved in '+l.lc+' / Letters and linked to the register.');});};
 function printSelected(ids){run(async n=>{
  if(!get('consent').checked)throw Error('Tick the temporary conversion consent before printing.');
  const list=selected(ids),data=await pool(list,n);
- for(const g of data.groups)for(const p of g.pairs)if(!p.l.printFlow||p.l.printFlow.version!==g.version||p.l.printFlow.identity!==flowIdentity(p.l))throw Error('Reapproval needed: '+p.l.refNo+'. The master or register changed. Review and record the current revision.');
+ const upgrade=[];
+ for(const g of data.groups)for(const p of g.pairs){
+   const f=p.l.printFlow;if(!f||f.identity!==flowIdentity(p.l))throw Error('Reapproval needed: '+p.l.refNo+'. Register details or approval changed.');
+   if(!f.fingerprint){if(f.version===g.version)upgrade.push(p.l.id);else throw Error('Reapproval needed once for '+p.l.refNo+'. The old whole-master approval cannot prove which letters changed.');}
+   else if(f.fingerprint!==p.fingerprint)throw Error('Reapproval needed: '+p.l.refNo+'. This individual letter, its formatting or related resources changed.');
+ }
+ if(upgrade.length){status('Migrating unchanged earlier approvals to individual letter fingerprints…');await mutate('upgrade',upgrade,{versions:data.versions,fingerprints:data.fingerprints});}
+
  const pdf=await (pdfRuntime??=loadPDFRuntime()),pages=[],warnings=[];
  for(const g of data.groups){status('Converting selected letters in '+g.lc+'…');const out=await KrishiWordPrinterCore.extractBatch(g.bytes,g.master,g.pairs.map(p=>p.r),globalThis.KrishiWordLib);
- const result=await rpc('renderWordPrintPdf',{lc:g.lc,expectedLink:g.link,version:g.version,approved:true,allowTemporary:true,workflowIds:g.pairs.map(p=>p.l.id),base64:toBase64(out)});
+ const result=await rpc('renderWordPrintPdf',{lc:g.lc,expectedLink:g.link,version:g.version,approved:true,allowTemporary:true,workflowIds:g.pairs.map(p=>p.l.id),fingerprints:data.fingerprints,base64:toBase64(out)});
  if(result.lc!==g.lc||result.version!==g.version||!result.base64)throw Error('Unverified PDF response for '+g.lc);
  const job=pdf.getDocument({data:fromBase64(result.base64,result.byteLength),isEvalSupported:false,useSystemFonts:true});try{const doc=await job.promise;if(pages.length+doc.numPages>40)throw Error('Print batches are limited to 40 pages. Select a smaller batch.');
  const refs=[];for(let i=1;i<=doc.numPages;i++){if(!allowed()||epoch!==n)throw Error('Session changed.');const page=await doc.getPage(i),base=page.getViewport({scale:1});refs.push(...printedRefs(printHeaderRows((await page.getTextContent()).items)));const scale=Math.min(3,Math.sqrt(6500000/(base.width*base.height))),vp=page.getViewport({scale});const canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;pages.push({width:base.width,height:base.height,data:canvas.toDataURL('image/png')});canvas.width=canvas.height=1;page.cleanup();}
  const expected=g.pairs.map(p=>p.r.ref+'|'+p.r.date);if(refs.length!==expected.length||refs.some((v,i)=>v!==expected[i]))throw Error('PDF headings did not match selected letters for '+g.lc+'. Printing blocked.');if(result.warning)warnings.push(g.lc+': '+result.warning);
  }finally{await job.destroy();}}
  // Recheck every project after sequential conversion, before enabling print.
- for(const g of data.groups){const x=await rpc('readWordMaster',{lc:g.lc,expectedLink:g.link,mode:'metadata'});if(x.version!==g.version)throw Error('The master changed during batch preparation. Reapprove '+g.lc+'.');}
- await showBatch(pages,ids,data.versions,warnings);get('consent').checked=false;status('Preview ready. Check pages, print and confirm the physical print succeeded.');});}
-async function showBatch(pages,ids,versions,warnings=[]){
+ for(const g of data.groups){const x=await rpc('readWordMaster',{lc:g.lc,expectedLink:g.link,mode:'metadata'});if(x.version!==g.version)throw Error('The master changed during batch preparation. Regenerate preview for '+g.lc+'.');}
+ await showBatch(pages,ids,data.versions,data.fingerprints,warnings);get('consent').checked=false;status('Preview ready. Check pages, print and confirm the physical print succeeded.');});}
+async function showBatch(pages,ids,versions,fingerprints,warnings=[]){
  if(get('batch'))get('batch').remove();
  const d=document.createElement('dialog');d.id='wf-batch';d.innerHTML='<header><div><h2>Batch print preview</h2><p></p></div><button type="button" id="wf-batch-close">×</button></header><iframe id="wf-frame" title="Verified printable pages"></iframe><footer><span id="wf-batch-status" role="status">Review every letter, including margins and annexures.</span><button type="button" id="wf-batch-print" disabled>Print now</button><button type="button" id="wf-batch-done" disabled class="wf-primary">Confirm printed successfully</button></footer>';document.body.append(d);d.querySelector('p').textContent=ids.length+' letters · '+pages.length+' verified pages'+(warnings.length?' · '+warnings.join('; '):'');
- d.showModal();printJob={ids,versions,printed:false};
+ d.showModal();printJob={ids,versions,fingerprints,printed:false};
  const shut=()=>{printJob=null;d.close();d.remove();};get('batch-close').onclick=shut;d.addEventListener('cancel',e=>{e.preventDefault();shut();});
  const frame=get('frame');const loaded=new Promise(resolve=>frame.onload=resolve);frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src data:; style-src &apos;unsafe-inline&apos;"></head><body></body></html>';await loaded;
  const td=frame.contentDocument,style=td.createElement('style'),dims=new Map();
@@ -10756,8 +10893,8 @@ async function showBatch(pages,ids,versions,warnings=[]){
  style.textContent='html,body{margin:0;padding:0}body{background:#dfe6ee}section{margin:10px auto;background:white;max-width:98%;line-height:0}img{display:block;width:100%;height:auto}'+[...dims.values()].map(x=>`@page ${x.id}{size:${x.w}pt ${x.h}pt;margin:0}`).join('')+'@media print{body{background:white}section{margin:0;max-width:none;break-after:page;break-inside:avoid}section:last-child{break-after:auto}img{width:100%;height:100%;object-fit:fill}'+[...dims.values()].map(x=>`section.${x.id}{page:${x.id};width:${x.w}pt;height:${x.h}pt}`).join('')+'}';td.head.append(style);
  for(const p of pages){const s=td.createElement('section'),img=td.createElement('img');s.className=dims.get(p.width+'_'+p.height).id;s.style.width=p.width+'pt';img.src=p.data;img.alt='Print page';s.append(img);td.body.append(s);}
  await Promise.all([...td.images].map(x=>x.decode()));if(!printJob||!allowed())return;get('batch-print').disabled=false;
- get('batch-print').onclick=async()=>{if(!allowed()||!printJob)return;const thisJob=printJob,button=get('batch-print');button.disabled=true;get('batch-status').textContent='Rechecking approved revisions…';try{await rpc('verifyWorkflowPrint',{ids,versions});if(!allowed()||printJob!==thisJob)return;get('batch-status').textContent='Verified. Select your printer and check all pages.';frame.contentWindow.focus();frame.contentWindow.print();thisJob.printed=true;get('batch-done').disabled=false;button.disabled=false;}catch(e){if(printJob===thisJob){get('batch-status').textContent=e.message||String(e);get('batch-done').disabled=true;}}};
- get('batch-done').onclick=()=>{if(!printJob?.printed||!confirm('Did all selected letters physically print successfully?'))return;run(async()=>{try{await mutate('printed',ids,{versions});shut();chosen.clear();status('Printed status recorded for '+ids.length+' letters. Upload signed copies next.');}catch(e){if(get('batch-status'))get('batch-status').textContent=e.message||String(e);throw e;}});};
+ get('batch-print').onclick=async()=>{if(!allowed()||!printJob)return;const thisJob=printJob,button=get('batch-print');button.disabled=true;get('batch-status').textContent='Rechecking approved revisions…';try{await rpc('verifyWorkflowPrint',{ids,versions,fingerprints});if(!allowed()||printJob!==thisJob)return;get('batch-status').textContent='Verified. Select your printer and check all pages.';frame.contentWindow.focus();frame.contentWindow.print();thisJob.printed=true;get('batch-done').disabled=false;button.disabled=false;}catch(e){if(printJob===thisJob){get('batch-status').textContent=e.message||String(e);get('batch-done').disabled=true;}}};
+ get('batch-done').onclick=()=>{if(!printJob?.printed||!confirm('Did all selected letters physically print successfully?'))return;run(async()=>{try{await mutate('printed',ids,{versions,fingerprints});shut();chosen.clear();status('Printed status recorded for '+ids.length+' letters. Upload signed copies next.');}catch(e){if(get('batch-status'))get('batch-status').textContent=e.message||String(e);throw e;}});};
 }
 })();
 
