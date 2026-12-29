@@ -1959,7 +1959,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
     }
 
     // =========================================================================
-    // 2. PRE-SEEDED REALISTIC ECoR / SCoR KHURDHA ROAD ROB DATA (14 LCs)
+    // 2. DEFAULT SCHEDULES & EMPTY STARTING STATE
     // =========================================================================
     function createDefaultSchedules(contractValue) {
       const v = Number(contractValue) || 400000000;
@@ -1980,291 +1980,16 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       }));
     }
 
+    // Public page: keep this empty. Real records load only after sign-in.
     function buildSeedData() {
-      const lcSpecs = [
-        ['LC-352', 'ROB in lieu of LC-352 (Baruva – Mandasa Road)', 'HWH–VSKP', 'Km 654/14-16', 'Srikakulam', 'AP', 'ECoR/ECORC/Civil/2026/0039', '00836100155695', '2026-04-21', 456493932, '2028-04-21', 4]
-      ];
-
-      const projects = lcSpecs.map((s, idx) => {
-        const [lc, name, section, rlyKm, district, state, agreementNo, loaNo, loaDate, contractValue, targetDate, doneCount] = s;
-        const milestones = MILESTONE_STAGES.map((stage, mIdx) => ({
-          stage,
-          status: mIdx < doneCount ? 'Done' : (mIdx === doneCount ? 'In Progress' : 'Pending')
-        }));
-        // Seed varied realistic BG/CAR expiries so alerts panel shows both expired & <=45d & healthy
-        const bgExpiryDates = [
-          '2026-12-18', '2026-11-20', '2027-02-28', '2026-12-29', '2027-04-15',
-          '2026-12-08', '2027-06-30', '2027-03-15', '2026-11-15', '2027-05-20',
-          '2027-08-10', '2026-12-22', '2027-09-30', '2027-11-15'
-        ];
-        const carExpiryDates = [
-          '2027-01-10', '2026-12-14', '2027-03-20', '2027-05-01', '2026-11-10',
-          '2027-04-30', '2026-12-30', '2027-06-15', '2027-07-01', '2026-12-19',
-          '2027-08-31', '2027-09-15', '2027-10-01', '2027-11-30'
-        ];
-        return {
-          lc, name, section, rlyKm, district, state,
-          agreementNo, loaNo, loaDate, contractValue, targetDate,
-          maintenanceMonths: lc === 'LC-352' ? 6 : 24,
-          workScope: lc === 'LC-352'
-            ? 'Construction of Road Over Bridge (1x36.0m Composite Girder + 2x24.0m Composite Girder + 15x24.0m RCC T-Beam) in lieu of LC-352 at km 654/14-16 between Baruva – Mandasa Road station on HWH–VSKP main line under Khurdha Road Division (Srikakulam Distt., AP).'
-            : `2-Lane ROB with 1x18m + 1x36m + 1x18m Composite Steel Girder over Railway tracks and RCC T-Girder / RE Wall approaches in lieu of ${lc} (${section}, ${rlyKm}).`,
-          perfBgNo: lc === 'LC-352' ? '99000056265100000005' : `PBG/SBI/KUR/${202400 + idx}`,
-          perfBgBank: lc === 'LC-352' ? 'The New India Assurance Co. Ltd. (Insurance Surety Bond)' : 'SBI',
-          perfBgAmount: lc === 'LC-352' ? 22824697 : Math.round(contractValue * 0.05),
-          perfBgExpiry: lc === 'LC-352' ? '2029-05-20' : bgExpiryDates[idx],
-          perfBgClaimExpiry: lc === 'LC-352' ? '' : '2027-12-18',
-          perfBgStatus: 'Active',
-          emdBgNo: lc === 'LC-352' ? '0422IGP261148178' : `EMD/HDFC/BBS/${8800 + idx}`,
-          emdBgBank: lc === 'LC-352' ? 'Kotak Mahindra Bank Ltd. (e-BG)' : 'HDFC Bank',
-          emdBgAmount: lc === 'LC-352' ? 3115100 : Math.round(contractValue * 0.015),
-          emdBgExpiry: lc === 'LC-352' ? '2029-03-07' : (idx % 5 === 0 ? '2026-12-10' : '2027-06-30'),
-          emdBgClaimExpiry: lc === 'LC-352' ? '2030-03-07' : '2027-12-31',
-          emdBgStatus: 'Active',
-          sdRecoveryRate: 6,
-          coastalSteelCheck: lc === 'LC-352',
-          earlyBonusEligible: true,
-          preBillGates: {
-            shramikkalyan: false,
-            keyPersonnel: false,
-            policeBocw: false,
-            royaltyPass: false,
-            cementShelfLife: false
-          },
-          girderStages: [
-            { id: 'gs_1', stage: 'Receipt of Steel at Site', pct: 40, mt: 140, status: 'Pending', qaGate: 'NABL Raw Material Test & Stage Inspection' },
-            { id: 'gs_2', stage: 'Fabrication of Girders', pct: 20, mt: 70, status: 'Pending', qaGate: 'RDSO QAP, WPSS & WPQR Approved' },
-            { id: 'gs_3', stage: 'Erection / Launching', pct: 20, mt: 70, status: 'Pending', qaGate: 'Traffic & OHE Power Block + CRS Sanction' },
-            { id: 'gs_4', stage: 'Completion in All Respects', pct: 20, mt: 70, status: 'Pending', qaGate: 'Final Load Test & Protective Coating' }
-          ],
-          boqVariationAlerts: [
-            { id: 'bv_1', schedule: 'Sch A', item: 'Bridge Sub-Structure & VUP (USSOR 2021-3)', ratePct: '+3.00%', bidAmt: 103658004, executedPct: 0 },
-            { id: 'bv_2', schedule: 'Sch B', item: 'Composite Girder 350 MT (041011) & Superstructure', ratePct: '-19.00%', bidAmt: 73007995, executedPct: 0 },
-            { id: 'bv_3', schedule: 'Sch E', item: 'Reinforcement Steel Fe-500D', ratePct: '-24.00%', bidAmt: 163130778, executedPct: 0 },
-            { id: 'bv_4', schedule: 'Sch F', item: 'CPWD DSR 2023 Vol 1 & 2', ratePct: '-38.00%', bidAmt: 68038302, executedPct: 0 },
-            { id: 'bv_5', schedule: 'Sch G', item: 'RE Wall, Filter Media & Shear Connectors', ratePct: '-47.00%', bidAmt: 10842628, executedPct: 0 }
-          ],
-          carPolicyNo: `CAR/NIC/OD/${99100 + idx}`,
-          carAmount: contractValue,
-          carExpiry: carExpiryDates[idx],
-          tenderDrawings: [
-            `RDSO/B-11778 (36m Composite Girder)`,
-            `RDSO/C/0068 (OHE Protective Screen)`,
-            `ECoR/KUR/GAD/${lc}/R0`
-          ],
-          agreementPdfUrl: '',
-          agreementDriveUrl: '',
-          draftDocUrl: '',
-          schedules: createDefaultSchedules(contractValue),
-          milestones
-        };
-      });
-
-      const recipients = [
-        { id: 'rec_dyce', name: 'Dy. CE / Con / KUR', designation: 'Deputy Chief Engineer (Construction)', office: 'East Coast Railway, Khurdha Road', address: 'O/o Dy. Chief Engineer (Con), East Coast Railway, Jatni, Khordha - 752050', email: 'dycecon.kur@ecor.railnet.gov.in' },
-        { id: 'rec_srden', name: 'Sr. DEN (Co-ord) / KUR', designation: 'Senior Divisional Engineer (Co-ordination)', office: 'East Coast Railway, Khurdha Road', address: 'DRM Office Complex, Khurdha Road Division, Jatni, Odisha - 752050', email: 'srdencoord.kur@ecor.railnet.gov.in' },
-        { id: 'rec_cecon', name: 'CE / Con / BBS', designation: 'Chief Engineer (Construction)', office: 'ECoR HQ, Rail Sadan, Bhubaneswar', address: 'Rail Sadan, Chandrasekharpur, Bhubaneswar, Odisha - 751017', email: 'cecon.bbs@ecor.railnet.gov.in' },
-        { id: 'rec_xen', name: 'XEN / Con / KUR', designation: 'Executive Engineer (Construction)', office: 'ECoR Khurdha Road Division', address: 'O/o Executive Engineer (Con), Khurdha Road, Jatni - 752050', email: 'xencon.kur@ecor.railnet.gov.in' },
-        { id: 'rec_ee_pwd', name: 'EE (R&B) / Khordha', designation: 'Executive Engineer, Works Dept.', office: 'Govt. of Odisha / R&B Division', address: 'O/o Executive Engineer (R&B), Khordha Division, Odisha - 752055', email: 'eerb.khordha@odisha.gov.in' },
-        { id: 'rec_pms', name: 'PMC / Authority Engineer', designation: 'Team Leader — RITES / PMC', office: 'Khurdha Road ROB Supervision Cell', address: 'PMC Camp Office, Plot 42, Jatni Road, Khordha - 752050', email: 'pmc.kur.rob@rites.com' }
-      ];
-
-      const engineers = [
-        { id: 'eng_all', name: 'R. K. Mohapatra (Sr. Project Coordinator)', assignedLc: 'ALL', passwordHash: hashSecret('site1234'), phone: '9437011200' },
-        { id: 'eng_352', name: 'M. K. Sahoo (Site Engineer — LC-352)', assignedLc: 'LC-352', passwordHash: hashSecret('site1234'), phone: '9437011204' }
-      ];
-
-      const categories = [
-        'GAD & Design',
-        'Land & Utility Shifting',
-        'Foundation & Piling',
-        'Girder Fabrication & Launching',
-        'CRS / Traffic Block',
-        'Billing & PVC',
-        'GCC 31(1) Claims',
-        'MPR & Progress'
-      ];
-
-      const lcNumbering = {};
-      projects.forEach((p, idx) => {
-        lcNumbering[p.lc] = {
-          pattern: '{LC}/{LOA}/{YEAR}/{SEQ}',
-          seq: 12 + idx
-        };
-      });
-
-      const letters = [
-        {
-          id: 'ltr_1', lc: 'LC-364', direction: 'IN', refNo: 'ECoR/KUR/ROB/364/2026/418', date: '2026-11-12',
-          category: 'CRS / Traffic Block', fromText: 'Dy. CE / Con / KUR', toRecipientId: '', toText: 'M/s. Krishi Infratech',
-          toAddress: 'Plot 14, Jayadev Vihar, Bhubaneswar', toEmail: 'ho.projects@krishiinfratech.in',
-          subject: 'Approval of 36m Composite Girder Launching Scheme & CRS Sanction Application',
-          body: '', signatory: 'Dy. CE / Con / KUR', enclosures: [], copyTo: [{ id: 'rec_srden', name: 'Sr. DEN (Co-ord) / KUR', email: 'srdencoord.kur@ecor.railnet.gov.in' }],
-          mainPdfUrl: '', mainPdfName: '', driveUrl: 'https://drive.google.com/drive/folders/sample-lc364', submittedBy: 'Head Office',
-          hoStatus: 'Approved', hoRemarks: '', dispatchMode: 'Post / Speed Post', trackingNo: 'EO441298112IN', dispatchDate: '2026-11-12', signedChecked: true, linkedMprId: ''
-        },
-        {
-          id: 'ltr_2', lc: 'LC-364', direction: 'OUT', refNo: 'KI/LC-364/GAD/2026/011', date: '2026-11-18',
-          category: 'CRS / Traffic Block', fromText: 'M/s. Krishi Infratech', toRecipientId: 'rec_dyce', toText: 'Dy. CE / Con / KUR',
-          toAddress: 'O/o Dy. Chief Engineer (Con), East Coast Railway, Jatni, Khordha - 752050', toEmail: 'dycecon.kur@ecor.railnet.gov.in',
-          subject: 'Submission of Launching Girder Load Test Certificate & Request for Power/Traffic Block — LC-364',
-          body: 'With reference to your letter cited above, we are pleased to submit the 36m Composite Girder fabrication clearance along with the 3rd-party Ultrasonic & Load Test certificates. Kindly arrange for 3-hour night traffic & OHE power block on 05.12.2026 for girder launching.',
-          signatory: '( N. Kumar )\nManaging Partner\nKrishi Infratech',
-          enclosures: [{ name: 'Load_Test_Cert_LC364.pdf', dataUrl: '', driveUrl: 'https://drive.google.com/drive/folders/sample-lc364', type: 'application/pdf' }],
-          copyTo: [{ id: 'rec_pms', name: 'PMC / Authority Engineer', email: 'pmc.kur.rob@rites.com' }],
-          mainPdfUrl: '', mainPdfName: 'Signed_KI_LC364_011.pdf', driveUrl: 'https://drive.google.com/drive/folders/sample-lc364', submittedBy: 'Head Office',
-          hoStatus: 'Dispatched', hoRemarks: '', dispatchMode: 'Speed Post + Gmail', trackingNo: 'EO441298890IN', dispatchDate: '2026-11-19', signedChecked: true, linkedMprId: ''
-        },
-        {
-          id: 'ltr_3', lc: 'LC-352', direction: 'DRAFT', refNo: '', date: '2026-11-25',
-          category: 'Land & Utility Shifting', fromText: 'M/s. Krishi Infratech', toRecipientId: 'rec_xen', toText: 'XEN / Con / KUR',
-          toAddress: 'O/o Executive Engineer (Con), Khurdha Road, Jatni - 752050', toEmail: 'xencon.kur@ecor.railnet.gov.in',
-          subject: 'Joint Inspection Report for 33kV HT Line & OFC Cable Hindrance at Kalupadaghat Approach (LC-352)',
-          body: 'During pile boring for Pier P-4 on the Kalupadaghat approach of LC-352, an unrecorded 33kV underground HT feeder and OFC duct were encountered at 2.4m depth. Joint site inspection was conducted on 23.11.2026. We request urgent diversion through OPTCL/S&T to avoid further idle machinery charges.',
-          signatory: '( N. Kumar )\nManaging Partner\nKrishi Infratech',
-          enclosures: [
-            { name: 'Joint_Site_Sketch_LC352.pdf', dataUrl: '', driveUrl: '', type: 'application/pdf' },
-            { name: 'Site_Photo_P4_Utility.jpg', dataUrl: '', driveUrl: '', type: 'image/jpeg' }
-          ],
-          copyTo: [{ id: 'rec_dyce', name: 'Dy. CE / Con / KUR', email: 'dycecon.kur@ecor.railnet.gov.in' }],
-          mainPdfUrl: '', mainPdfName: '', driveUrl: '', submittedBy: 'M. K. Sahoo (Site Engineer — LC-352)',
-          hoStatus: 'Pending Review', hoRemarks: '', dispatchMode: '', trackingNo: '', dispatchDate: '', signedChecked: false, linkedMprId: ''
-        },
-        {
-          id: 'ltr_4', lc: 'LC-340', direction: 'DRAFT', refNo: '', date: '2026-11-26',
-          category: 'Foundation & Piling', fromText: 'M/s. Krishi Infratech', toRecipientId: 'rec_dyce', toText: 'Dy. CE / Con / KUR',
-          toAddress: 'O/o Dy. Chief Engineer (Con), East Coast Railway, Jatni, Khordha - 752050', toEmail: 'dycecon.kur@ecor.railnet.gov.in',
-          subject: 'Submission of CHUM Integrity Test Reports for Piles P1-1 to P1-8 — LC-340 (Baruva–Mandasa)',
-          body: 'In compliance with RDSO-BS-41(R1), Cross Hole Ultrasonic Method (CHUM) integrity tests have been completed on all 8 working piles of Pier P1 at LC-340. All piles passed integrity criteria. Kindly accord approval for Pile Cap concreting.',
-          signatory: '( N. Kumar )\nManaging Partner\nKrishi Infratech',
-          enclosures: [{ name: 'CHUM_Report_P1_LC340.pdf', dataUrl: '', driveUrl: '', type: 'application/pdf' }],
-          copyTo: [{ id: 'rec_pms', name: 'PMC / Authority Engineer', email: 'pmc.kur.rob@rites.com' }],
-          mainPdfUrl: '', mainPdfName: '', driveUrl: '', submittedBy: 'K. Srinivas (Site Engineer — LC-340)',
-          hoStatus: 'Pending Review', hoRemarks: '', dispatchMode: '', trackingNo: '', dispatchDate: '', signedChecked: false, linkedMprId: ''
-        },
-        {
-          id: 'ltr_5', lc: 'LC-333', direction: 'OUT', refNo: 'KI/LC-333/CLM/2026/009', date: '2026-11-10',
-          category: 'GCC 31(1) Claims', fromText: 'M/s. Krishi Infratech', toRecipientId: 'rec_cecon', toText: 'CE / Con / BBS',
-          toAddress: 'Rail Sadan, Chandrasekharpur, Bhubaneswar, Odisha - 751017', toEmail: 'cecon.bbs@ecor.railnet.gov.in',
-          subject: 'Quarterly Statement of Claims under GCC Clause 31(1) for Q-V — LC-333',
-          body: 'Pursuant to Clause 31(1) / 43(1) of Indian Railways Standard General Conditions of Contract, we hereby submit our quarterly statement of claims for Q-V arising out of delayed GAD modification and utility shifting at LC-333.',
-          signatory: 'Director, M/s. Krishi Infratech',
-          enclosures: [], copyTo: [{ id: 'rec_dyce', name: 'Dy. CE / Con / KUR', email: 'dycecon.kur@ecor.railnet.gov.in' }],
-          mainPdfUrl: '', mainPdfName: 'Claim_31_1_LC333_QV.pdf', driveUrl: 'https://drive.google.com/drive/folders/sample-lc333', submittedBy: 'Head Office',
-          hoStatus: 'Dispatched', hoRemarks: '', dispatchMode: 'Speed Post + Gmail', trackingNo: 'EO441298701IN', dispatchDate: '2026-11-11', signedChecked: true, linkedMprId: ''
-        }
-      ];
-
-      const drawings = [
-        { id: 'drw_1', lc: 'LC-364', drawingNo: 'ECoR/KUR/ROB/364/GAD/01', revision: 'R2', category: 'GAD', title: 'General Arrangement Drawing — 1x18m + 1x36m + 1x18m Composite Girder', approvalRef: 'CE/CON/BBS/GAD/364/R2', approvalDate: '2024-09-14', status: 'Approved (GFC)', fileUrl: '', fileName: 'LC364_GAD_R2.pdf', driveUrl: 'https://drive.google.com/drive/folders/sample-dwg', uploadedBy: 'Head Office' },
-        { id: 'drw_2', lc: 'LC-364', drawingNo: 'KI/364/STR/SUP/04', revision: 'R1', category: 'Superstructure / Girder', title: '36m Composite Steel Plate Girder Fabrication & Shear Connector Details', approvalRef: 'RDSO/B-11778/KUR/364', approvalDate: '2025-02-20', status: 'Approved (GFC)', fileUrl: '', fileName: 'LC364_Girder_R1.pdf', driveUrl: 'https://drive.google.com/drive/folders/sample-dwg', uploadedBy: 'Head Office' },
-        { id: 'drw_3', lc: 'LC-352', drawingNo: 'ECoR/KUR/ROB/352/FND/02', revision: 'R1', category: 'Foundation & Substructure', title: '1200mm Dia Bored Cast-in-Situ Pile & Pier Cap P1–P4', approvalRef: 'DYCE/KUR/352/FND/88', approvalDate: '2025-04-11', status: 'Approved (GFC)', fileUrl: '', fileName: 'LC352_Fnd_R1.pdf', driveUrl: '', uploadedBy: 'Head Office' },
-        { id: 'drw_4', lc: 'LC-356', drawingNo: 'KI/356/APP/RE/03', revision: 'R0', category: 'Approach & Retaining Wall', title: 'RE Wall & Crash Barrier Profile — Brahmapur Side Approach', approvalRef: 'EE/RB/KUR/356/19', approvalDate: '2026-01-22', status: 'Approved with Comments', fileUrl: '', fileName: 'LC356_REWall_R0.pdf', driveUrl: '', uploadedBy: 'Head Office' },
-        { id: 'drw_5', lc: 'LC-362', drawingNo: 'ECoR/KUR/ROB/362/UTL/01', revision: 'R0', category: 'Utility Relocation', title: 'S&T Quad Cable & 25kV OHE Mast Relocation Plan', approvalRef: 'SRDSTE/KUR/362/07', approvalDate: '2026-06-15', status: 'Superseded', fileUrl: '', fileName: 'LC362_Utility_R0.pdf', driveUrl: '', uploadedBy: 'Head Office' }
-      ];
-
-      // 14 LCs x 8 quarters = 112 claims
-      const qTargetDates = [
-        '2025-03-31', '2025-06-30', '2025-09-30', '2025-12-31',
-        '2026-03-31', '2026-06-30', '2026-09-30', '2026-12-10'
-      ];
-      const claims = [];
-      projects.forEach((p, pIdx) => {
-        QUARTERS.forEach((q, qIdx) => {
-          const targetDate = qTargetDates[qIdx];
-          let actualDate = '';
-          let amountClaimed = 0;
-          if (qIdx < 5) {
-            // Q-I to Q-V mostly submitted
-            actualDate = qIdx === 3 && pIdx % 3 === 0 ? '2026-01-06' : targetDate;
-            amountClaimed = 1250000 + (pIdx * 110000) + (qIdx * 85000);
-          } else if (qIdx === 5) {
-            // Q-VI: some submitted, some overdue
-            if (pIdx % 2 === 0) {
-              actualDate = '2026-06-28';
-              amountClaimed = 1850000 + pIdx * 90000;
-            }
-          } else if (qIdx === 6) {
-            // Q-VII (2026-09-30): mix of submitted and overdue
-            if (pIdx < 5) {
-              actualDate = '2026-09-29';
-              amountClaimed = 2100000 + pIdx * 75000;
-            }
-          } else if (qIdx === 7) {
-            // Q-VIII (2026-12-10): Due Soon (<=15 days from 2026-11-27!)
-            amountClaimed = 0;
-          }
-          claims.push({
-            id: `clm_${p.lc}_${q}`,
-            lc: p.lc,
-            quarter: q,
-            targetDate,
-            actualDate,
-            amountClaimed,
-            remarks: actualDate ? 'Submitted with site joint measurements' : 'Under compilation',
-            pdfUrl: '',
-            pdfName: actualDate ? `Claim_31_1_${p.lc}_${q}.pdf` : '',
-            driveUrl: ''
-          });
-        });
-      });
-
-      const landAcquisition = {
-        meta: {
-          'LC-352': {
-            contractRef: 'CAO-C-RSP-BBS-33-2025',
-            agreementNo: 'ECOR/ECORC/CIVIL/2026/0039 dt 22-06-2026',
-            loaDate: '2026-04-21',
-            district: 'Srikakulam',
-            division: 'Palasa',
-            mandal: 'Sompeta',
-            villages: 'Korlam & Palavalsa',
-            gazette20A: 'No. 1462 dt 24-03-2026',
-            gazette20ADate: '2026-03-24',
-            gazette20EDate: '2026-09-08',
-            currentStage: 'Section 20F(4&5) (Compensation)'
-          }
-        },
-        activities: [{"id": "la_ms_1", "lc": "LC-352", "slNo": 1, "section": "20A(1)", "clauseRef": "20A(1)", "title": "Issuance of Notification (declaration of intent to acquire land)", "status": "Completed", "date": "24-03-2026", "details": "Draft Gazette Notification under Section 20A(1) prepared, Land Survey Report and Public Purpose Justification Report submitted and notification approved/issued by the competent authority for 10.89 Acres across Korlam (2.599 Ac) & Palavalsa (1.123 Ac) villages, Sompeta Mandal.", "evidence": "Copy of Gazette notification", "driveUrl": ""}, {"id": "la_ms_2", "lc": "LC-352", "slNo": 2, "section": "20A(4)", "clauseRef": "20A(4)", "title": "Publication of Substance of Notification (newspapers)", "status": "Completed", "date": "18-04-2026/02-07-2026", "details": "Substance of the Gazette Notification published in two local newspapers (including one vernacular publication) covering both villages; The same has been republished with due correction on 02-07-2026.", "evidence": "The newspaper cuttings/proof of publication compiled with copy to CALA.", "driveUrl": ""}, {"id": "la_ms_3", "lc": "LC-352", "slNo": 3, "section": "20B", "clauseRef": "20B", "title": "Facilitation of Survey (Power to Enter)", "status": "Completed", "date": "07-08-2026", "details": "Joint survey conducted with CALA/Revenue officials across both villages — boundary marking, measurement and valuation completed.", "evidence": "Survey completion report", "driveUrl": ""}, {"id": "la_ms_4", "lc": "LC-352", "slNo": 4, "section": "20D", "clauseRef": "20D", "title": "Invitation & Management of Objections (30-day window)", "status": "Completed", "date": "07-08-2026", "details": "30-day objection period completed for both villages; objections (if any) logged and processed with the Competent Authority.", "evidence": "No Objections registered", "driveUrl": ""}, {"id": "la_ms_5", "lc": "LC-352", "slNo": 5, "section": "20D(2)", "clauseRef": "20D(2)", "title": "Hearing of Objections - Final Order", "status": "Completed", "date": "25-08-2026", "details": "Final order under Section 20D(2) issued, confirming acquisition proceedings for Korlam and Palavalsa villages.", "evidence": "No Objections registered", "driveUrl": ""}, {"id": "la_ms_6", "lc": "LC-352", "slNo": 6, "section": "20E(1)", "clauseRef": "20E(1)", "title": "Declaration of Land Acquisition", "status": "Completed", "date": "08-09-2026", "details": "Land Acquisition Plan and Declaration Notification under Section 20E(1) with Central Government approval;", "evidence": "20 E Gazette Published", "driveUrl": ""}, {"id": "la_ms_7", "lc": "LC-352", "slNo": 7, "section": "20F(4&5)", "clauseRef": "20F(4&5)", "title": "Public Notice & Claim Management (Compensation)", "status": "In Progress", "date": "-", "details": "Section 20E declaration has been published and one-year timeline compliance is underway.", "evidence": "Land Valuation and Compensation are in progress", "driveUrl": ""}, {"id": "la_ms_8", "lc": "LC-352", "slNo": 8, "section": "20F(6)", "clauseRef": "20F(6)", "title": "Arbitration Support (if required)", "status": "Not Started", "date": "-", "details": "No Arbitration till now. Only, if disputes arise, post compensation award, the same will be initiated.", "evidence": "-", "driveUrl": ""}, {"id": "la_ms_9", "lc": "LC-352", "slNo": 9, "section": "20H(2)", "clauseRef": "20H(2)", "title": "Disbursement of Compensation", "status": "Not Started", "date": "-", "details": "Pending; compensation disbursement to commence after award determination under Section 20F.", "evidence": "Land Valuation and Compensation are in progress", "driveUrl": ""}, {"id": "la_ms_10", "lc": "LC-352", "slNo": 10, "section": "20J", "clauseRef": "20J", "title": "Entry and Operational Access", "status": "Not Started", "date": "-", "details": "Pending; entry to acquired land to be facilitated post land vesting under Section 20E.", "evidence": "-", "driveUrl": ""}],
-        matrix: {"LC-352": {"20A(1)": "Completed", "20A(4)": "Completed", "20B": "Completed", "20D": "Completed", "20D(2)": "Completed", "20E(1)": "Completed", "20F(4&5)": "In Progress", "20F(6)": "Not Started", "20H(2)": "Not Started", "20J": "Not Started", "Remarks": ""}},
-        parcels: []
-      };
-
-      const bills = [
-        { id: 'bil_1', lc: 'LC-364', billNo: 'MOB-ADV-01', billType: 'Mobilisation Advance', billDate: '2024-06-15', baseAmount: 21325000, pvcAmount: 0, grossAmount: 21325000, recoveries: { sd: 0, it: 426500, igst: 0, sgst: 0, royalty: 0, labourCess: 0, advances: 0 }, netPayable: 20898500, amountReceived: 20898500, receivedDate: '2024-07-04', turnaroundDays: 19, pdfName: 'LC364_MobAdv_01.pdf', pdfUrl: '', driveUrl: '', remarks: '5% Mobilisation Advance against BG' },
-        { id: 'bil_2', lc: 'LC-364', billNo: 'RA-07', billType: 'RA Bill', billDate: '2026-10-12', baseAmount: 58400000, pvcAmount: 4210000, grossAmount: 62610000, recoveries: { sd: 3130500, it: 1252200, igst: 0, sgst: 1252200, royalty: 485000, labourCess: 626100, advances: 3200000 }, netPayable: 52664000, amountReceived: 52664000, receivedDate: '2026-11-02', turnaroundDays: 21, pdfName: 'LC364_RA07_PVC.pdf', pdfUrl: '', driveUrl: '', remarks: 'Includes Q3 PVC escalation' },
-        { id: 'bil_3', lc: 'LC-337', billNo: 'RA-06', billType: 'RA Bill', billDate: '2026-10-20', baseAmount: 49200000, pvcAmount: 3180000, grossAmount: 52380000, recoveries: { sd: 2619000, it: 1047600, igst: 0, sgst: 1047600, royalty: 390000, labourCess: 523800, advances: 2500000 }, netPayable: 44252000, amountReceived: 44252000, receivedDate: '2026-11-11', turnaroundDays: 22, pdfName: 'LC337_RA06.pdf', pdfUrl: '', driveUrl: '', remarks: 'Substructure & Pier Cap stage' },
-        { id: 'bil_4', lc: 'LC-356', billNo: 'RA-08', billType: 'RA Bill', billDate: '2026-11-05', baseAmount: 64100000, pvcAmount: 5120000, grossAmount: 69220000, recoveries: { sd: 3461000, it: 1384400, igst: 0, sgst: 1384400, royalty: 510000, labourCess: 692200, advances: 3000000 }, netPayable: 58788000, amountReceived: 0, receivedDate: '', turnaroundDays: 22, pdfName: 'LC356_RA08.pdf', pdfUrl: '', driveUrl: '', remarks: 'Passed by Dy.CE, under Associate Finance vetting' },
-        { id: 'bil_5', lc: 'LC-333', billNo: 'RA-05', billType: 'RA Bill', billDate: '2026-09-28', baseAmount: 41800000, pvcAmount: 2890000, grossAmount: 44690000, recoveries: { sd: 2234500, it: 893800, igst: 0, sgst: 893800, royalty: 315000, labourCess: 446900, advances: 2000000 }, netPayable: 37906000, amountReceived: 37906000, receivedDate: '2026-10-19', turnaroundDays: 21, pdfName: 'LC333_RA05.pdf', pdfUrl: '', driveUrl: '', remarks: 'Cleared' }
-      ];
-
-
       return {
         settings: {
-          orgName: 'M/s. Krishi Infratech',
-          orgAddress: 'No.19, 4th Cross, 5th Block, BSK 3Rd Stage, 3rd Phase, Bangalore - 560 085.',
-          orgPhone: '+91 94482 83046',
-          orgSubtitle: 'Civil, Railway ROB & Infrastructure Contractors',
-          hoGmail: 'krishiinfratech@gmail.com',
-          defaultCc: 'contracts@krishiinfratech.in, billing.kur@krishiinfratech.in',
-          emailSignature: 'Thanks & Regards,\nProject Control Cell (HO)\nM/s. Krishi Infratech\nBhubaneswar | Khurdha Road ROB Division',
-          hoPinHash: hashSecret('1234'),
-          appsScriptUrl: '',
-          driveFolderId: '',
-          lastSyncAt: '',
-          syncMode: 'local',
-          categories,
-          recipients,
-          engineers,
-          lcNumbering
+          orgName: '', orgAddress: '', orgPhone: '', orgSubtitle: '', hoGmail: '', defaultCc: '', emailSignature: '',
+          appsScriptUrl: '', driveFolderId: '', lastSyncAt: '', syncMode: 'local',
+          categories: [], recipients: [], engineers: [], lcNumbering: {}
         },
-        projects,
-        letters: letters.filter(x => x.lc === 'LC-352'),
-        drawings: drawings.filter(x => x.lc === 'LC-352'),
-        claims: claims.filter(x => x.lc === 'LC-352'),
-        landAcquisition,
-        bills: bills.filter(x => x.lc === 'LC-352'),
-        auditLog: []
+        projects: [], letters: [], drawings: [], claims: [], bills: [], auditLog: [],
+        landAcquisition: { meta: {}, activities: [], parcels: [], matrix: {} }
       };
     }
 
@@ -2494,7 +2219,9 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         const url=DEFAULT_ENDPOINT,email=byId('cloud-email').value.trim();
         if(byId('otp-entry').hidden){
           btn.textContent='Requesting code…';
-          await rpc('requestCode',{email},'',url);
+          const asked=await rpc('requestCode',{email,challenge:cloud.challengeEmail===email.toLowerCase()?cloud.challenge:'',device:devicePass(email)},'',url);
+          if(!asked.challenge)throw Error('Deploy the matching Code.gs before using this page.');
+          cloud.challenge=asked.challenge;cloud.challengeEmail=email.toLowerCase();
           preference('endpoint',url);
           byId('otp-entry').hidden=false;byId('cloud-code').required=true;byId('cloud-email').readOnly=true;
           byId('cloud-code').focus();byId('cloud-resend').hidden=false;
@@ -2503,10 +2230,12 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
           return;
         }
         btn.textContent='Verifying…';
-        const verified=await rpc('verifyCode',{email,code:byId('cloud-code').value},'',url);
+        const verified=await rpc('verifyCode',{email,code:byId('cloud-code').value,challenge:cloud.challenge},'',url);
         if(!verified.token||!(verified.expires>Date.now()))throw Error('Login failed. Check the account and code.');
-        Object.assign(cloud,{token:verified.token,url,expires:verified.expires});
-        const data=await rpc('pull');
+        Object.assign(cloud,{token:verified.token,url,expires:verified.expires,challenge:'',challengeEmail:''});
+        if(verified.device)devicePass(email,verified.device);
+        const data=await rpc('pull',{recovery:true});
+        if(data.recovery){armExpiry();showRecovery(data,email);return}
         if(!data.actor||verified.role!==data.actor.role)throw Error('Missing account or role.');
         if(data.snapshot===null&&data.revision===0&&verified.role==='HO'){
           if(TEAM_ONLY)throw Error('The sheet is empty. Initialize it from the private HO file first.');
@@ -2521,6 +2250,49 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
           if(put.revision!==1)throw Error('Initialization not confirmed. Sign in again to check the server.');
           Object.assign(data,await rpc('pull'));
         }
+        finishSignIn(data,email);
+      }catch(e){
+        if(cloud.token){rpc('logout').catch(()=>{});cloud.token='';cloud.actor=null;selectLogin(true)}
+        authError(e);
+      }finally{btn.disabled=false;btn.textContent=byId('otp-entry').hidden?'Email sign-in code':'Verify and sign in'}
+    }
+    // A pass marks a browser that has signed in before. It gives a separate code allowance only.
+    function devicePass(email,value){
+      const key='device.'+hashSecret(email.trim().toLowerCase());
+      if(value!==undefined){preference(key,value);return value}
+      return preference(key)||'';
+    }
+    function showRecovery(data,email){
+      const box=byId('sign-content'),names={PMIS_Backup_Prev:'Copy before the last save',PMIS_Manual:'Manual backup'};
+      byId('cloud-login').hidden=true;byId('login-error').classList.add('hidden');
+      byId('login-intro').textContent='The PMIS database sheet is damaged or empty. Nothing has been overwritten. Choose a backup to recover.';
+      byId('login-step').textContent='Database recovery · Head Office only';
+      const rows=data.backups.filter(r=>!r.damaged).sort((a,b)=>b.revision-a.revision);
+      const list=[...rows.map(r=>({name:r.name,independent:false,title:names[r.name]||'Earlier copy',info:r})),
+        ...(data.copies||[]).map(c=>({name:c.name,independent:true,title:'Office backup · '+localStamp(c.time)}))];
+      const panel=document.createElement('div');panel.id='recovery-panel';
+      panel.style.cssText='display:grid;gap:10px;max-height:46vh;overflow:auto;margin-top:14px';
+      const row=(i,x)=>`<button type="button" data-i="${i}" style="text-align:left;padding:12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:13px"><b>${esc(x.title)}</b><br>${x.info?`Revision ${esc(x.info.revision)} · ${esc(x.info.projects)} projects · ${esc(x.info.letters)} letters · ${esc(localStamp(x.info.stamp))}`:'Select to check contents'}</button>`;
+      panel.innerHTML=list.map((x,i)=>row(i,x)).join('')||'<p>No usable backup was found. Use File → Version history in the Google Sheet.</p>';
+      const out=document.createElement('button');out.type='button';out.textContent='Sign out';out.style.cssText='margin-top:14px;font-size:13px;color:var(--accent)';out.onclick=()=>endCloud();
+      box.insertBefore(panel,byId('login-error'));box.insertBefore(out,byId('login-error'));
+      const lock=on=>panel.querySelectorAll('button').forEach(x=>x.disabled=on);
+      panel.onclick=async ev=>{
+        const b=ev.target.closest('button[data-i]');if(!b)return;
+        const x=list[Number(b.dataset.i)];byId('login-error').classList.add('hidden');lock(true);
+        try{
+          if(!x.info)x.info=(await rpc('recoveryPreview',{name:x.name,independent:x.independent})).info;
+          if(!confirm('Recover from this backup?\n\n'+x.title+'\nRevision '+x.info.revision+' · '+x.info.projects+' projects · '+x.info.letters+' letters\n\nChanges saved after this backup will be missing. The damaged sheet will be kept as a separate copy.'))return;
+          const done=await rpc('recover',{name:x.name,independent:x.independent,sourceRevision:x.info.revision,checksum:x.info.checksum,confirmed:true});
+          const fresh=await rpc('pull');
+          panel.remove();out.remove();
+          finishSignIn(fresh,email);
+          openModal('Database recovered',`<div class="space-y-3"><p>PMIS is running again at revision ${esc(done.revision)}.</p><p>Before continuing, check:</p><ul class="list-disc pl-5"><li>The latest letter in each LC, and its next letter number</li><li>Site access in HO Settings, including recent changes</li></ul>${done.damagedCopy?`<p>The damaged sheet is kept as <b>${esc(done.damagedCopy)}</b>.</p>`:''}${done.removedAccess?.length?`<p>Register these site emails again: ${esc(done.removedAccess.join(', '))}</p>`:''}</div>`);
+        }catch(e){authError(e)}
+        finally{lock(false)}
+      };
+    }
+    function finishSignIn(data,email){
         if(data.officeVersion!==2)throw Error('Deploy the Phase 1 and 2 Code.gs to the existing web app before using this page.');
         checkSnapshot(data);
         sessionStorage.removeItem(SESSION_UI_KEY);
@@ -2529,10 +2301,6 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         Object.assign(session,{loggedIn:true,role:data.actor.role,engineerId:data.actor.id,userName:data.actor.name,assignedLc:data.actor.assignedLc,globalLc:data.actor.assignedLc,serverRevision:data.revision,activeTab:data.actor.role==='HO'?'Overview':'Letters',hoSettingsUnlocked:data.actor.role==='HO',syncConflict:false,quickDraftLc:'',searchQuery:''});
         const fj=byId('first-json');if(fj)fj.value='';byId('cloud-code').value='';preference('useCloud','yes');
         armExpiry();enterApp();
-      }catch(e){
-        if(cloud.token){rpc('logout').catch(()=>{});cloud.token='';cloud.actor=null;selectLogin(true)}
-        authError(e);
-      }finally{btn.disabled=false;btn.textContent=byId('otp-entry').hidden?'Email sign-in code':'Verify and sign in'}
     }
     function armExpiry(){
       clearTimeout(cloud.timer);
@@ -7579,7 +7347,7 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
           </div>
           ${renderRelatedLcsPickerHtml('old-out', targetLc, ex ? getLetterRelatedLcs(ex) : [])}
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="font-semibold">Existing Letter Ref No.</label><input id="old-out-ref" value="${ex ? esc(ex.refNo) : ''}" required placeholder="e.g. LC-352/00836100155695/2026/001" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold" /></div>
+            <div><label class="font-semibold">Existing Letter Ref No.</label><input id="old-out-ref" value="${ex ? esc(ex.refNo) : ''}" required placeholder="e.g. LC-000/LOA_NO/2026/001" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-semibold" /></div>
             <div><label class="font-semibold">To (Recipient)</label><select id="old-out-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.recipients.map(r => `<option value="${esc(r.id)}" ${ex && ex.toRecipientId === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div>
           </div>
           <div><label class="font-semibold">Subject</label><input id="old-out-subj" value="${ex ? esc(ex.subject) : ''}" required placeholder="Subject of the submitted letter..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
