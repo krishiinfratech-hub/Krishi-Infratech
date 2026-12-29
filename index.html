@@ -10475,7 +10475,21 @@ function firstOnNewPage(node){
   return copy;
 }
 function validatedRows(master,rows){if(!Array.isArray(rows)||!rows.length)throw Error('Select at least one approved letter.');const unique=[...new Set(rows)].sort((a,b)=>a.start-b.start);let end=-1;for(const row of unique){if(!master.letters.includes(row)||row.issue)throw Error(row.issue||'Invalid letter selection.');if(row.start<0||row.end<=row.header||row.end>master.nodes.length-1||row.start<end)throw Error('Invalid or overlapping letter range.');end=row.end;}return unique;}
-async function extractBatch(bytes,master,rows,lib){const selectedRows=validatedRows(master,rows);const zip=await lib.JSZip.loadAsync(bytes,{createFolders:false});const original=master.body.elements;const selected=[];for(const [i,row] of selectedRows.entries()){const block=master.nodes.slice(row.start,row.end);if(i)block[0]=firstOnNewPage(block[0]);selected.push(...block);}try{master.body.elements=[...selected,master.section];const out=lib.XML.js2xml(master.tree,{compact:false,spaces:0});zip.file('word/document.xml',out);return await zip.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:3}});}finally{master.body.elements=original;}}
+// Google Docs can save a paragraph's left indent without its first-line position.
+// Docs shows that first line at the margin, but Word and PDF conversion move it in.
+// Restore the hanging indent in the print copy only. Deliberate indents carry an
+// explicit w:firstLine or w:hanging and are left alone, as are lists and styles.
+function fromGoogleDocs(zip){return !zip.file('docProps/app.xml')&&!!zip.file('customXML/item1.xml');}
+function restoreHanging(n){
+  if(n?.type!=='element')return n;
+  const copy={...n};if(n.attributes)copy.attributes={...n.attributes};
+  if(n.elements)copy.elements=n.elements.map(restoreHanging);
+  if(!wordName(n,'pPr')||elems(n).some(x=>wordName(x,'numPr')||wordName(x,'pStyle')))return copy;
+  const ind=elems(copy).find(x=>wordName(x,'ind')),a=ind?.attributes;
+  if(a&&Number(a['w:left'])>0&&!['w:hanging','w:firstLine','w:hangingChars','w:firstLineChars'].some(k=>k in a))a['w:hanging']=a['w:left'];
+  return copy;
+}
+async function extractBatch(bytes,master,rows,lib){const selectedRows=validatedRows(master,rows);const zip=await lib.JSZip.loadAsync(bytes,{createFolders:false});const fix=fromGoogleDocs(zip)?restoreHanging:x=>x;const original=master.body.elements;const selected=[];for(const [i,row] of selectedRows.entries()){const block=master.nodes.slice(row.start,row.end);if(i)block[0]=firstOnNewPage(block[0]);selected.push(...block.map(fix));}try{master.body.elements=[...selected,master.section];const out=lib.XML.js2xml(master.tree,{compact:false,spaces:0});zip.file('word/document.xml',out);return await zip.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:3}});}finally{master.body.elements=original;}}
 async function extract(bytes,master,row,lib){return extractBatch(bytes,master,[row],lib);}
 async function extractZip(bytes,master,rows,lib){const selected=validatedRows(master,rows);if(selected.length>20)throw Error('Choose 20 letters or fewer for separate files; use the combined Word print copy for a larger batch.');const zip=new lib.JSZip();const filenames=new Set();for(const r of selected){let name=`${r.lc}_LTR_${r.num}_${r.date}_PRINT.docx`;if(filenames.has(name))throw Error('Two letters would use the same file name. Review the master.');filenames.add(name);zip.file(name,await extract(bytes,master,r,lib));}return zip.generateAsync({type:'uint8array',compression:'STORE'});}
 g.KrishiWordPrinterCore={readMaster,parse,extract,extractBatch,extractZip,textPreview,normRef};})(globalThis);
