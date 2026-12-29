@@ -10491,7 +10491,7 @@ function restoreHanging(n){
 }
 // Pre-printed letterhead (A4): logo and name end 100pt from the top, the office
 // address starts 800pt down. Only the print copy gets this space, never the master.
-const LETTERHEAD={top:2300,bottom:1080};
+const LETTERHEAD={top:2900,bottom:1080}; // 2900 = 5.1 cm; one letter row is about 300
 function letterheadPage(section){
   const s=JSON.parse(JSON.stringify(section)),m=elems(s).find(x=>wordName(x,'pgMar'));
   if(!m)throw Error('Page margins are missing in this Word master. Open it, set the margins and save.');
