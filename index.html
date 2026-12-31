@@ -1581,6 +1581,12 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
 .ai-clause q{display:block;color:var(--dim);margin-top:2px}
 .ai-wait{color:#1e5aa8}.ai-error{color:#b4233a;font-weight:600}
 .dark-ui .ai-wait{color:#9cc6ff}.dark-ui .ai-error{color:#ff9aa8}
+.ai-prep{margin:0 0 8px 27px;font-size:12.5px;color:var(--dim)}
+.ai-prep button,.ai-prep-actions button{min-height:34px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;font-weight:600;font-size:12.5px;color:var(--accent);background:var(--panel);margin:4px 6px 0 0}
+.ai-prep .ok,.ai-hit{color:#0f6b4d;font-weight:600}.ai-prep .warn,.ai-miss{color:#a14d00;font-weight:600}
+.dark-ui .ai-prep .ok,.dark-ui .ai-hit{color:#7fe0b8}.dark-ui .ai-prep .warn,.dark-ui .ai-miss{color:#ffc987}
+.ai-hit,.ai-miss{display:block;font-size:12.5px}
+.ai-bar{height:9px;border-radius:9px;background:var(--rule);overflow:hidden;margin:12px 0}.ai-bar span{display:block;height:100%;background:var(--accent);transition:width .3s}
 .ai-again{display:flex;gap:8px}.ai-again input{flex:1;min-width:0}.ai-again button{flex:none}
 #ai-add:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:767px){#main-content .compose-panel.closed>div:first-child>div:last-child{flex-wrap:wrap!important}}
@@ -2277,7 +2283,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       return t;
     }
     async function rpc(action,body={},token=cloud.token,url=cloud.url){
-      const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),action==='aiDraft'?345000:['submitDrawing','renderWordPrintPdf','letterWorkflow','appendWordDraft'].includes(action)?150000:65000);
+      const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),action==='aiDraft'?345000:['submitDrawing','renderWordPrintPdf','letterWorkflow','appendWordDraft','aiDocRead','aiDocScan','aiDocSave'].includes(action)?150000:65000);
       try{
         if(!['requestCode','verifyCode','status'].includes(action)&&!token)throw Error('Cloud sign-in required.');
         const res=await fetch(endpoint(url),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow',keepalive:action==='logout',cache:'no-store',referrerPolicy:'no-referrer',signal:abort.signal,body:JSON.stringify({...body,api:PROTOCOL,action,token})});
@@ -2400,7 +2406,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         if(data.officeVersion!==2)throw Error('Deploy the Phase 1 and 2 Code.gs to the existing web app before using this page.');
         checkSnapshot(data);
         sessionStorage.removeItem(SESSION_UI_KEY);
-        state=data.snapshot;cloud.actor=data.actor;cloud.siteDrawingUpload=data.siteDrawingUpload===true;cloud.drawingStatusUpdate=data.drawingStatusUpdate===true;cloud.siteRecycleBin=data.siteRecycleBin===true;cloud.aiDraft=data.aiDraft||'';cloud.loginEmail=email.toLowerCase();
+        state=data.snapshot;cloud.actor=data.actor;cloud.siteDrawingUpload=data.siteDrawingUpload===true;cloud.drawingStatusUpdate=data.drawingStatusUpdate===true;cloud.siteRecycleBin=data.siteRecycleBin===true;cloud.aiDraft=data.aiDraft||'';cloud.aiLibrary=data.aiLibrary===true;cloud.loginEmail=email.toLowerCase();
         cloud.accounts=data.actor.role==='HO'?data.siteAccounts:null;
         Object.assign(session,{loggedIn:true,role:data.actor.role,engineerId:data.actor.id,userName:data.actor.name,assignedLc:data.actor.assignedLc,globalLc:data.actor.assignedLc,serverRevision:data.revision,activeTab:data.actor.role==='HO'?'Overview':'Letters',hoSettingsUnlocked:data.actor.role==='HO',syncConflict:false,quickDraftLc:'',searchQuery:''});
         const fj=byId('first-json');if(fj)fj.value='';byId('cloud-code').value='';preference('useCloud','yes');
@@ -11292,7 +11298,7 @@ function aiForm(){
     <div><label class="font-semibold" for="ai-notes">Key points (Optional)</label><textarea id="ai-notes" rows="3" maxlength="6000" placeholder="Facts, dates, amounts and what you want to ask for" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(old.notes||'')}</textarea></div>
     <fieldset class="ai-box"><legend>Use these letters <span id="ai-count"></span></legend><p class="form-hint">Close matches are ticked for you. Choose up to 5. Letters without a PDF send only their register details.</p><input id="ai-find" type="text" autocomplete="off" aria-label="Find a letter" placeholder="Find by number, subject, sender or date" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><p id="ai-shown" class="form-hint" role="status"></p><div id="ai-letters"></div></fieldset>
     <div id="ai-reply-wrap" hidden><label class="font-semibold" for="ai-reply">This letter replies to</label><select id="ai-reply" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"></select></div>
-    <fieldset class="ai-box"><legend>Contract documents</legend><div id="ai-docs"></div></fieldset>
+    <fieldset class="ai-box"><legend>Contract documents</legend><p class="form-hint">Leave these off for reminders and routine letters. Tick them for claims, extension of time or disputes. Prepare each file once so that drafts read only the matching pages.</p><div id="ai-docs"></div><div id="ai-clause-wrap" hidden><label class="font-semibold" for="ai-clauses">Clauses to look for (Optional)</label><input id="ai-clauses" maxlength="300" value="${esc(old.clauses||'')}" placeholder="e.g. 17A, price variation" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></div></fieldset>
     <p class="form-hint">The ticked documents and your notes are sent to Google Gemini.</p>
     <p id="ai-status" role="status"></p>
     <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button><button type="submit" id="ai-go" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Write draft</button></div>
@@ -11318,9 +11324,12 @@ function aiForm(){
   };
   const docs=()=>{
     const p=state.projects.find(x=>x.lc===byId('ai-lc').value),ag=safeUrl(p?.agreementDriveUrl),gcc=safeUrl(aiGcc(p));
-    byId('ai-docs').innerHTML=`<label class="ai-letter"><input type="checkbox" id="ai-agreement" ${ag?old.useAgreement===false?'':'checked':'disabled'}><span><b>Agreement</b><small>${ag?esc(p.agreementNo||p.lc):'No Drive link. Add it in Agreements.'}</small></span></label>
-      <label class="ai-letter"><input type="checkbox" id="ai-gcc" ${gcc?old.useGcc===false?'':'checked':'disabled'}><span><b>GCC</b><small>${gcc?'Check that this edition is the one named in the agreement.':'No GCC file linked yet.'}</small></span></label>
+    byId('ai-docs').innerHTML=`<label class="ai-letter"><input type="checkbox" id="ai-agreement" ${ag?old.useAgreement?'checked':'':'disabled'}><span><b>Agreement</b><small>${ag?esc(p.agreementNo||p.lc):'No Drive link. Add it in Agreements.'}</small></span></label><div class="ai-prep" data-prep="agreement"></div>
+      <label class="ai-letter"><input type="checkbox" id="ai-gcc" ${gcc?old.useGcc?'checked':'':'disabled'}><span><b>GCC</b><small>${gcc?'Check that this edition is the one named in the agreement.':'No GCC file linked yet.'}</small></span></label><div class="ai-prep" data-prep="gcc"></div>
       <details ${gcc?'':'open'}><summary>${gcc?'Change GCC file':'Link the GCC PDF'}</summary><input id="ai-gcc-link" type="url" placeholder="Google Drive link of the GCC PDF" value="${esc(gcc)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><label class="ai-letter"><input type="checkbox" id="ai-gcc-all" ${p?.gccUrl?'':'checked'}><span>Use for every project that has no GCC file of its own</span></label><button type="button" id="ai-gcc-save" class="px-3 py-2 rounded-lg border border-slate-300 font-semibold">Save GCC link</button></details>`;
+    const clauses=()=>{byId('ai-clause-wrap').hidden=!(byId('ai-agreement').checked||byId('ai-gcc').checked)};
+    byId('ai-agreement').onchange=byId('ai-gcc').onchange=clauses;clauses();
+    aiDocStatus(p.lc,()=>{Object.assign(old,read());aiWork={...(aiWork||{}),form:read()}});
     byId('ai-gcc-save').onclick=()=>{
       const link=byId('ai-gcc-link').value.trim();
       if(!/^https:\/\/drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|open\?id=|uc\?id=)[\w-]{10,}/i.test(link)){showToast('Paste the direct Google Drive link of the GCC PDF.','warning');return}
@@ -11336,29 +11345,157 @@ function aiForm(){
   byId('ai-find').oninput=letters;byId('ai-find').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
   byId('ai-lc').onchange=()=>{byId('ai-find').value='';touched=false;ticked.clear();letters();docs()};
   byId('ai-subject').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(byId('ai-form'))letters()},350)};
+  const read=()=>({lc:byId('ai-lc').value,date:byId('ai-date').value,to:byId('ai-to').value,subject:byId('ai-subject').value.trim(),notes:byId('ai-notes').value.trim(),letterIds:[...ticked],replyToId:byId('ai-reply').value,useAgreement:byId('ai-agreement').checked,useGcc:byId('ai-gcc').checked,clauses:byId('ai-clauses').value.trim()});
   letters();docs();
-  byId('ai-form').onsubmit=e=>{
-    e.preventDefault();clearTimeout(timer);
-    aiRequest({lc:byId('ai-lc').value,date:byId('ai-date').value,to:byId('ai-to').value,subject:byId('ai-subject').value.trim(),notes:byId('ai-notes').value.trim(),letterIds:[...ticked],replyToId:byId('ai-reply').value,useAgreement:byId('ai-agreement').checked,useGcc:byId('ai-gcc').checked});
-  };
+  byId('ai-form').onsubmit=e=>{e.preventDefault();clearTimeout(timer);aiRequest(read())};
+}
+// --- Read once: save the text of the agreement and GCC, then reuse it ---
+const aiDocNames={agreement:'Agreement',gcc:'GCC'};
+let aiPrep=null;
+async function aiDocStatus(lc,keep){
+  const box=kind=>byId('ai-docs')?.querySelector('[data-prep="'+kind+'"]'),p=state.projects.find(x=>x.lc===lc);
+  const linked={agreement:!!safeUrl(p?.agreementDriveUrl),gcc:!!safeUrl(aiGcc(p))},kinds=Object.keys(linked).filter(k=>linked[k]);
+  if(!kinds.length)return;
+  if(!cloud.aiLibrary){kinds.forEach(k=>box(k).textContent='Update the Apps Script to prepare this file once.');return}
+  kinds.forEach(k=>box(k).textContent='Checking…');
+  let s;
+  try{await synced();s=await rpc('aiDocStatus',{lc})}catch(e){kinds.forEach(k=>{if(box(k))box(k).textContent='Could not check this file. '+(e.message||'')});return}
+  if(byId('ai-lc')?.value!==lc)return;
+  kinds.forEach(k=>{
+    const d=s[k]||{},el=box(k);if(!el)return;
+    const busy=aiPrep&&!aiPrep.done&&aiPrep.kind===k&&aiPrep.lc===lc;
+    el.innerHTML=d.error?`<span class="warn">${esc(d.error)}</span>`:busy?'<span>Being prepared…</span><br><button type="button">Show progress</button>':
+      d.ready?`<span class="ok">Ready</span> · ${Number(d.pages)} pages saved on ${esc(localStamp(d.at))}${d.missed?` · <span class="warn">${Number(d.missed)} pages could not be read</span>`:''}<br><button type="button">Prepare again</button>`:
+      !d.pdf?'This file is an image. It is read in full for each draft.':
+      `<span class="warn">${d.changed?'The PDF changed after it was prepared.':'Not prepared. The full PDF is read for each draft, which is slow.'}</span><br><button type="button">Prepare once</button>`;
+    const b=el.querySelector('button');if(b)b.onclick=()=>{keep();aiPrepare(k,lc,d)};
+  });
+}
+function aiPrepare(kind,lc,info){
+  const running=aiPrep&&!aiPrep.done;
+  if(!running||aiPrep.kind===kind&&aiPrep.lc===lc){if(!running)aiPrep={kind,lc,info,stage:'start',text:'',pct:0,done:true}}
+  else showToast('Another document is being prepared. Let it finish first.','warning');
+  const j=aiPrep;
+  openModal('Prepare '+aiDocNames[j.kind]+(j.kind==='agreement'?' — '+j.lc:''),`<div id="ai-prep-view"><p><b>${esc(j.info?.name||'')}</b></p><p id="ai-prep-text" role="status"></p><div class="ai-bar"><span id="ai-prep-bar" style="width:0"></span></div><p class="form-hint">Pages with selectable text are saved without using Gemini. Scanned pages are sent to Gemini once. Keep this PMIS tab open until it finishes.</p><div class="ai-prep-actions flex flex-wrap justify-end gap-2"><button type="button" id="ai-prep-back">Back to draft</button><button type="button" id="ai-prep-stop" hidden>Stop</button><button type="button" id="ai-prep-go">Start</button></div></div>`);
+  byId('ai-prep-back').onclick=()=>aiForm();
+  byId('ai-prep-stop').onclick=()=>{aiPrep.stop=true;aiPrepShow('Stopping after the current pages…')};
+  byId('ai-prep-go').onclick=()=>{const g=aiPrep.answer;if(g){aiPrep.answer=null;g(true)}else aiPrepRun(kind,lc,info)};
+  aiPrepShow();
+}
+function aiPrepShow(text,pct){
+  const j=aiPrep;if(!j)return;if(text!==undefined)j.text=text;if(pct!==undefined)j.pct=pct;
+  if(!byId('ai-prep-view'))return;
+  byId('ai-prep-text').textContent=j.text||'Click Start. This is needed only once, unless the PDF changes.';
+  byId('ai-prep-text').className=j.failed?'ai-error':'';
+  byId('ai-prep-bar').style.width=Math.round(j.pct)+'%';
+  const idle=j.done||j.answer;byId('ai-prep-go').hidden=!idle||j.saved;byId('ai-prep-go').textContent=j.answer?'Continue':j.failed?'Try again':'Start';byId('ai-prep-stop').hidden=!!idle;
+}
+// True only for a usable text layer. Poor or coded text layers are treated as scans.
+function aiGoodText(t){
+  const words=t.toLowerCase().match(/[a-z]{2,}/g)||[];if(words.length<35)return false;
+  const common=words.filter(w=>/^(the|of|to|and|in|be|or|shall|for|by|is|as|any|such|on|with|not|that|will|at|from|this|no)$/.test(w)).length/words.length;
+  return common>=.12&&(t.match(/[\x20-\x7e\s₹–—’‘“”•]/g)||[]).length/t.length>.9;
+}
+function aiPageText(items){
+  let out='',y=null;
+  for(const i of items){
+    if(typeof i.str!=='string')continue;
+    const line=Math.round(i.transform?.[5]??0);
+    if(y!==null&&Math.abs(line-y)>3&&!out.endsWith('\n'))out+='\n';
+    out+=i.str;if(i.hasEOL&&!out.endsWith('\n'))out+='\n';y=line;
+  }
+  return out.replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+async function aiPageImage(page){
+  const base=page.getViewport({scale:1}),scale=Math.min(3,1750/Math.max(base.width,base.height)),view=page.getViewport({scale});
+  const c=document.createElement('canvas');c.width=Math.ceil(view.width);c.height=Math.ceil(view.height);
+  const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:x,viewport:view}).promise;
+  const px=x.getImageData(0,0,c.width,c.height).data;let ink=0;for(let i=0;i<px.length;i+=52)if(px[i]+px[i+1]+px[i+2]<600)ink++;
+  const blank=ink/(px.length/52)<.0004,data=blank?'':c.toDataURL('image/jpeg',.78).split(',')[1];c.width=c.height=0;
+  return {blank,data};
+}
+async function aiPrepRun(kind,lc,info){
+  const j=aiPrep={kind,lc,info,text:'',pct:0,done:false},token=cloud.token,live=()=>{if(token!==cloud.token)throw Error('Session changed. Sign in and try again.');if(j.stop)throw Error('Stopped. The pages already read are kept on this computer, so Start continues from there.')};
+  let doc=null,cacheKey='';
+  try{
+    aiPrepShow('Opening the PDF from Drive…',2);await synced();
+    const got=await rpc('aiDocRead',{lc,kind});live();j.info={...info,name:got.name};
+    const raw=atob(got.base64);got.base64='';if(raw.length!==got.byteLength)throw Error('The PDF did not download completely. Try again.');
+    const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),pdf=await (pdfRuntime??=loadPDFRuntime());
+    doc=await pdf.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true}).promise;
+    const total=doc.numPages;if(total>1200)throw Error('This PDF has '+total+' pages. Use a file of up to 1,200 pages.');
+    cacheKey='ai-doc.'+got.version;let old=null;try{old=await binaryStore('get',cacheKey)}catch{}
+    const pages=Array(total).fill(null),scans=[];
+    for(let n=1;n<=total;n++){
+      live();
+      if(old?.[n]){pages[n-1]=old[n];continue}
+      const page=await doc.getPage(n),t=aiPageText((await page.getTextContent()).items);page.cleanup();
+      if(aiGoodText(t))pages[n-1]={n,t:t.slice(0,20000)};else scans.push({n,weak:t});
+      if(n%5===0||n===total)aiPrepShow('Reading page '+n+' of '+total+'…',4+n/total*21);
+    }
+    const store=()=>binaryStore('put',cacheKey,Object.fromEntries(pages.filter(p=>p&&!p.x).map(p=>[p.n,p]))).catch(()=>{});
+    const blanks=[];let drawn=0;
+    if(scans.length){
+      const mins=Math.max(1,Math.ceil(scans.length/4/3*.5));
+      const ok=await new Promise(r=>{j.answer=r;aiPrepShow((total-scans.length)+' of '+total+' pages are ready. '+scans.length+' scanned page'+(scans.length===1?'':'s')+' must be read by Gemini, which may take about '+mins+' minute'+(mins===1?'':'s')+' or more. Click Continue.');});
+      if(!ok)return;live();
+      let left=scans.length;const queue=scans.slice();
+      const finish=(s,t,x)=>{pages[s.n-1]=x?{n:s.n,t:s.weak.slice(0,20000),s:1,x:1}:{n:s.n,t:t.trim(),s:1};left--;aiPrepShow('Reading scanned pages. '+(scans.length-left)+' of '+scans.length+' done…',25+(scans.length-left)/scans.length*70)};
+      const ask=async group=>{const r=await rpc('aiDocScan',{lc,kind,images:group.map(g=>({page:g.s.n,base64:g.data}))});return new Map((r.pages||[]).map(p=>[p.page,p.text]))};
+      let stopErr=null;
+      const work=async()=>{
+        while(queue.length&&!stopErr){
+          live();const group=[];
+          while(queue.length&&group.length<4){
+            const s=queue.shift(),page=await doc.getPage(s.n),img=await aiPageImage(page),ops=img.blank?await page.getOperatorList():null;page.cleanup();
+            // One blank scan is an empty page. Mostly blank scans mean this scan format cannot be opened here.
+            if(img.blank){finish(s,'');if(ops.fnArray.some(f=>[pdf.OPS.paintImageXObject,pdf.OPS.paintImageMaskXObject,pdf.OPS.paintInlineImageXObject].includes(f)))blanks.push(s.n)}else{drawn++;group.push({s,data:img.data})}
+          }
+          if(!group.length)continue;
+          let res=new Map();
+          try{res=await ask(group)}catch(e){if(/limit|API key|refused|Session|Sign in|model was not found/i.test(e.message)){stopErr=e;break}}
+          for(const g of group){
+            if(res.has(g.s.n)){finish(g.s,res.get(g.s.n));continue}
+            live();let one=null;try{one=(await ask([g])).get(g.s.n)}catch(e){if(/limit|API key|refused|Session|Sign in/i.test(e.message)){stopErr=e;break}}
+            finish(g.s,one??'',one==null);
+          }
+          store();
+        }
+      };
+      const ends=await Promise.allSettled([work(),work(),work()]);await store();
+      if(stopErr)throw Error(stopErr.message+' The pages already read are kept, so Start continues from there.');
+      const bad=ends.find(e=>e.status==='rejected');if(bad)throw bad.reason;
+    }
+    if(blanks.length>drawn)blanks.forEach(n=>{pages[n-1].x=1});
+    live();const missed=pages.filter(p=>p.x).length;
+    if(missed>total*.3)throw Error(missed+' of '+total+' pages could not be read, so nothing was saved. Use a clearer PDF, or print it to PDF again and link the new file.');
+    aiPrepShow('Saving the text in Drive…',97);
+    const r=await rpc('aiDocSave',{lc,kind,version:got.version,pages});binaryStore('delete',cacheKey).catch(()=>{});
+    j.done=j.saved=true;aiPrepShow('Ready. '+r.pages+' pages are saved.'+(missed?' These pages could not be read: '+pages.filter(p=>p.x).map(p=>p.n).join(', ')+'. Check them in the original PDF.':'')+(blanks.length&&blanks.length<=drawn?' Blank pages: '+blanks.sort((a,b)=>a-b).join(', ')+'.':'')+' Drafts now read only the matching pages.',100);
+    if(!byId('ai-prep-view'))showToast(aiDocNames[kind]+' is ready for Draft with AI.','success');
+  }catch(e){
+    j.done=j.failed=true;aiPrepShow(e.message||'The document could not be prepared.');
+    if(!byId('ai-prep-view'))showToast('Prepare '+aiDocNames[kind]+': '+j.text,'error');
+  }finally{j.done=true;doc?.destroy?.();aiPrepShow()}
 }
 async function aiRequest(form,extra={}){
   if(aiWork?.busy)return;
   const job=aiWork={form,draft:aiWork?.draft||null,busy:true},token=cloud.token,view=byId('modal-body').querySelector('form'),status=byId('ai-status');
   const controls=[...view.querySelectorAll('button,input,select,textarea')].filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);
-  status.className='ai-wait';status.textContent='Reading the documents and writing the draft. This can take a few minutes. You can close this window and open Draft with AI again later.';
+  status.className='ai-wait';const began=Date.now(),clock=setInterval(()=>tick(),1000),tick=()=>{const s=Math.round((Date.now()-began)/1000);status.textContent='Writing the draft… '+(s<60?s+' s':Math.floor(s/60)+' min '+s%60+' s')+(form.useAgreement||form.useGcc?'. The contract documents take a few minutes.':'.')+' You can close this window and come back.'};tick();
   try{
     await synced();
     const rec=state.settings.recipients.find(r=>r.id===form.to);
     const out=await rpc('aiDraft',{...form,to:rec?.name||'',...extra});
     if(token!==cloud.token)return;
     if(!Array.isArray(out.draft?.paragraphs)||!out.draft.paragraphs.length)throw Error('No draft was returned.');
-    Object.assign(job,{busy:false,draft:{...out.draft,subject:out.draft.subject||form.subject},sources:out.sources||[],tokens:out.tokens||0,added:false});
+    Object.assign(job,{busy:false,draft:{...out.draft,subject:out.draft.subject||form.subject},sources:out.sources||[],tokens:out.tokens||0,seconds:out.seconds,added:false});
     if(view.isConnected&&!byId('modal-root').classList.contains('hidden'))aiShowDraft();else showToast('Your AI draft is ready. Open Draft with AI.','success');
   }catch(e){
     job.busy=false;const msg=e.name==='AbortError'?'Gemini took too long. Try fewer documents.':e.message||'The draft could not be written.';
     if(view.isConnected){controls.forEach(x=>x.disabled=false);status.className='ai-error';status.textContent=msg}else showToast(msg,'error');
-  }
+  }finally{clearInterval(clock)}
 }
 function aiShowDraft(){
   const w=aiWork,d=w.draft,p=state.projects.find(x=>x.lc===w.form.lc),link=safeUrl(p?.draftDocUrl);
@@ -11368,8 +11505,9 @@ function aiShowDraft(){
     <div><label class="font-semibold" for="ai-refs">References (one per line)</label><textarea id="ai-refs" rows="${Math.min(5,Math.max(2,d.refs.length))}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(d.refs.join('\n'))}</textarea></div>
     <div><label class="font-semibold" for="ai-body">Letter</label><textarea id="ai-body" rows="14" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(d.paragraphs.join('\n\n'))}</textarea><p id="ai-verify" class="form-hint"></p></div>
     ${d.checks.length?`<fieldset class="ai-box"><legend>Confirm before signing</legend><ul>${d.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></fieldset>`:''}
-    <fieldset class="ai-box"><legend>Clauses quoted</legend>${d.clauses.map(c=>`<div class="ai-clause"><b>${esc([c.source,c.clause].filter(Boolean).join(' · '))}${c.page?' · PDF page '+esc(c.page):''}</b>${c.quote?`<q>${esc(c.quote)}</q>`:''}</div>`).join('')||'<p class="form-hint">None.</p>'}</fieldset>
-    <p class="form-hint">Read: ${esc((w.sources||[]).map(x=>x.name).join(', ')||'register details only')}${w.tokens?' · '+Number(w.tokens).toLocaleString('en-IN')+' tokens':''}</p>
+    ${(w.sources||[]).some(x=>x.matched===false)?'<p class="ai-note">No pages matched your subject in: '+esc(w.sources.filter(x=>x.matched===false).map(x=>x.label).join(', '))+'. Go back and type the clause number or topic in Clauses to look for.</p>':''}
+    <fieldset class="ai-box"><legend>Clauses quoted</legend>${d.clauses.map(c=>`<div class="ai-clause"><b>${esc([c.source,c.clause].filter(Boolean).join(' · '))}${c.page?' · PDF page '+esc(c.page):''}</b>${c.found===undefined?'':c.found?'<span class="ai-hit">Wording found in the saved text</span>':'<span class="ai-miss">Wording not found in the saved text. Check the original PDF.</span>'}${c.quote?`<q>${esc(c.quote)}</q>`:''}</div>`).join('')||'<p class="form-hint">None.</p>'}</fieldset>
+    <p class="form-hint">Read: ${esc((w.sources||[]).map(x=>x.name+(x.pages?' (pages '+(x.pages.join(', ')||'none')+')':'')).join(', ')||'register details only')}${w.tokens?' · '+Number(w.tokens).toLocaleString('en-IN')+' tokens':''}${w.seconds?' · Sending '+Number(w.seconds.send)+' s, writing '+Number(w.seconds.write)+' s':''}</p>
     <div class="ai-again"><input id="ai-change" maxlength="2000" aria-label="Change you want" placeholder="Ask for a change, e.g. make it shorter" class="px-3 py-2 rounded-lg border border-slate-300"><button type="button" id="ai-redo" class="px-3 py-2 rounded-lg border border-slate-300 font-semibold">Write again</button></div>
     <label class="ai-letter"><input type="checkbox" id="ai-ok"><span>I have checked this draft against the documents</span></label>
     <label class="ai-letter"><input type="checkbox" id="ai-register" checked><span>Also add it to the letter register as a draft</span></label>
