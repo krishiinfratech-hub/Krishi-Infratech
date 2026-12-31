@@ -1570,7 +1570,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
 .ai-box{border:1px solid var(--rule);border-radius:11px;padding:8px 12px 11px;min-width:0}
 .ai-box legend{font-weight:650;padding:0 5px;color:var(--ink)}
 .ai-box ul{list-style:disc;padding-left:18px;display:grid;gap:4px}
-#ai-letters{max-height:230px;overflow:auto;margin-top:6px}
+#ai-letters{max-height:300px;overflow:auto;margin-top:6px}
 .ai-letter{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;cursor:pointer;color:var(--ink)}
 .ai-letter input{margin-top:3px;width:17px;height:17px;flex:none}
 .ai-letter b{font-weight:600}.ai-letter small{display:block;color:var(--dim);font-size:12.5px}
@@ -11264,12 +11264,12 @@ function phoneDrawings(list){
 let aiWork=null;
 const AI_STOP=new Set('the and for with from regarding reg subject letter work works construction rob lieu your our this that under has have been are per ref dated'.split(' '));
 function aiWords(t){return new Set((pmisSearchText(t).match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(w=>!AI_STOP.has(w)))}
-function aiLetters(lc,subject,limit=25){
+function aiLetters(lc,subject){
   const want=aiWords(subject);
   return state.letters.filter(l=>['IN','OUT'].includes(l.direction)&&letterMatchesLc(l,lc)).map(l=>{
     let score=0;for(const w of aiWords([l.subject,l.category].join(' ')))if(want.has(w))score++;
     return {l,score};
-  }).sort((a,b)=>b.score-a.score||compareLettersDesc(a.l,b.l)).slice(0,limit);
+  }).sort((a,b)=>b.score-a.score||compareLettersDesc(a.l,b.l));
 }
 function aiGcc(p){return p?.gccUrl||state.settings.gccUrl||''}
 function openAiDraft(){
@@ -11290,7 +11290,7 @@ function aiForm(){
     </div>
     <div><label class="font-semibold" for="ai-subject">Subject</label><input id="ai-subject" required maxlength="400" value="${esc(old.subject||'')}" placeholder="e.g. Request for extension of time due to delay in approval of GAD" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></div>
     <div><label class="font-semibold" for="ai-notes">Key points (Optional)</label><textarea id="ai-notes" rows="3" maxlength="6000" placeholder="Facts, dates, amounts and what you want to ask for" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(old.notes||'')}</textarea></div>
-    <fieldset class="ai-box"><legend>Use these letters <span id="ai-count"></span></legend><p class="form-hint">Close matches are ticked for you. Choose up to 5. Letters without a PDF send only their register details.</p><div id="ai-letters"></div></fieldset>
+    <fieldset class="ai-box"><legend>Use these letters <span id="ai-count"></span></legend><p class="form-hint">Close matches are ticked for you. Choose up to 5. Letters without a PDF send only their register details.</p><input id="ai-find" type="text" autocomplete="off" aria-label="Find a letter" placeholder="Find by number, subject, sender or date" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><p id="ai-shown" class="form-hint" role="status"></p><div id="ai-letters"></div></fieldset>
     <div id="ai-reply-wrap" hidden><label class="font-semibold" for="ai-reply">This letter replies to</label><select id="ai-reply" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"></select></div>
     <fieldset class="ai-box"><legend>Contract documents</legend><div id="ai-docs"></div></fieldset>
     <p class="form-hint">The ticked documents and your notes are sent to Google Gemini.</p>
@@ -11309,9 +11309,12 @@ function aiForm(){
     const code=byId('ai-lc').value,rows=aiLetters(code,byId('ai-subject').value);
     for(const id of [...ticked])if(!state.letters.some(l=>l.id===id&&letterMatchesLc(l,code)))ticked.delete(id);
     if(!touched)ticked=new Set(rows.filter(x=>x.score>0).slice(0,3).map(x=>x.l.id));
-    for(const id of ticked)if(!rows.some(x=>x.l.id===id))rows.unshift({l:state.letters.find(l=>l.id===id)});
-    byId('ai-letters').innerHTML=rows.map(({l})=>`<label class="ai-letter"><input type="checkbox" value="${esc(l.id)}" ${ticked.has(l.id)?'checked':''}><span><b>${esc(l.subject)}</b><small>${esc([letterWord(l.direction),l.refNo,formatDateIn(l.date),safeUrl(l.driveUrl)?'':'No PDF'].filter(Boolean).join(' · '))}</small></span></label>`).join('')||'<p class="form-hint">No letters are logged for this project.</p>';
-    replies(old.replyToId);
+    const find=byId('ai-find').value.trim(),total=rows.length;
+    const shown=rows.filter(({l})=>pmisSmartMatch(find,[l.refNo,l.subject,l.fromText,l.toText,l.category,l.date,formatDateIn(l.date),letterWord(l.direction)]));
+    const listed=[...shown.filter(x=>ticked.has(x.l.id)),...shown.filter(x=>!ticked.has(x.l.id))];
+    byId('ai-shown').textContent=find?shown.length+' of '+total+' letters match':total+' letter'+(total===1?'':'s')+' in '+code+' · Closest to your subject first';
+    byId('ai-letters').innerHTML=listed.map(({l})=>`<label class="ai-letter"><input type="checkbox" value="${esc(l.id)}" ${ticked.has(l.id)?'checked':''}><span><b>${esc(l.subject)}</b><small>${esc([letterWord(l.direction),l.refNo,formatDateIn(l.date),safeUrl(l.driveUrl)?'':'No PDF'].filter(Boolean).join(' · '))}</small></span></label>`).join('')||'<p class="form-hint">'+(find?'No letters match. Clear the search to see all.':'No letters are logged for this project.')+'</p>';
+    replies(byId('ai-reply').options.length?undefined:old.replyToId);
   };
   const docs=()=>{
     const p=state.projects.find(x=>x.lc===byId('ai-lc').value),ag=safeUrl(p?.agreementDriveUrl),gcc=safeUrl(aiGcc(p));
@@ -11330,7 +11333,8 @@ function aiForm(){
     if(e.target.checked&&ticked.size>=5){e.target.checked=false;showToast('Choose up to 5 letters.','warning');return}
     e.target.checked?ticked.add(e.target.value):ticked.delete(e.target.value);replies();
   };
-  byId('ai-lc').onchange=()=>{touched=false;ticked.clear();letters();docs()};
+  byId('ai-find').oninput=letters;byId('ai-find').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+  byId('ai-lc').onchange=()=>{byId('ai-find').value='';touched=false;ticked.clear();letters();docs()};
   byId('ai-subject').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(byId('ai-form'))letters()},350)};
   letters();docs();
   byId('ai-form').onsubmit=e=>{
