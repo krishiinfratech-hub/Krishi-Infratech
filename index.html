@@ -1567,6 +1567,23 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
  #main-content .compose-panel.closed>div:first-child>div:first-child{display:none!important}
  #main-content .compose-panel.closed>div:first-child>div:last-child,#main-content .compose-panel.closed>div:first-child>div:last-child>button{flex:1 1 auto!important;justify-content:center}
 }
+.ai-box{border:1px solid var(--rule);border-radius:11px;padding:8px 12px 11px;min-width:0}
+.ai-box legend{font-weight:650;padding:0 5px;color:var(--ink)}
+.ai-box ul{list-style:disc;padding-left:18px;display:grid;gap:4px}
+#ai-letters{max-height:230px;overflow:auto;margin-top:6px}
+.ai-letter{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;cursor:pointer;color:var(--ink)}
+.ai-letter input{margin-top:3px;width:17px;height:17px;flex:none}
+.ai-letter b{font-weight:600}.ai-letter small{display:block;color:var(--dim);font-size:12.5px}
+.ai-box summary{cursor:pointer;color:var(--accent);font-weight:600;padding:5px 0}
+.ai-note{background:#fff7e6;border:1px solid #f0d08a;color:#6b4700;border-radius:9px;padding:9px 12px}
+.dark-ui .ai-note{background:#3a2d10;border-color:#6d5520;color:#ffe2a3}
+.ai-clause{padding:7px 0;border-top:1px solid var(--rule)}.ai-clause:first-of-type{border:0}
+.ai-clause q{display:block;color:var(--dim);margin-top:2px}
+.ai-wait{color:#1e5aa8}.ai-error{color:#b4233a;font-weight:600}
+.dark-ui .ai-wait{color:#9cc6ff}.dark-ui .ai-error{color:#ff9aa8}
+.ai-again{display:flex;gap:8px}.ai-again input{flex:1;min-width:0}.ai-again button{flex:none}
+#ai-add:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:767px){#main-content .compose-panel.closed>div:first-child>div:last-child{flex-wrap:wrap!important}}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
@@ -2260,7 +2277,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       return t;
     }
     async function rpc(action,body={},token=cloud.token,url=cloud.url){
-      const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),['submitDrawing','renderWordPrintPdf','letterWorkflow'].includes(action)?150000:65000);
+      const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),action==='aiDraft'?345000:['submitDrawing','renderWordPrintPdf','letterWorkflow','appendWordDraft'].includes(action)?150000:65000);
       try{
         if(!['requestCode','verifyCode','status'].includes(action)&&!token)throw Error('Cloud sign-in required.');
         const res=await fetch(endpoint(url),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow',keepalive:action==='logout',cache:'no-store',referrerPolicy:'no-referrer',signal:abort.signal,body:JSON.stringify({...body,api:PROTOCOL,action,token})});
@@ -2383,7 +2400,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         if(data.officeVersion!==2)throw Error('Deploy the Phase 1 and 2 Code.gs to the existing web app before using this page.');
         checkSnapshot(data);
         sessionStorage.removeItem(SESSION_UI_KEY);
-        state=data.snapshot;cloud.actor=data.actor;cloud.siteDrawingUpload=data.siteDrawingUpload===true;cloud.drawingStatusUpdate=data.drawingStatusUpdate===true;cloud.siteRecycleBin=data.siteRecycleBin===true;cloud.loginEmail=email.toLowerCase();
+        state=data.snapshot;cloud.actor=data.actor;cloud.siteDrawingUpload=data.siteDrawingUpload===true;cloud.drawingStatusUpdate=data.drawingStatusUpdate===true;cloud.siteRecycleBin=data.siteRecycleBin===true;cloud.aiDraft=data.aiDraft||'';cloud.loginEmail=email.toLowerCase();
         cloud.accounts=data.actor.role==='HO'?data.siteAccounts:null;
         Object.assign(session,{loggedIn:true,role:data.actor.role,engineerId:data.actor.id,userName:data.actor.name,assignedLc:data.actor.assignedLc,globalLc:data.actor.assignedLc,serverRevision:data.revision,activeTab:data.actor.role==='HO'?'Overview':'Letters',hoSettingsUnlocked:data.actor.role==='HO',syncConflict:false,quickDraftLc:'',searchQuery:''});
         const fj=byId('first-json');if(fj)fj.value='';byId('cloud-code').value='';preference('useCloud','yes');
@@ -3397,7 +3414,7 @@ function pmisRankedMatches(query,rows,fields,limit=Infinity,match=pmisSmartMatch
       if(isHO()||siteDrawingRole()&&cloud.siteDrawingUpload&&siteDrawingProjects().length)
         menu.push(['drawing','compass','Drawing','Upload a new drawing or revision',()=>openDrawingModal()]);
       if(isHO()){
-        menu.push(['out','send','Old sent letter','Register a letter already sent',()=>openOldOutLetterModal()],
+        menu.push(['ai','sparkles','Draft with AI','Write a draft from a subject and past letters',()=>openAiDraft()],['out','send','Old sent letter','Register a letter already sent',()=>openOldOutLetterModal()],
           ['bill','indian-rupee','Bill or advance','Add a bill and its recoveries',()=>openAddBillModal()],
           ['claim','calendar-plus','Claim quarter','Add a filing target for a project',()=>newClaimQuarter()]);
       }
@@ -3896,6 +3913,7 @@ function pmisRankedMatches(query,rows,fields,limit=Infinity,match=pmisSmartMatch
               </div>
               <div class="flex flex-wrap items-center gap-2">
               ${session.composeOpen?'':'<button type="button" onclick="openReserveQuickDraftModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="file-plus-2" class="w-4 h-4"></i> New draft</button>'}
+              ${isHO()?'<button type="button" onclick="openAiDraft()" class="px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i> Draft with AI</button>':''}
               <button type="button" onclick="toggleComposePanel()" aria-expanded="${!!session.composeOpen}" class="px-3 py-1.5 rounded-lg text-xs font-semibold">${session.composeOpen?'Hide details':'Next number & document'}</button>
               ${isHO() ? `<button type="button" id="letter-printer-btn" onclick="openLetterPrinter()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> Letter Printer</button>` : ''}
 </div>
@@ -10823,6 +10841,8 @@ function fastPdfKey(g){return JSON.stringify([g.paper,g.lc,g.link,g.version,g.pa
 function getFastPdf(g){ensureFastCacheSession();const k=fastPdfKey(g),item=fastPdfCache.get(k);return item?cacheTouch(fastPdfCache,k,item):null;}
 function saveFastPdf(g,bytes,warning){ensureFastCacheSession();if(warning)return;const k=fastPdfKey(g),v={lc:g.lc,version:g.version,bytes};cacheTouch(fastPdfCache,k,v);cacheTrim(fastPdfCache,FAST_PDF_MAX,FAST_PDF_BYTES);}
 
+window.pmisReadMaster=(lc,link)=>readFastWordMaster(lc,link);window.pmisToBase64=toBase64;window.pmisClearMasters=clearFastPrintCaches;
+
 // Direct print helpers, inside the existing Word printer closure.
 let previewJob=null;
 function closePrintPreview(){if(previewJob){previewJob.destroy().catch(()=>{});previewJob=null;}const d=el('print-dialog');if(d?.open)d.close();if(d){el('print-frame').replaceWith(newPrintFrame());el('print-now').disabled=true;el('print-info').textContent='';}}
@@ -11238,6 +11258,279 @@ function phoneDrawings(list){
     <div style="margin:8px 0">${drawingChip(d.status)}</div><small>${esc([d.category,d.submittedDate&&'Submitted '+formatDateIn(d.submittedDate),d.approvalDate&&'Approved '+formatDateIn(d.approvalDate)].filter(Boolean).join(' · '))}</small>${d.fileName?`<small>${esc(d.fileName)}</small>`:''}
     <div class="pcard-actions"><button type="button" onclick="viewDrawing('${esc(d.id)}')">View</button><button type="button" onclick="downloadDrawing('${esc(d.id)}')">Download</button>${isHO()?`<button type="button" onclick="openDrawingModal('${esc(d.id)}')">Edit</button><button type="button" class="danger" onclick="deleteRecord('drawings','${esc(d.id)}')">Delete</button>`:siteDrawingRole()&&cloud.drawingStatusUpdate?`<button type="button" onclick="openSiteDrawingStatus('${esc(d.id)}')">Change status</button>`:''}</div></article>`).join('')||'<p class="empty">No drawings match the current filter.</p>')+'</div>';
 }
+</script>
+<script id="pmis-ai-draft">
+// ===== Draft with AI (Head Office) =====
+let aiWork=null;
+const AI_STOP=new Set('the and for with from regarding reg subject letter work works construction rob lieu your our this that under has have been are per ref dated'.split(' '));
+function aiWords(t){return new Set((pmisSearchText(t).match(/[\p{L}\p{N}]{3,}/gu)||[]).filter(w=>!AI_STOP.has(w)))}
+function aiLetters(lc,subject,limit=25){
+  const want=aiWords(subject);
+  return state.letters.filter(l=>['IN','OUT'].includes(l.direction)&&letterMatchesLc(l,lc)).map(l=>{
+    let score=0;for(const w of aiWords([l.subject,l.category].join(' ')))if(want.has(w))score++;
+    return {l,score};
+  }).sort((a,b)=>b.score-a.score||compareLettersDesc(a.l,b.l)).slice(0,limit);
+}
+function aiGcc(p){return p?.gccUrl||state.settings.gccUrl||''}
+function openAiDraft(){
+  if(!isHO())return;
+  if(cloud.aiDraft!=='ready'){
+    openModal('Draft with AI','<div class="space-y-3"><p><b>'+(cloud.aiDraft==='nokey'?'The Gemini API key is not added yet.':'The updated Apps Script is not deployed yet.')+'</b></p><p>'+(cloud.aiDraft==='nokey'?'In Apps Script, open Project Settings → Script Properties and add GEMINI_API_KEY. Then sign in to PMIS again.':'Paste the new code into Apps Script and update the existing deployment. Then sign in to PMIS again.')+'</p></div>');return;
+  }
+  if(aiWork?.draft&&!aiWork.added)return aiShowDraft();
+  aiForm();
+}
+function aiForm(){
+  const old=aiWork?.form||{},lc=old.lc||session.quickDraftLc||(session.globalLc!=='ALL'?session.globalLc:'')||state.projects[0]?.lc||'';
+  openModal('Draft with AI',`<form id="ai-form" class="space-y-3 text-xs">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div><label class="font-semibold" for="ai-lc">Project LC</label><select id="ai-lc" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${lcOptionsHtml(lc)}</select></div>
+      <div><label class="font-semibold">Date</label><input id="ai-date" type="date" required value="${esc(old.date||TODAY_ISO)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></div>
+      <div><label class="font-semibold" for="ai-to">To</label><select id="ai-to" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${state.settings.recipients.map(r=>`<option value="${esc(r.id)}" ${old.to===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
+    </div>
+    <div><label class="font-semibold" for="ai-subject">Subject</label><input id="ai-subject" required maxlength="400" value="${esc(old.subject||'')}" placeholder="e.g. Request for extension of time due to delay in approval of GAD" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></div>
+    <div><label class="font-semibold" for="ai-notes">Key points (Optional)</label><textarea id="ai-notes" rows="3" maxlength="6000" placeholder="Facts, dates, amounts and what you want to ask for" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(old.notes||'')}</textarea></div>
+    <fieldset class="ai-box"><legend>Use these letters <span id="ai-count"></span></legend><p class="form-hint">Close matches are ticked for you. Choose up to 5. Letters without a PDF send only their register details.</p><div id="ai-letters"></div></fieldset>
+    <div id="ai-reply-wrap" hidden><label class="font-semibold" for="ai-reply">This letter replies to</label><select id="ai-reply" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"></select></div>
+    <fieldset class="ai-box"><legend>Contract documents</legend><div id="ai-docs"></div></fieldset>
+    <p class="form-hint">The ticked documents and your notes are sent to Google Gemini.</p>
+    <p id="ai-status" role="status"></p>
+    <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Cancel</button><button type="submit" id="ai-go" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-semibold">Write draft</button></div>
+  </form>`);
+  let ticked=new Set(old.letterIds||[]),touched=!!old.letterIds,timer;
+  const replies=keep=>{
+    const rows=[...ticked].map(id=>state.letters.find(l=>l.id===id)).filter(l=>l?.direction==='IN'),sel=byId('ai-reply'),was=keep??sel.value;
+    byId('ai-reply-wrap').hidden=!rows.length;
+    sel.innerHTML='<option value="">Not a reply</option>'+rows.map(l=>`<option value="${esc(l.id)}">${esc([l.refNo,formatDateIn(l.date)].filter(Boolean).join(' · '))}</option>`).join('');
+    sel.value=rows.some(l=>l.id===was)?was:'';
+    byId('ai-count').textContent='('+ticked.size+' of 5)';
+  };
+  const letters=()=>{
+    const code=byId('ai-lc').value,rows=aiLetters(code,byId('ai-subject').value);
+    for(const id of [...ticked])if(!state.letters.some(l=>l.id===id&&letterMatchesLc(l,code)))ticked.delete(id);
+    if(!touched)ticked=new Set(rows.filter(x=>x.score>0).slice(0,3).map(x=>x.l.id));
+    for(const id of ticked)if(!rows.some(x=>x.l.id===id))rows.unshift({l:state.letters.find(l=>l.id===id)});
+    byId('ai-letters').innerHTML=rows.map(({l})=>`<label class="ai-letter"><input type="checkbox" value="${esc(l.id)}" ${ticked.has(l.id)?'checked':''}><span><b>${esc(l.subject)}</b><small>${esc([letterWord(l.direction),l.refNo,formatDateIn(l.date),safeUrl(l.driveUrl)?'':'No PDF'].filter(Boolean).join(' · '))}</small></span></label>`).join('')||'<p class="form-hint">No letters are logged for this project.</p>';
+    replies(old.replyToId);
+  };
+  const docs=()=>{
+    const p=state.projects.find(x=>x.lc===byId('ai-lc').value),ag=safeUrl(p?.agreementDriveUrl),gcc=safeUrl(aiGcc(p));
+    byId('ai-docs').innerHTML=`<label class="ai-letter"><input type="checkbox" id="ai-agreement" ${ag?old.useAgreement===false?'':'checked':'disabled'}><span><b>Agreement</b><small>${ag?esc(p.agreementNo||p.lc):'No Drive link. Add it in Agreements.'}</small></span></label>
+      <label class="ai-letter"><input type="checkbox" id="ai-gcc" ${gcc?old.useGcc===false?'':'checked':'disabled'}><span><b>GCC</b><small>${gcc?'Check that this edition is the one named in the agreement.':'No GCC file linked yet.'}</small></span></label>
+      <details ${gcc?'':'open'}><summary>${gcc?'Change GCC file':'Link the GCC PDF'}</summary><input id="ai-gcc-link" type="url" placeholder="Google Drive link of the GCC PDF" value="${esc(gcc)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"><label class="ai-letter"><input type="checkbox" id="ai-gcc-all" ${p?.gccUrl?'':'checked'}><span>Use for every project that has no GCC file of its own</span></label><button type="button" id="ai-gcc-save" class="px-3 py-2 rounded-lg border border-slate-300 font-semibold">Save GCC link</button></details>`;
+    byId('ai-gcc-save').onclick=()=>{
+      const link=byId('ai-gcc-link').value.trim();
+      if(!/^https:\/\/drive\.google\.com\/(?:file\/(?:u\/\d+\/)?d\/|open\?id=|uc\?id=)[\w-]{10,}/i.test(link)){showToast('Paste the direct Google Drive link of the GCC PDF.','warning');return}
+      if(byId('ai-gcc-all').checked){state.settings.gccUrl=link;delete p.gccUrl}else p.gccUrl=link;
+      logAudit('GCC link updated','Letters',byId('ai-gcc-all').checked?'All projects':p.lc,'');saveState();old.useGcc=true;docs();showToast('GCC link saved.','success');
+    };
+  };
+  byId('ai-letters').onchange=e=>{
+    touched=true;
+    if(e.target.checked&&ticked.size>=5){e.target.checked=false;showToast('Choose up to 5 letters.','warning');return}
+    e.target.checked?ticked.add(e.target.value):ticked.delete(e.target.value);replies();
+  };
+  byId('ai-lc').onchange=()=>{touched=false;ticked.clear();letters();docs()};
+  byId('ai-subject').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(byId('ai-form'))letters()},350)};
+  letters();docs();
+  byId('ai-form').onsubmit=e=>{
+    e.preventDefault();clearTimeout(timer);
+    aiRequest({lc:byId('ai-lc').value,date:byId('ai-date').value,to:byId('ai-to').value,subject:byId('ai-subject').value.trim(),notes:byId('ai-notes').value.trim(),letterIds:[...ticked],replyToId:byId('ai-reply').value,useAgreement:byId('ai-agreement').checked,useGcc:byId('ai-gcc').checked});
+  };
+}
+async function aiRequest(form,extra={}){
+  if(aiWork?.busy)return;
+  const job=aiWork={form,draft:aiWork?.draft||null,busy:true},token=cloud.token,view=byId('modal-body').querySelector('form'),status=byId('ai-status');
+  const controls=[...view.querySelectorAll('button,input,select,textarea')].filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);
+  status.className='ai-wait';status.textContent='Reading the documents and writing the draft. This can take a few minutes. You can close this window and open Draft with AI again later.';
+  try{
+    await synced();
+    const rec=state.settings.recipients.find(r=>r.id===form.to);
+    const out=await rpc('aiDraft',{...form,to:rec?.name||'',...extra});
+    if(token!==cloud.token)return;
+    if(!Array.isArray(out.draft?.paragraphs)||!out.draft.paragraphs.length)throw Error('No draft was returned.');
+    Object.assign(job,{busy:false,draft:{...out.draft,subject:out.draft.subject||form.subject},sources:out.sources||[],tokens:out.tokens||0,added:false});
+    if(view.isConnected&&!byId('modal-root').classList.contains('hidden'))aiShowDraft();else showToast('Your AI draft is ready. Open Draft with AI.','success');
+  }catch(e){
+    job.busy=false;const msg=e.name==='AbortError'?'Gemini took too long. Try fewer documents.':e.message||'The draft could not be written.';
+    if(view.isConnected){controls.forEach(x=>x.disabled=false);status.className='ai-error';status.textContent=msg}else showToast(msg,'error');
+  }
+}
+function aiShowDraft(){
+  const w=aiWork,d=w.draft,p=state.projects.find(x=>x.lc===w.form.lc),link=safeUrl(p?.draftDocUrl);
+  openModal('AI draft — '+w.form.lc,`<form id="ai-result" class="space-y-3 text-xs">
+    <p class="ai-note"><b>Check every fact, date, amount and clause before use.</b> AI can make mistakes, even in quotations.</p>
+    <div><label class="font-semibold" for="ai-sub">Subject</label><input id="ai-sub" value="${esc(d.subject)}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></div>
+    <div><label class="font-semibold" for="ai-refs">References (one per line)</label><textarea id="ai-refs" rows="${Math.min(5,Math.max(2,d.refs.length))}" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(d.refs.join('\n'))}</textarea></div>
+    <div><label class="font-semibold" for="ai-body">Letter</label><textarea id="ai-body" rows="14" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300">${esc(d.paragraphs.join('\n\n'))}</textarea><p id="ai-verify" class="form-hint"></p></div>
+    ${d.checks.length?`<fieldset class="ai-box"><legend>Confirm before signing</legend><ul>${d.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></fieldset>`:''}
+    <fieldset class="ai-box"><legend>Clauses quoted</legend>${d.clauses.map(c=>`<div class="ai-clause"><b>${esc([c.source,c.clause].filter(Boolean).join(' · '))}${c.page?' · PDF page '+esc(c.page):''}</b>${c.quote?`<q>${esc(c.quote)}</q>`:''}</div>`).join('')||'<p class="form-hint">None.</p>'}</fieldset>
+    <p class="form-hint">Read: ${esc((w.sources||[]).map(x=>x.name).join(', ')||'register details only')}${w.tokens?' · '+Number(w.tokens).toLocaleString('en-IN')+' tokens':''}</p>
+    <div class="ai-again"><input id="ai-change" maxlength="2000" aria-label="Change you want" placeholder="Ask for a change, e.g. make it shorter" class="px-3 py-2 rounded-lg border border-slate-300"><button type="button" id="ai-redo" class="px-3 py-2 rounded-lg border border-slate-300 font-semibold">Write again</button></div>
+    <label class="ai-letter"><input type="checkbox" id="ai-ok"><span>I have checked this draft against the documents</span></label>
+    <label class="ai-letter"><input type="checkbox" id="ai-register" checked><span>Also add it to the letter register as a draft</span></label>
+    <p id="ai-status" role="status"></p>
+    <div class="flex flex-wrap justify-end gap-2"><button type="button" id="ai-new" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">New draft</button><button type="button" id="ai-copy" class="px-3 py-2 rounded-xl border border-slate-300 font-semibold">Copy</button><button type="submit" id="ai-add" disabled class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Add to Word file</button></div>
+    ${link?'':'<p class="form-hint">No Word file is linked to this project. Link it in HO Settings → Word masters.</p>'}
+  </form>`);
+  const save=()=>{
+    d.subject=byId('ai-sub').value.trim();d.refs=byId('ai-refs').value.split('\n').map(x=>x.trim()).filter(Boolean);d.paragraphs=byId('ai-body').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const n=([d.subject,...d.refs,...d.paragraphs].join(' ').match(/\[TO VERIFY/gi)||[]).length;
+    byId('ai-verify').textContent=n?n+' place'+(n===1?'':'s')+' marked [TO VERIFY]. Fill or remove '+(n===1?'it':'them')+' before the letter is signed.':'';
+    byId('ai-add').disabled=!byId('ai-ok').checked||!link||!d.subject||!d.paragraphs.length||!!w.added;
+  };
+  byId('ai-result').oninput=save;byId('ai-result').onchange=save;save();
+  byId('ai-new').onclick=()=>{if(!w.added&&!confirm('Discard this draft and start again?'))return;aiWork=w.added?null:{form:w.form};aiForm()};
+  byId('ai-copy').onclick=()=>safeCopy(['Sub: '+d.subject,...d.refs.map((r,i)=>(i?'':'Ref: ')+(i+1)+') '+r),...d.paragraphs].join('\n\n'),'Draft copied.');
+  byId('ai-redo').onclick=()=>{save();aiRequest(w.form,{previous:['Subject: '+d.subject,...d.refs,...d.paragraphs].join('\n\n'),change:byId('ai-change').value.trim()})};
+  byId('ai-result').onsubmit=e=>{e.preventDefault();save();if(!byId('ai-add').disabled)aiAddToWord(w,byId('ai-register').checked)};
+}
+async function aiAddToWord(w,register){
+  if(w.busy||w.added)return;w.busy=true;
+  const view=byId('ai-result'),status=byId('ai-status'),token=cloud.token,f=w.form,d=w.draft,dialog=byId('modal-root');
+  const say=t=>{status.className='ai-wait';status.textContent=t};
+  dialog.inert=true;let sent=false;
+  try{
+    say('Opening the latest Word file…');await synced();
+    const p=state.projects.find(x=>x.lc===f.lc),link=String(p?.draftDocUrl||'').trim(),rec=state.settings.recipients.find(r=>r.id===f.to)||{name:'',address:'',email:''};
+    const item=await pmisReadMaster(f.lc,link);
+    say('Adding the draft after the last letter…');
+    const made=await KrishiAiWord.append(item.bytes,globalThis.KrishiWordLib,{lc:f.lc,date:f.date,to:rec,subject:d.subject,refs:d.refs,paragraphs:d.paragraphs,org:state.settings.orgName||'M/s. Krishi Infratech'});
+    say('Saving the Word file to Drive…');sent=true;
+    await rpc('appendWordDraft',{lc:f.lc,expectedLink:link,version:item.version,base64:pmisToBase64(made.bytes),confirmed:true});
+    if(token!==cloud.token)return;
+    w.added=true;pmisClearMasters();
+    if(register){
+      state.letters.unshift({id:uid('ltr'),lc:f.lc,relatedLcs:[],direction:'DRAFT',refNo:'',date:f.date,category:state.settings.categories[0]||'General',fromText:state.settings.orgName,toRecipientId:f.to,toText:rec.name,toAddress:rec.address||'',toEmail:rec.email||'',subject:d.subject,refs:d.refs,body:'',signatory:'',enclosures:[],copyTo:[],mainPdfUrl:'',mainPdfName:'',wordDocUrl:'',driveUrl:'',submittedBy:session.userName,hoStatus:'Pending Review',hoRemarks:'',dispatchMode:'',trackingNo:'',dispatchDate:'',signedChecked:false,replyToId:f.replyToId||'',linkedMprId:''});
+      logAudit('AI draft added to Word','Letters',f.lc,d.subject);saveState();renderApp();
+    }
+    openModal('Draft added',`<div class="space-y-3"><p>The draft is now the last letter in the ${esc(f.lc)} Word file, numbered <b>${esc(made.ref)}</b>.</p>${made.notes.map(n=>`<p class="ai-note">${esc(n)}</p>`).join('')}<p class="form-hint">Replace XX with the real number after approval. The earlier version stays in the file’s Drive version history.</p><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Close</button><button type="button" onclick="openProjectWordMaster('${esc(f.lc)}')" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-semibold">Open Word file</button></div></div>`);
+  }catch(e){
+    if(sent)pmisClearMasters();
+    status.className='ai-error';status.textContent=(e.name==='AbortError'?'Drive took too long. Open the Word file and check the last letter before trying again.':e.message||'The draft was not added.')+' You can still use Copy.';
+  }finally{w.busy=false;dialog.inert=false}
+}
+// Builds the new letter from the format of the last letter for this LC. Earlier letters are never edited.
+globalThis.KrishiAiWord=(()=>{
+  const el=(name,elements=[],attributes)=>({type:'element',name:'w:'+name,...(attributes?{attributes}:{}),elements});
+  const kids=n=>(n?.elements||[]).filter(e=>e.type==='element'),is=(n,k)=>n?.type==='element'&&n.name==='w:'+k,copy=n=>JSON.parse(JSON.stringify(n));
+  const find=(n,k)=>is(n,k)?n:kids(n).reduce((a,c)=>a||find(c,k),null);
+  const DROP=new Set(['bookmarkStart','bookmarkEnd','proofErr','commentRangeStart','commentRangeEnd','commentReference','drawing','pict','object','del','moveFrom','sectPr','pPrChange','rPrChange','lastRenderedPageBreak','footnoteReference','endnoteReference'].map(x=>'w:'+x).concat('mc:AlternateContent'));
+  const clean=n=>{if(n.elements)n.elements=n.elements.filter(e=>!DROP.has(e.name)).map(clean);return n};
+  const text=n=>is(n,'t')?(n.elements||[]).map(e=>e.text??e.cdata??'').join(''):is(n,'tab')||is(n,'br')?(' '):is(n,'del')||is(n,'pPr')||is(n,'rPr')?'':kids(n).map(text).join('');
+  const isBreak=n=>!!n&&(JSON.stringify(n).includes('"w:type":"page"')||!!find(n,'pageBreakBefore'));
+  function runs(n,out=[]){if(is(n,'pPr'))return out;if(is(n,'r')&&text(n).trim())out.push(n);else kids(n).forEach(c=>runs(c,out));return out}
+  const look=r=>{const x=r&&kids(r).find(c=>is(c,'rPr'));return x?[clean(copy(x))]:[]};
+  function run(value,r){
+    const parts=[];String(value).split('\t').forEach((t,i)=>{if(i)parts.push(el('tab'));if(t)parts.push(el('t',[{type:'text',text:t}],{'xml:space':'preserve'}))});
+    return el('r',[...look(r),...parts]);
+  }
+  function para(from,list){
+    const p=from&&kids(from).find(c=>is(c,'pPr')),out=[];
+    if(p){const c=clean(copy(p));c.elements=c.elements.filter(e=>!['w:numPr','w:pageBreakBefore'].includes(e.name));out.push(c)}
+    return el('p',[...out,...list]);
+  }
+  const plain=(from,value)=>para(from,[run(value,runs(from||{})[0])]);
+  function labelled(from,label,value){
+    const rs=runs(from),tab=JSON.stringify(from).includes('"w:tab"')&&!!find({type:'element',name:'x',elements:kids(from).filter(c=>!is(c,'pPr'))},'tab');
+    return para(from,[run(label+(tab?'\t':' '),rs[0]),run(value,rs.at(-1))]);
+  }
+  // Replace matching text that may be split across Word runs, keeping the first run's format.
+  function swap(node,re,make){
+    const pieces=[];(function walk(n){if(is(n,'pPr'))return;if(is(n,'t'))pieces.push({n,s:text(n)});else if(is(n,'tab')||is(n,'br'))pieces.push({n:null,s:' '});else kids(n).forEach(walk)})(node);
+    const all=pieces.map(p=>p.s).join(''),m=re.exec(all);if(!m)return false;
+    let pos=0,done=false;const a=m.index,b=a+m[0].length,value=make(m[0]);
+    for(const p of pieces){
+      const s=pos,e=pos+p.s.length;pos=e;if(!p.n||e<=a||s>=b)continue;
+      const next=p.s.slice(0,Math.max(0,a-s))+(done?'':value)+p.s.slice(Math.min(p.s.length,b-s));done=true;
+      p.n.elements=[{type:'text',text:next}];p.n.attributes={...p.n.attributes,'xml:space':'preserve'};
+    }
+    return done;
+  }
+  const REF=/LC\s*[-–]?\s*\d+\s*\/\s*[A-Z0-9-]+\s*\/\s*\d{4}\s*\/\s*[A-Z0-9]+/i,DAY=/\d{1,2}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{4}/;
+  const flat=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+  async function append(bytes,lib,L){
+    const core=globalThis.KrishiWordPrinterCore,master=await core.readMaster(bytes,lib),notes=[];
+    const row=[...master.letters].reverse().find(r=>r.lc===L.lc&&!r.issue)||[...master.letters].reverse().find(r=>r.lc===L.lc);
+    if(!row)throw Error('This Word file has no '+L.lc+' letter to copy the format from. Check the linked file.');
+    const N=master.nodes.slice(row.header,row.end),T=N.map(n=>is(n,'p')?text(n).trim():'\u0000');
+    const oneLine=DAY.test(T[0]),heads=oneLine?1:2;
+    const at=(re,from=heads)=>{for(let i=from;i<T.length;i++)if(re.test(T[i]))return i;return -1};
+    const iSub=at(/^sub(?:ject)?\s*[:.]/i),iRef=at(/^ref(?:erence)?s?\.?\s*[:.]/i),iDear=at(/^(?:dear|respected)?\s*sirs?\b/i);
+    const bodyFrom=Math.max(heads,iSub+1,iRef+1,iDear+1);
+    const iClose=at(/^(?:thanking you|thanks? (?:and|&)|yours (?:faithfully|sincerely|truly))/i,bodyFrom);
+    const iEnd=iClose<0?-1:at(/^(?:encl|enclosure|copy to|copy submitted|c\.?c\.?\b)/i,iClose);
+    const bodyEnd=iClose<0?T.length:iClose;
+    let iBody=-1;for(let i=bodyFrom;i<bodyEnd;i++)if(T[i].length>60){iBody=i;break}
+    const bodyLook=N[iBody<0?(T.findIndex((t,i)=>i>=heads&&t&&t!=='\u0000')):iBody]||N[0];
+    const blankLook=N.find((n,i)=>i>=heads&&T[i]==='')||null,blank=()=>blankLook?clean(copy(blankLook)):para(bodyLook,[]);
+    const gapBefore=i=>i>0&&T[i-1]==='';
+    let spaced=false;for(let i=Math.max(iBody,0)+1;i<bodyEnd-1;i++)if(T[i]===''&&T[i-1]&&T[i+1]){spaced=true;break}
+    const out=[];
+    // Top of page: repeat how this letter began.
+    const lead=master.nodes.slice(row.start,row.header).map(copy).map(clean),prior=master.nodes[row.start-1];
+    const head=N.slice(0,heads).map(copy).map(clean);
+    let newRef='';const year=L.date.slice(0,4),day=L.date.split('-').reverse();
+    if(!swap(head[0],REF,raw=>newRef=raw.replace(/\d{4}(\s*\/\s*)[A-Z0-9]+$/i,(_,s)=>year+s+'XX')))throw Error('The last letter heading could not be read.');
+    if(!swap(head[heads-1],DAY,raw=>day.join((raw.match(/[-./]/)||['-'])[0])))throw Error('The last letter date could not be read.');
+    const first=lead[0]||head[0];
+    if(!isBreak(first)){
+      if(prior&&isBreak(prior)&&!text(prior).trim())out.push(clean(copy(prior)));
+      else{
+        let p=kids(first).find(c=>is(c,'pPr'));if(!p){p=el('pPr');first.elements.unshift(p)}
+        const early=new Set(['w:pStyle','w:keepNext','w:keepLines']);let k=0;while(k<p.elements.length&&early.has(p.elements[k].name))k++;
+        p.elements.splice(k,0,el('pageBreakBefore',[],{'w:val':'1'}));
+      }
+    }
+    out.push(...lead,...head);
+    // Address
+    const marks=[iSub,iRef,iDear].filter(i=>i>=0),addrEnd=marks.length?Math.min(...marks):heads,addr=N.slice(heads,addrEnd),name=L.to.name||'';
+    const addrText=flat(T.slice(heads,addrEnd).join(' '));
+    if(addrText&&name&&addrText.includes(flat(name)))out.push(...addr.map(copy).map(clean));
+    else{
+      const style=addr.find((n,i)=>T[heads+i])||bodyLook;
+      if(addr.length&&T[heads]==='')out.push(blank());
+      for(const t of ['To,',name,...String(L.to.address||'').split(/\r?\n/)].map(x=>x.trim()).filter(Boolean))out.push(plain(style,t));
+      if(addrEnd>heads&&T[addrEnd-1]==='')out.push(blank());
+      if(!L.to.address)notes.push('Check the address block. The recipient has no saved address in HO Settings.');
+    }
+    // Salutation, subject and references in the order used by the last letter.
+    const subLook=iSub>=0?N[iSub]:bodyLook,refLook=iRef>=0?N[iRef]:subLook;
+    const blocks=[{i:iSub>=0?iSub:900,make:()=>[labelled(subLook,'Sub:',L.subject)]}];
+    if(L.refs.length)blocks.push({i:iRef>=0?iRef:901,make:()=>L.refs.map((r,k)=>{
+      const line=(L.refs.length>1?(k+1)+') ':'')+r.replace(/^\(?\d{1,2}[).]\s*/,'');
+      return k?labelled(refLook,'',line):labelled(refLook,'Ref:',line);
+    })});
+    blocks.push({i:iDear>=0?iDear:902,make:()=>[iDear>=0?clean(copy(N[iDear])):plain(bodyLook,'Dear Sir,')]});
+    blocks.sort((a,b)=>a.i-b.i).forEach((x,k)=>{if(k&&(x.i>=900||gapBefore(x.i)))out.push(blank());out.push(...x.make())});
+    if(iBody<0||gapBefore(iBody))out.push(blank());
+    L.paragraphs.forEach((t,k)=>{if(k&&spaced)out.push(blank());out.push(plain(bodyLook,t))});
+    // Closing and signature block, without signature images or seals.
+    out.push(blank());
+    if(iClose>=0){
+      const block=N.slice(iClose,iEnd<0?N.length:iEnd).map(copy).map(clean);
+      while(block.length&&is(block.at(-1),'p')&&!text(block.at(-1)).trim())block.pop();
+      out.push(...block);
+    }else{
+      for(const t of ['Thanking you,','Yours faithfully,','For '+L.org])out.push(plain(bodyLook,t));
+      notes.push('Check the signature block. It could not be copied from the last letter.');
+    }
+    if(iSub<0)notes.push('Check the subject line format.');
+    // Insert, then prove that the earlier letters are unchanged.
+    const before=master.letters.map(r=>core.textPreview(master,r)),count=master.nodes.length,refs=master.letters.map(r=>r.ref);
+    const oldXml=lib.XML.js2xml({elements:master.nodes.slice(0,-1)},{compact:false,spaces:0}),sect=master.body.elements.indexOf(master.section);
+    master.body.elements.splice(sect,0,...out);
+    const zip=await lib.JSZip.loadAsync(bytes,{createFolders:false});
+    zip.file('word/document.xml',lib.XML.js2xml(master.tree,{compact:false,spaces:0}));
+    const made=await zip.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6}});
+    const again=await core.readMaster(made,lib),last=again.letters.at(-1);
+    const same=again.letters.length===refs.length+1&&again.nodes.length===count+out.length&&refs.every((r,i)=>again.letters[i].ref===r&&core.textPreview(again,again.letters[i])===before[i])
+      &&lib.XML.js2xml({elements:again.nodes.slice(0,count-1)},{compact:false,spaces:0})===oldXml;
+    if(!same||last.lc!==L.lc||last.num!=='XX')throw Error('The new Word file did not pass its check, so nothing was added.');
+    return {bytes:made,ref:last.ref,notes};
+  }
+  return {append};
+})();
 </script>
 <script id="pmis-smart-search-suggestions">
 /* Local suggestions for the active register. No persistence or network requests.
