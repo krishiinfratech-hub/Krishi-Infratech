@@ -1748,6 +1748,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       <button class="tiny" title="Choose a local PDF" aria-label="Choose a local PDF" onclick="byId('read-file').click()"><i data-lucide="folder-open"></i></button>
       <input type="file" id="read-file" accept="application/pdf,.pdf" hidden>
       <a id="read-link" hidden class="tiny" title="Open in new tab" aria-label="Open in new tab" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i></a>
+      <button id="read-save" hidden class="tiny" title="Download" aria-label="Download"><i data-lucide="download"></i></button>
       <button id="read-wide" class="tiny" title="Toggle full screen" aria-label="Toggle full screen" onclick="toggleReaderSize()"><i data-lucide="maximize-2"></i></button>
       <button class="tiny" title="Close preview" aria-label="Close preview" onclick="closeReader()"><i data-lucide="x"></i></button>
     </div>
@@ -2296,7 +2297,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       }
     }
     async function rpcOnce(action,body,token,url){
-      const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),action==='aiDraft'?345000:['submitDrawing','renderWordPrintPdf','letterWorkflow','appendWordDraft','aiDocRead','aiDocScan','aiDocSave'].includes(action)?150000:65000);
+      const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),action==='aiDraft'?345000:['submitDrawing','renderWordPrintPdf','letterWorkflow','appendWordDraft','aiDocRead','aiDocScan','aiDocSave','openFile'].includes(action)?150000:65000);
       try{
         if(!['requestCode','verifyCode','status'].includes(action)&&!token)throw Error('Cloud sign-in required.');
         const res=await fetch(endpoint(url),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',redirect:'follow',keepalive:action==='logout',cache:'no-store',referrerPolicy:'no-referrer',signal:abort.signal,body:JSON.stringify({...body,api:PROTOCOL,action,token})});
@@ -2419,7 +2420,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
         if(data.officeVersion!==2)throw Error('Deploy the Phase 1 and 2 Code.gs to the existing web app before using this page.');
         checkSnapshot(data);
         sessionStorage.removeItem(SESSION_UI_KEY);
-        state=data.snapshot;cloud.actor=data.actor;cloud.siteDrawingUpload=data.siteDrawingUpload===true;cloud.drawingStatusUpdate=data.drawingStatusUpdate===true;cloud.siteRecycleBin=data.siteRecycleBin===true;cloud.aiDraft=data.aiDraft||'';cloud.aiLibrary=data.aiLibrary===true;cloud.loginEmail=email.toLowerCase();
+        state=data.snapshot;cloud.actor=data.actor;cloud.siteDrawingUpload=data.siteDrawingUpload===true;cloud.drawingStatusUpdate=data.drawingStatusUpdate===true;cloud.siteRecycleBin=data.siteRecycleBin===true;cloud.aiDraft=data.aiDraft||'';cloud.aiLibrary=data.aiLibrary===true;cloud.fileDelivery=data.fileDelivery===true;cloud.loginEmail=email.toLowerCase();
         cloud.accounts=data.actor.role==='HO'?data.siteAccounts:null;
         Object.assign(session,{loggedIn:true,role:data.actor.role,engineerId:data.actor.id,userName:data.actor.name,assignedLc:data.actor.assignedLc,globalLc:data.actor.assignedLc,serverRevision:data.revision,activeTab:data.actor.role==='HO'?'Overview':'Letters',hoSettingsUnlocked:data.actor.role==='HO',syncConflict:false,quickDraftLc:'',searchQuery:''});
         const fj=byId('first-json');if(fj)fj.value='';byId('cloud-code').value='';preference('useCloud','yes');
@@ -2813,7 +2814,7 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
               if(['Letters','Enclosures'].includes(targetTabFolder))recentLetterUploads.set(json.url,{lc,fileName:json.fileName,folderUrl:json.folderUrl,path:json.path});
               if(json.shortcutsCreated<new Set(relatedLcs).size)showToast('Check additional LC shortcuts in Drive.','warning');
               else if(json.reused)showToast('Existing upload verified and reused.','success');
-              else showToast(['Letters','Enclosures'].includes(targetTabFolder)?'Uploaded to '+lc+' / '+targetTabFolder+'. Use Find in Drive in the register.':'Uploaded to restricted Drive folder.','success');
+              else showToast(['Letters','Enclosures'].includes(targetTabFolder)?'Uploaded to '+lc+' / '+targetTabFolder+'.'+(isHO()?' Use Find in Drive in the register.':''):'Uploaded to restricted Drive folder.','success');
               const displayName=isEnclosure?file.name.replace(/['"<>\\\r\n]/g,'_'):file.name;
               resolve({name:displayName,type:isEnclosure?mimeType:file.type,dataUrl:'',driveUrl:json.url});return;
             }catch(err){driveError=err.message||'Drive unavailable'}
@@ -3788,7 +3789,9 @@ function pmisRankedMatches(query,rows,fields,limit=Infinity,match=pmisSmartMatch
       for(const en of l.enclosures||[])if(en)add(en.name,en.driveUrl,en.dataUrl);
       return docs;
     }
+    // Drive folders are for Head Office only. The script refuses folder requests from other accounts.
     function driveButton(l) {
+      if(!isHO())return '';
       return '<button type="button" class="drive-find" data-letter="'+esc(l.id)+'" onclick="findLetterInDrive(this.dataset.letter)"><i data-lucide="folder-search"></i>Find in Drive</button>';
     }
     function driveWebLink(url) {
@@ -3810,6 +3813,7 @@ function pmisRankedMatches(query,rows,fields,limit=Infinity,match=pmisSmartMatch
         : (err.message||'Drive lookup failed. Check the connection and try again.');
     }
     async function showProjectLetters(lc){
+      if(!isHO())return;
       const project=state.projects.find(p=>p.lc===lc);
       if(!project)return;
       openModal(lc+' · Letters and enclosures','<div class="drive-panel"><div class="drive-info" id="project-drive" role="status">Checking the Letters folder…</div><p>Use a Google account with access to this project folder.</p></div>');
@@ -3837,6 +3841,7 @@ function pmisRankedMatches(query,rows,fields,limit=Infinity,match=pmisSmartMatch
       catch(e){panel.textContent=locationError(e)}
     }
     function findLetterInDrive(id) {
+      if(!isHO())return;
       const l=state.letters.find(x=>x.id===id);
       if(!l)return;
       const docs=letterFiles(l);
@@ -4003,7 +4008,7 @@ function pmisRankedMatches(query,rows,fields,limit=Infinity,match=pmisSmartMatch
               <details class="more-menu"><summary><i data-lucide="ellipsis"></i>More</summary><div>
                 ${isHO()?'<button type="button" onclick="openOldOutLetterModal()"><i data-lucide="archive"></i>Add old sent letter</button><button type="button" onclick="openLetterWorkflow()"><i data-lucide="clipboard-check"></i>Approved letters queue</button><button type="button" onclick="openLetterPrinter()"><i data-lucide="printer"></i>Letter Printer</button><button type="button" onclick="letterChanges()"><i data-lucide="history"></i>Revision history</button><button type="button" onclick="openPmisFolder()"><i data-lucide="folder-open"></i>Document Management</button>':''}
                 <button type="button" onclick="exportLettersExcelWithLinks()"><i data-lucide="file-spreadsheet"></i>Export Excel</button>
-                <select aria-label="Open Letter folders by LC" onchange="if(this.value){const lc=this.value;this.value='';this.closest('details').open=false;showProjectLetters(lc)}"><option value="">Letter folders by LC…</option>${qdLcList.map(p=>'<option value="'+esc(p.lc)+'">'+esc(p.lc)+'</option>').join('')}</select>
+                ${isHO()?`<select aria-label="Open Letter folders by LC" onchange="if(this.value){const lc=this.value;this.value='';this.closest('details').open=false;showProjectLetters(lc)}"><option value="">Letter folders by LC…</option>${qdLcList.map(p=>'<option value="'+esc(p.lc)+'">'+esc(p.lc)+'</option>').join('')}</select>`:''}
               </div></details>
             </div>
           </div>
@@ -7941,6 +7946,7 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
         document.body.removeChild(a);
         return;
       }
+      if (pmisDelivers(getPdfDriveUrl(l))) { pmisDownload(getPdfDriveUrl(l)); return; }
       const dlUrl = toDriveDownloadUrl(getPdfDriveUrl(l));
       if (dlUrl) window.open(dlUrl, '_blank', 'noopener');
     }
@@ -8206,6 +8212,7 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
       const d = state.drawings.find(x => x.id === id);
       if (!d) return;
       if (d.fileUrl) { previewRawDataUrl(d.fileName || d.drawingNo, d.fileUrl); return; }
+      if (pmisDelivers(d.driveUrl)&&/\.(dwg|dxf)$/i.test(d.fileName||'')) { pmisDownload(d.driveUrl); return; }
       if (safeUrl(d.driveUrl)&&/\.(dwg|dxf)$/i.test(d.fileName||'')) { window.open(d.driveUrl,'_blank','noopener,noreferrer'); return; }
       if (safeUrl(d.driveUrl)) { showReader(d.fileName||d.drawingNo,d.driveUrl); return; }
       showToast(`No drawing file attached yet for "${d.drawingNo}". HO can upload it via Edit.`, 'info');
@@ -8224,6 +8231,7 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
         showToast(`Downloading ${a.download}...`, 'success');
         return;
       }
+      if (pmisDelivers(d.driveUrl)) { pmisDownload(d.driveUrl); return; }
       if (safeUrl(d.driveUrl)) {
         window.open(d.driveUrl, '_blank', 'noopener');
         return;
@@ -9280,6 +9288,7 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
       if (!l) return;
       const proj = state.projects.find(p => p.lc === l.lc);
       const wordUrl = (l.direction==='DRAFT'?'':getPdfDriveUrl(l)) || projectWordMasterUrl(l.lc);
+      if (wordUrl && pmisDelivers(wordUrl) && wordUrl === getPdfDriveUrl(l)) { showReader(l.mainPdfName || l.refNo, wordUrl); return; }
       if (wordUrl) {
         window.open(wordUrl, '_blank', 'noopener');
         return;
@@ -10471,7 +10480,7 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
       readerJob?.destroy()?.catch(()=>{});readerJob=null;readerDoc=null;
       if(readerBlob) URL.revokeObjectURL(readerBlob);
       readerBlob='';byId('reader').hidden=true;
-      byId('read-link').removeAttribute('href');byId('read-link').hidden=true;
+      byId('read-link').removeAttribute('href');byId('read-link').hidden=true;byId('read-save').hidden=true;
       byId('reader-content').replaceChildren();byId('reader-title').textContent='PDF preview';
       byId('pdf-tools').hidden=true;
       document.body.classList.remove('reading','full-reader');
@@ -10517,6 +10526,34 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
     byId('read-file').onchange=e=>{
       const file=e.target.files[0];e.target.value='';if(file)showReader(file.name,file);
     };
+    // Accounts other than Head Office get files through PMIS, so they need no Google Drive access.
+    const pmisFiles=new Map();
+    function pmisDelivers(url){return !!(cloud.token&&cloud.fileDelivery&&!isHO()&&/^https:\/\/drive\.google\.com\/(?:file\/|open\?|uc\?)/i.test(String(url)))}
+    async function pmisFile(url){
+      if(pmisFiles.has(url))return pmisFiles.get(url);
+      try{
+        const r=await rpc('openFile',{url}),raw=atob(r.base64);
+        if(raw.length!==r.byteLength)throw Error('The file did not download completely. Try again.');
+        const got={name:r.name,blob:new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:r.mimeType})};
+        pmisFiles.set(url,got);if(pmisFiles.size>6)pmisFiles.delete(pmisFiles.keys().next().value);
+        return got;
+      }catch(e){
+        const x=Error(/Unknown action/i.test(e.message)?'Ask Head Office to update the Apps Script.':e.message||'The file could not be opened.');x.pmisFile=true;throw x;
+      }
+    }
+    function saveBlob(got){
+      const a=document.createElement('a'),url=URL.createObjectURL(got.blob);a.href=url;a.download=got.name;document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);showToast('Downloading '+got.name,'success');
+    }
+    async function pmisDownload(url){
+      showToast('Getting the file…','info');
+      try{saveBlob(await pmisFile(url))}catch(e){showToast(e.message,'error')}
+    }
+    // Any remaining Drive file link opens inside PMIS for these accounts.
+    document.addEventListener('click',e=>{
+      const a=e.target.closest?.('a[href]');if(!a||!pmisDelivers(a.href))return;
+      e.preventDefault();e.stopImmediatePropagation();showReader(a.textContent.trim()||'Document',a.href);
+    },true);
     async function showReader(name='PDF preview',source=null){
       if(!session.loggedIn)return;
       navOpen(false);closeReader();
@@ -10528,6 +10565,13 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
       lucide.createIcons();
       if(!source)return;
       try{
+        if(typeof source==='string'&&pmisDelivers(source)){
+          const got=await pmisFile(source);
+          if(token!==readerToken)return;
+          if(!/^(application\/pdf|image\/(png|jpe?g|webp))$/.test(got.blob.type)){closeReader();saveBlob(got);return}
+          byId('read-save').hidden=false;byId('read-save').onclick=()=>saveBlob(got);
+          source=got.blob;
+        }
         if(typeof source==='string'&&safeUrl(source)){
           const url=new URL(source);link.href=url.href;link.hidden=false;
           const id=url.hostname==='drive.google.com'&&(url.pathname.match(/\/file\/d\/([\w-]+)/)?.[1]||url.searchParams.get('id'));
@@ -10563,8 +10607,9 @@ function masterSafeAuditDetails(a){return a.action==='Updated LC Doc Link'?'Word
         if(token!==readerToken)return;
         readerDoc=doc;readerPage=1;readerScale=1;
         byId('pdf-tools').hidden=false;drawPage();
-      }catch{
+      }catch(e){
         if(token===readerToken){
+          if(e?.pmisFile){content.innerHTML='<p class="empty">'+esc(e.message)+'</p>';return}
           if(link.hidden)content.innerHTML='<p class="empty">The file is unavailable or is not a PDF. Choose another file.</p>';
           else readerFallback();
         }
