@@ -2282,7 +2282,20 @@ body:is(.folded,.reading) #side .nav-group-label{display:none}
       for(const e of t.settings.engineers){delete e.passwordHash;delete e.password}
       return t;
     }
+    // "Busy" means the server did not start the request, so sending it again cannot save anything twice.
     async function rpc(action,body={},token=cloud.token,url=cloud.url){
+      for(let n=0;;n++){
+        try{return await rpcOnce(action,body,token,url)}
+        catch(e){
+          if(e.message!=='Busy. Retry shortly.')throw e;
+          if(action==='logout'||n>=3)throw Error('PMIS is finishing another task, such as printing or an upload. Wait a minute and try again.');
+          if(n===0)showToast('PMIS is busy with another task. Trying again…','info');
+          await new Promise(r=>setTimeout(r,2500));
+          if(token&&token!==cloud.token)throw Error('Session changed.');
+        }
+      }
+    }
+    async function rpcOnce(action,body,token,url){
       const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),action==='aiDraft'?345000:['submitDrawing','renderWordPrintPdf','letterWorkflow','appendWordDraft','aiDocRead','aiDocScan','aiDocSave'].includes(action)?150000:65000);
       try{
         if(!['requestCode','verifyCode','status'].includes(action)&&!token)throw Error('Cloud sign-in required.');
